@@ -20,6 +20,7 @@
     "set-admin": "tsx scripts/set-admin.ts",
     "export": "tsx scripts/export.ts",
     "test": "vitest run",
+    "test:ci": "firebase emulators:exec --only auth,firestore --project demo-waypoint \"vitest run\"",
     "health-check": "node scripts/health-check.js",
     "lint:eslint": "eslint .",
     "lint:eslint:fix": "eslint . --fix",
