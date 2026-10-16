@@ -182,7 +182,6 @@ function upsert(goal: SeedGoal, parent: { id: string; ancestorIds: string[]; tea
       progress: null,
       lastUpdateAt: null,
       nextUpdateDue: null,
-      reminderSentAt: null,
       createdAt: FieldValue.serverTimestamp(),
     });
     created++;

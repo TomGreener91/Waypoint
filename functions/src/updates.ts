@@ -30,7 +30,6 @@ export const onUpdateCreated = onDocumentCreated(
         status: update.status,
         lastUpdateAt: update.createdAt,
         nextUpdateDue: Timestamp.fromDate(nextDue(update.createdAt.toDate(), goal.cadence)),
-        reminderSentAt: null,
       };
       if (update.value !== null && goal.metric) patch['metric.current'] = update.value;
       tx.update(goalRef, patch);

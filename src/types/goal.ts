@@ -44,7 +44,6 @@ export interface Goal {
   progress: number | null; // 0–100
   lastUpdateAt: Timestamp | null;
   nextUpdateDue: Timestamp | null; // set by onGoalWritten on create
-  reminderSentAt: Timestamp | null;
   createdAt: Timestamp;
 }
 

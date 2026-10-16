@@ -64,7 +64,6 @@ const newGoal = (over: Record<string, unknown> = {}) => ({
   progress: null,
   lastUpdateAt: null,
   nextUpdateDue: null,
-  reminderSentAt: null,
   createdAt: serverTimestamp(),
   ...over,
 });
@@ -126,7 +125,6 @@ beforeEach(async () => {
       progress: null,
       lastUpdateAt: null,
       nextUpdateDue: null,
-      reminderSentAt: null,
       createdAt: Timestamp.now(),
     };
     await setDoc(doc(db, 'goals', 'P'), {
@@ -169,7 +167,7 @@ beforeEach(async () => {
     await setDoc(doc(db, 'goals', 'O', 'updates', 'Uold'), update({ createdAt: hoursAgo(25) }));
     await setDoc(doc(db, 'goals', 'O', 'comments', 'C1'), comment({ createdAt: hoursAgo(1) }));
     await setDoc(doc(db, 'goals', 'O', 'comments', 'Cold'), comment({ createdAt: hoursAgo(25) }));
-    await setDoc(doc(db, 'mail', 'm1'), { to: 'bob@company.com' });
+    await setDoc(doc(db, 'other', 'o1'), { x: 1 });
   });
 });
 
@@ -190,9 +188,10 @@ describe('access (AUTH-2)', () => {
     await assertFails(getDoc(doc(as('frank', { verified: false }), 'goals', 'P')));
   });
 
-  it('gives clients no access to mail', async () => {
-    await assertFails(getDoc(doc(admin(), 'mail', 'm1')));
-    await assertFails(setDoc(doc(admin(), 'mail', 'm2'), { to: 'x' }));
+  it('denies collections the rules do not cover, even to admins', async () => {
+    await assertFails(getDoc(doc(admin(), 'other', 'o1')));
+    await assertFails(setDoc(doc(admin(), 'other', 'o2'), { x: 1 }));
+    await assertFails(setDoc(doc(admin(), 'goals', 'O', 'followers', 'alice'), { uid: 'alice' }));
   });
 });
 

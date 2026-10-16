@@ -54,7 +54,6 @@ export async function createGoal(
     progress: null,
     lastUpdateAt: null,
     nextUpdateDue: null,
-    reminderSentAt: null,
     createdAt: serverTimestamp(),
   });
   return ref.id;

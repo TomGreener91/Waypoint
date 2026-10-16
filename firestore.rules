@@ -15,7 +15,7 @@ service cloud.firestore {
     function validTeam(t) { return t in ['dev','ux','both']; }
 
     function serverKeys() {
-      return ['status','rolledUpStatus','progress','lastUpdateAt','nextUpdateDue','reminderSentAt','createdAt'];
+      return ['status','rolledUpStatus','progress','lastUpdateAt','nextUpdateDue','createdAt'];
     }
     // Fixed at creation. parentId/ancestorIds change only through validMove (GOAL-7).
     function immutableKeys() { return ['slug','cycle','kind']; }
@@ -91,7 +91,7 @@ service cloud.firestore {
     function validCreate(d) {
       return d.status == 'on_track' && d.rolledUpStatus == 'on_track'
         && d.progress == null && d.lastUpdateAt == null && d.nextUpdateDue == null
-        && d.reminderSentAt == null && d.createdAt == request.time;
+        && d.createdAt == request.time;
     }
 
     match /users/{uid} {
@@ -169,13 +169,7 @@ service cloud.firestore {
         allow delete: if member() && request.auth.uid == resource.data.authorId
           && request.time < resource.data.createdAt + duration.value(24, 'h');
       }
-
-      // Followers: M3 (tests land with NOTIF-1).
-      match /followers/{uid} {
-        allow read: if member();
-        allow write: if member() && request.auth.uid == uid;
-      }
     }
-    // mail/*: no client access (default deny)
+    // Anything not matched above is denied.
   }
 }
