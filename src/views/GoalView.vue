@@ -134,7 +134,7 @@
         </div>
 
         <aside class="space-y-6">
-          <GoalDetails :goal="goal" :owner="owner" :contributors="contributors" />
+          <GoalDetails :goal="goal" :owners="owners" :contributors="contributors" />
 
           <div v-if="links.length" class="card">
             <h2 class="mb-2 text-lg md:text-xl">Links</h2>
@@ -191,7 +191,7 @@
     goal,
     ancestors,
     children,
-    owner,
+    owners,
     contributors,
     links,
     editable,

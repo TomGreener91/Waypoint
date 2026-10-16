@@ -51,9 +51,9 @@ const newGoal = (over: Record<string, unknown> = {}) => ({
   ancestorIds: [],
   title: 'New goal',
   description: '',
-  ownerId: 'bob',
+  ownerIds: ['bob'],
   contributorIds: [],
-  team: 'dev',
+  teams: ['dev'],
   targetQuarter: null,
   tags: [],
   links: [],
@@ -116,7 +116,7 @@ beforeEach(async () => {
         name: uid,
         email: `${uid}@company.com`,
         photoURL: null,
-        team: null,
+        teams: [],
       });
     }
     const server = {
@@ -128,7 +128,7 @@ beforeEach(async () => {
       createdAt: Timestamp.now(),
     };
     await setDoc(doc(db, 'goals', 'P'), {
-      ...newGoal({ slug: 'p', ownerId: 'alice' }),
+      ...newGoal({ slug: 'p', ownerIds: ['alice'] }),
       ...server,
     });
     await setDoc(doc(db, 'goals', 'O'), {
@@ -144,7 +144,7 @@ beforeEach(async () => {
     });
     await setDoc(doc(db, 'goals', 'K'), { ...objectiveChild({ slug: 'k' }), ...server });
     await setDoc(doc(db, 'goals', 'P2'), {
-      ...newGoal({ slug: 'p2', ownerId: 'alice' }),
+      ...newGoal({ slug: 'p2', ownerIds: ['alice'] }),
       ...server,
     });
     await setDoc(doc(db, 'goals', 'O2'), {
@@ -153,7 +153,7 @@ beforeEach(async () => {
         kind: 'objective',
         parentId: 'P',
         ancestorIds: ['P'],
-        ownerId: 'dave',
+        ownerIds: ['dave'],
         cadence: 'monthly',
       }),
       ...server,
@@ -196,7 +196,7 @@ describe('access (AUTH-2)', () => {
 });
 
 describe('users (AUTH-3)', () => {
-  const profile = { name: 'Frank', email: 'frank@company.com', photoURL: null, team: null };
+  const profile = { name: 'Frank', email: 'frank@company.com', photoURL: null, teams: [] };
 
   it('creates your own profile on first sign-in', async () => {
     await assertSucceeds(setDoc(doc(as('frank'), 'users', 'frank'), profile));
@@ -208,15 +208,15 @@ describe('users (AUTH-3)', () => {
       setDoc(doc(as('frank'), 'users', 'frank'), { ...profile, email: 'boss@company.com' }),
     );
     await assertFails(setDoc(doc(as('frank'), 'users', 'frank'), { ...profile, admin: true }));
-    await assertFails(setDoc(doc(as('frank'), 'users', 'frank'), { ...profile, team: 'dev' }));
+    await assertFails(setDoc(doc(as('frank'), 'users', 'frank'), { ...profile, teams: ['dev'] }));
     await assertFails(setDoc(doc(eve(), 'users', 'eve'), { ...profile, email: 'eve@gmail.com' }));
   });
 
   it('lets you set your team, and nothing else', async () => {
-    await assertSucceeds(updateDoc(doc(bob(), 'users', 'bob'), { team: 'ux' }));
-    await assertFails(updateDoc(doc(bob(), 'users', 'bob'), { team: 'design' }));
+    await assertSucceeds(updateDoc(doc(bob(), 'users', 'bob'), { teams: ['ux', 'ui'] }));
+    await assertFails(updateDoc(doc(bob(), 'users', 'bob'), { teams: ['design'] }));
     await assertFails(updateDoc(doc(bob(), 'users', 'bob'), { email: 'x@company.com' }));
-    await assertFails(updateDoc(doc(bob(), 'users', 'carol'), { team: 'ux' }));
+    await assertFails(updateDoc(doc(bob(), 'users', 'carol'), { teams: ['ux'] }));
     await assertFails(deleteDoc(doc(bob(), 'users', 'bob')));
   });
 });
@@ -299,8 +299,12 @@ describe('goal create (GOAL-1, GOAL-2, GOAL-5)', () => {
 
   it('requires valid fields and an existing owner', async () => {
     await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ title: '' })));
-    await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ team: 'design' })));
-    await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ ownerId: 'nobody' })));
+    await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ teams: ['design'] })));
+    await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ ownerIds: ['nobody'] })));
+    await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ ownerIds: [] })));
+    await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ ownerIds: ['bob', 'bob'] })));
+    await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ teams: [] })));
+    await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ teams: ['dev', 'dev'] })));
     await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ extra: true })));
     const { tags: _tags, ...missingTags } = newGoal();
     await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), missingTags));
@@ -327,7 +331,17 @@ describe('goal update and delete (GOAL-4, ROLL-3)', () => {
   it('lets owners, contributors and admins edit', async () => {
     await assertSucceeds(updateDoc(doc(bob(), 'goals', 'O'), { title: 'Renamed' }));
     await assertSucceeds(updateDoc(doc(carol(), 'goals', 'O'), { tags: ['dora'] }));
-    await assertSucceeds(updateDoc(doc(admin(), 'goals', 'O'), { ownerId: 'dave' }));
+    await assertSucceeds(updateDoc(doc(admin(), 'goals', 'O'), { ownerIds: ['dave'] }));
+  });
+
+  it('treats every owner as an editor, and accepts multiple teams', async () => {
+    await assertSucceeds(
+      updateDoc(doc(bob(), 'goals', 'O'), { ownerIds: ['bob', 'dave'], teams: ['dev', 'vis'] }),
+    );
+    await assertSucceeds(updateDoc(doc(dave(), 'goals', 'O'), { title: 'Co-owned' }));
+    await assertSucceeds(
+      setDoc(doc(dave(), 'goals', 'Knew'), objectiveChild({ ownerIds: ['dave', 'bob'] })),
+    );
   });
 
   it('stops other members editing', async () => {
@@ -350,7 +364,7 @@ describe('goal update and delete (GOAL-4, ROLL-3)', () => {
   it('keeps edits valid', async () => {
     await assertFails(updateDoc(doc(bob(), 'goals', 'O'), { title: '' }));
     await assertFails(updateDoc(doc(bob(), 'goals', 'K'), { metric: null }));
-    await assertFails(updateDoc(doc(bob(), 'goals', 'O'), { ownerId: 'nobody' }));
+    await assertFails(updateDoc(doc(bob(), 'goals', 'O'), { ownerIds: ['bob', 'nobody'] }));
   });
 
   it('never deletes goals', async () => {

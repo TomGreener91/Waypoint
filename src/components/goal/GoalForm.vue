@@ -31,30 +31,50 @@
       </p>
     </div>
 
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      <div>
-        <label for="owner" class="field-label">Owner</label>
-        <select
-          id="owner"
-          v-model="form.ownerId.value"
-          class="field-input"
-          required
-          :aria-invalid="!!errors.owner"
-          :aria-describedby="errors.owner ? 'owner-error' : undefined"
+    <fieldset :aria-describedby="errors.owners ? 'owners-error' : 'owners-hint'">
+      <legend class="field-label">Owners</legend>
+      <p id="owners-hint" class="muted mb-2">One to five people accountable for this goal.</p>
+      <div
+        class="grid max-h-48 gap-1 overflow-y-auto rounded-lg border border-black/10 p-2 sm:grid-cols-2 dark:border-white/10"
+      >
+        <label
+          v-for="(user, i) in users"
+          :key="user.uid"
+          class="flex items-center gap-2 rounded px-1 py-0.5 text-sm"
         >
-          <option value="" disabled>Choose…</option>
-          <option v-for="user in users" :key="user.uid" :value="user.uid">{{ user.name }}</option>
-        </select>
-        <p v-if="errors.owner" id="owner-error" class="field-error">{{ errors.owner }}</p>
+          <input
+            :id="i === 0 ? 'owners' : undefined"
+            v-model="form.ownerIds.value"
+            type="checkbox"
+            :value="user.uid"
+            class="rounded"
+            :aria-invalid="!!errors.owners"
+          />
+          {{ user.name }}
+        </label>
       </div>
-      <div>
-        <label for="team" class="field-label">Team</label>
-        <select id="team" v-model="form.team.value" class="field-input">
-          <option v-for="(label, value) in TEAM_LABELS" :key="value" :value="value">
-            {{ label }}
-          </option>
-        </select>
+      <p v-if="errors.owners" id="owners-error" class="field-error">{{ errors.owners }}</p>
+    </fieldset>
+
+    <fieldset :aria-describedby="errors.teams ? 'teams-error' : undefined">
+      <legend class="field-label">Teams</legend>
+      <div class="flex flex-wrap gap-x-4 gap-y-2">
+        <label v-for="(t, i) in TEAMS" :key="t" class="flex items-center gap-2 text-sm">
+          <input
+            :id="i === 0 ? 'teams' : undefined"
+            v-model="form.teams.value"
+            type="checkbox"
+            :value="t"
+            class="rounded"
+            :aria-invalid="!!errors.teams"
+          />
+          {{ TEAM_LABELS[t] }}
+        </label>
       </div>
+      <p v-if="errors.teams" id="teams-error" class="field-error">{{ errors.teams }}</p>
+    </fieldset>
+
+    <div class="grid gap-4 sm:grid-cols-2">
       <div>
         <label for="quarter" class="field-label">Target quarter</label>
         <select id="quarter" v-model="form.targetQuarter.value" class="field-input">
@@ -78,7 +98,7 @@
         class="grid max-h-48 gap-1 overflow-y-auto rounded-lg border border-black/10 p-2 sm:grid-cols-2 dark:border-white/10"
       >
         <label
-          v-for="user in users.filter((u) => u.uid !== form.ownerId.value)"
+          v-for="user in users.filter((u) => !form.ownerIds.value.includes(u.uid))"
           :key="user.uid"
           class="flex items-center gap-2 rounded px-1 py-0.5 text-sm"
         >
@@ -172,7 +192,7 @@
   import GoalLinksEditor from '@/components/goal/GoalLinksEditor.vue';
   import { useGoalForm } from '@/composables/useGoalForm';
   import type { GoalEditable, GoalKind, UserProfile } from '@/types/goal';
-  import { CADENCE_LABELS, TEAM_LABELS } from '@/utils/goalKinds';
+  import { CADENCE_LABELS, TEAM_LABELS, TEAMS } from '@/utils/goalKinds';
 
   const props = defineProps<{
     kind: GoalKind;

@@ -17,7 +17,7 @@
           v-for="g in mine"
           :key="g.id"
           :goal="g"
-          :note="g.ownerId === uid ? 'Owner' : 'Contributor'"
+          :note="uid && g.ownerIds.includes(uid) ? 'Owner' : 'Contributor'"
         />
       </ul>
     </div>
@@ -43,7 +43,8 @@
       .filter(
         (g) =>
           g.status !== 'cancelled' &&
-          (g.ownerId === uid.value || (uid.value !== null && g.contributorIds.includes(uid.value))),
+          uid.value !== null &&
+          (g.ownerIds.includes(uid.value) || g.contributorIds.includes(uid.value)),
       )
       .sort(
         (a, b) =>

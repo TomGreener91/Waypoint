@@ -2,7 +2,8 @@
 import type { Timestamp } from 'firebase/firestore';
 
 export type GoalKind = 'pillar' | 'objective' | 'key_result' | 'initiative';
-export type Team = 'dev' | 'ux' | 'both';
+/** Keep in sync with TEAMS in src/utils/goalKinds.ts and teamsOk() in firestore.rules. */
+export type Team = 'dev' | 'ux' | 'ui' | 'vis' | 'pm' | 'am' | 'motion';
 export type Status = 'on_track' | 'at_risk' | 'off_track' | 'done' | 'paused' | 'cancelled';
 export type Cadence = 'weekly' | 'fortnightly' | 'monthly' | 'quarterly';
 export type Quarter = 'Q1' | 'Q2' | 'Q3' | 'Q4';
@@ -30,9 +31,9 @@ export interface Goal {
   ancestorIds: string[]; // root → parent; for subtree queries
   title: string;
   description: string;
-  ownerId: string;
+  ownerIds: string[]; // 1–5
   contributorIds: string[];
-  team: Team;
+  teams: Team[]; // at least one
   targetQuarter: Quarter | null;
   tags: string[];
   links: GoalLink[];
@@ -52,9 +53,9 @@ export type GoalEditable = Pick<
   Goal,
   | 'title'
   | 'description'
-  | 'ownerId'
+  | 'ownerIds'
   | 'contributorIds'
-  | 'team'
+  | 'teams'
   | 'targetQuarter'
   | 'tags'
   | 'links'
@@ -67,7 +68,7 @@ export interface UserProfile {
   name: string;
   email: string;
   photoURL: string | null;
-  team: Team | null;
+  teams: Team[];
 }
 
 /** goals/{goalId}/updates/{id} (UPD-1). Status and value are fixed once posted. */

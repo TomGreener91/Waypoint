@@ -98,7 +98,7 @@
             v-for="item in visible"
             :key="item.node.goal.id"
             :goal="item.node.goal"
-            :owner="usersById.get(item.node.goal.ownerId)"
+            :owners="item.node.goal.ownerIds.map((id) => usersById.get(id))"
             :level="item.level"
             :set-size="item.setSize"
             :pos-in-set="item.posInSet"
@@ -108,10 +108,12 @@
             :dimmed="active && !matches(item.node.goal)"
             @select="void focusNode(item.node.goal.id)"
             @toggle="toggle(item.node.goal.id)"
+            @open="openGoal(item.node.goal.id)"
           />
         </div>
         <p class="muted mt-3">
-          Keyboard: ↑ ↓ to move, → ← to expand or collapse, Enter to open, Home and End to jump.
+          Keyboard: ↑ ↓ to move, → ← to expand or collapse, Enter or double-click to open, Home and
+          End to jump.
         </p>
       </template>
     </template>
@@ -155,5 +157,6 @@
     toggle,
     focusNode,
     onKeydown,
+    openGoal,
   } = useStrategyTree();
 </script>

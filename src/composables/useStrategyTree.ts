@@ -27,11 +27,9 @@ export function useStrategyTree() {
   const treeEl = ref<HTMLElement | null>(null);
   const { roots } = useGoalTree(filtering.visibleGoals);
   // Enter opens the goal page; arrows, Space, Home and End stay in the tree.
-  const nav = useTreeNavigation(
-    roots,
-    treeEl,
-    (id) => void router.push({ name: 'goal', params: { id } }),
-  );
+  /** Opens a goal page (Enter or double-click on a row). */
+  const openGoal = (id: string) => void router.push({ name: 'goal', params: { id } });
+  const nav = useTreeNavigation(roots, treeEl, openGoal);
 
   const activeGoal = computed(() =>
     nav.tabbableId.value ? byId.value.get(nav.tabbableId.value) : undefined,
@@ -60,6 +58,7 @@ export function useStrategyTree() {
     treeEl,
     roots,
     activeGoal,
+    openGoal,
     ...filtering,
     ...nav,
   };

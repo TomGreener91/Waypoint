@@ -1,5 +1,6 @@
 import { ref } from 'vue';
 import type { Cadence, GoalEditable, GoalKind, GoalLink, Quarter, Team } from '@/types/goal';
+import { TEAMS } from '@/utils/goalKinds';
 
 const isWebUrl = (value: string) => {
   try {
@@ -15,9 +16,9 @@ const toNumber = (value: string) => (value.trim() === '' ? NaN : Number(value));
 export function useGoalForm(kind: GoalKind, initial: GoalEditable) {
   const title = ref(initial.title);
   const description = ref(initial.description);
-  const ownerId = ref(initial.ownerId);
+  const ownerIds = ref([...initial.ownerIds]);
   const contributorIds = ref([...initial.contributorIds]);
-  const team = ref<Team>(initial.team);
+  const teams = ref<Team[]>([...initial.teams]);
   const cadence = ref<Cadence>(initial.cadence);
   const targetQuarter = ref<Quarter | ''>(initial.targetQuarter ?? '');
   const tagsText = ref(initial.tags.join(', '));
@@ -38,7 +39,9 @@ export function useGoalForm(kind: GoalKind, initial: GoalEditable) {
     else if (title.value.trim().length > 200) e.title = 'Keep the title under 200 characters.';
     if (description.value.length > 5000)
       e.description = 'Keep the description under 5,000 characters.';
-    if (!ownerId.value) e.owner = 'Choose an owner.';
+    if (!ownerIds.value.length) e.owners = 'Choose at least one owner.';
+    else if (ownerIds.value.length > 5) e.owners = 'Choose at most five owners.';
+    if (!teams.value.length) e.teams = 'Choose at least one team.';
     if (kind === 'key_result') {
       if (!metric.value.unit.trim()) e['metric-unit'] = 'Enter a unit, e.g. %, ms or score.';
       for (const field of ['baseline', 'target', 'current'] as const) {
@@ -60,9 +63,9 @@ export function useGoalForm(kind: GoalKind, initial: GoalEditable) {
     return {
       title: title.value.trim(),
       description: description.value.trim(),
-      ownerId: ownerId.value,
-      contributorIds: contributorIds.value.filter((id) => id !== ownerId.value),
-      team: team.value,
+      ownerIds: ownerIds.value,
+      contributorIds: contributorIds.value.filter((id) => !ownerIds.value.includes(id)),
+      teams: TEAMS.filter((t) => teams.value.includes(t)),
       cadence: cadence.value,
       targetQuarter: targetQuarter.value || null,
       tags: [
@@ -90,9 +93,9 @@ export function useGoalForm(kind: GoalKind, initial: GoalEditable) {
   return {
     title,
     description,
-    ownerId,
+    ownerIds,
     contributorIds,
-    team,
+    teams,
     cadence,
     targetQuarter,
     tagsText,

@@ -52,7 +52,10 @@
   const groups = computed(() => {
     const flagged = goals.value.filter((g) => g.status in SEVERITY || daysOverdue(g) > 0);
     const byOwner = new Map<string, Goal[]>();
-    for (const g of flagged) byOwner.set(g.ownerId, [...(byOwner.get(g.ownerId) ?? []), g]);
+    // A co-owned goal appears under each of its owners.
+    for (const g of flagged) {
+      for (const id of g.ownerIds) byOwner.set(id, [...(byOwner.get(id) ?? []), g]);
+    }
     return [...byOwner]
       .map(([ownerId, list]) => ({
         ownerId,

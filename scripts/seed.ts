@@ -1,6 +1,7 @@
 /**
  * Upserts a strategy cycle from YAML (GOAL-8): `npm run seed -- seed/strategy-2027.yaml`.
- * Idempotent by `slug`; owners and contributors are matched by email. Targets the emulators
+ * Idempotent by `slug`; owners and contributors are matched by email. Accepts `owners: [..]` or a
+ * single `owner`, and `teams: [..]` or a single `team` (`both` = dev + ux). Targets the emulators
  * (creating fake Google accounts for unknown emails) unless FIREBASE_PROJECT is set, where
  * every person must already exist in Firebase Auth.
  */
@@ -9,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { FieldValue, type WriteBatch } from 'firebase-admin/firestore';
 import { parse } from 'yaml';
 import type { Cadence, GoalKind, GoalLink, Metric, Quarter, Team } from '../src/types/goal';
-import { CHILD_KINDS, DEFAULT_CADENCE } from '../src/utils/goalKinds';
+import { CHILD_KINDS, DEFAULT_CADENCE, TEAMS } from '../src/utils/goalKinds';
 import { logger } from '../src/utils/logger';
 import { initAdmin } from './lib/admin';
 
@@ -17,9 +18,11 @@ interface SeedGoal {
   slug: string;
   kind: GoalKind;
   title: string;
-  owner: string;
+  owner?: string;
+  owners?: string[];
   description?: string;
-  team?: Team;
+  team?: string;
+  teams?: string[];
   targetQuarter?: Quarter;
   tags?: string[];
   links?: GoalLink[];
@@ -40,6 +43,15 @@ const data = parse(readFileSync(file, 'utf8')) as { cycle?: unknown; goals?: unk
 const cycle = typeof data.cycle === 'string' ? data.cycle : fail('`cycle` must be a quoted string');
 if (!Array.isArray(data.goals)) fail('`goals` must be a list');
 
+/** Owners as a list, from `owners` or a single `owner`. */
+const ownersOf = (g: SeedGoal): string[] => g.owners ?? (g.owner ? [g.owner] : []);
+
+/** Teams as a list, from `teams` or a single `team`; undefined = inherit from the parent. */
+const teamsOf = (g: SeedGoal): Team[] | undefined => {
+  const raw = g.teams ?? (g.team ? (g.team === 'both' ? ['dev', 'ux'] : [g.team]) : undefined);
+  return raw?.map((t) => t.toLowerCase() as Team);
+};
+
 const problems: string[] = [];
 const slugs = new Set<string>();
 const emails = new Set<string>();
@@ -50,12 +62,16 @@ function check(goal: SeedGoal, parent: SeedGoal | null, path: string): void {
   else if (slugs.has(goal.slug)) problems.push(`${at}: duplicate slug`);
   slugs.add(goal.slug);
   if (!goal.title) problems.push(`${at}: missing title`);
-  if (!goal.owner) problems.push(`${at}: missing owner`);
+  if (!ownersOf(goal).length) problems.push(`${at}: needs owners (or owner)`);
+  const teams = teamsOf(goal);
+  if (teams?.some((t) => !TEAMS.includes(t))) {
+    problems.push(`${at}: unknown team in [${teams.join(', ')}]; use ${TEAMS.join(', ')}`);
+  }
   const allowed = parent ? CHILD_KINDS[parent.kind] : ['pillar'];
   if (!allowed.includes(goal.kind)) {
     problems.push(`${at}: a ${goal.kind} can't sit under ${parent?.kind ?? 'the root'}`);
   }
-  if (!parent && !goal.team) problems.push(`${at}: pillars need a team`);
+  if (!parent && !teams?.length) problems.push(`${at}: pillars need teams (or team)`);
   if (goal.kind === 'key_result') {
     const m = goal.metric;
     const ok =
@@ -74,7 +90,7 @@ function check(goal: SeedGoal, parent: SeedGoal | null, path: string): void {
     if (!/^https?:\/\//.test(link.url))
       problems.push(`${at}: link URL must be http(s): ${link.url}`);
   }
-  [goal.owner, ...(goal.contributors ?? [])].forEach((e) => e && emails.add(e.toLowerCase()));
+  [...ownersOf(goal), ...(goal.contributors ?? [])].forEach((e) => emails.add(e.toLowerCase()));
   (goal.children ?? []).forEach((child, i) => check(child, goal, `${path}.children[${i}]`));
 }
 (data.goals as SeedGoal[]).forEach((g, i) => check(g, null, `goals[${i}]`));
@@ -126,7 +142,7 @@ for (const [email, uid] of uidByEmail) {
       name: user.displayName ?? nameFromEmail(email),
       email,
       photoURL: user.photoURL ?? null,
-      team: null,
+      teams: [],
     });
   }
 }
@@ -143,10 +159,13 @@ let writes = 0;
 let created = 0;
 let updated = 0;
 
-function upsert(goal: SeedGoal, parent: { id: string; ancestorIds: string[]; team: Team } | null) {
+function upsert(
+  goal: SeedGoal,
+  parent: { id: string; ancestorIds: string[]; teams: Team[] } | null,
+) {
   const existingId = existing.get(goal.slug);
   const id = existingId ?? db.collection('goals').doc().id;
-  const team = goal.team ?? parent?.team ?? 'both';
+  const teams = teamsOf(goal) ?? parent?.teams ?? ['dev'];
   const ancestorIds = parent ? [...parent.ancestorIds, parent.id] : [];
   const fields = {
     slug: goal.slug,
@@ -156,9 +175,9 @@ function upsert(goal: SeedGoal, parent: { id: string; ancestorIds: string[]; tea
     ancestorIds,
     title: goal.title,
     description: goal.description ?? '',
-    ownerId: uidByEmail.get(goal.owner.toLowerCase())!,
+    ownerIds: [...new Set(ownersOf(goal).map((e) => uidByEmail.get(e.toLowerCase())!))],
     contributorIds: (goal.contributors ?? []).map((e) => uidByEmail.get(e.toLowerCase())!),
-    team,
+    teams: TEAMS.filter((t) => teams.includes(t)),
     targetQuarter: goal.targetQuarter ?? null,
     tags: goal.tags ?? [],
     links: goal.links ?? [],
@@ -187,7 +206,7 @@ function upsert(goal: SeedGoal, parent: { id: string; ancestorIds: string[]; tea
     created++;
   }
   writes++;
-  (goal.children ?? []).forEach((child) => upsert(child, { id, ancestorIds, team }));
+  (goal.children ?? []).forEach((child) => upsert(child, { id, ancestorIds, teams }));
 }
 (data.goals as SeedGoal[]).forEach((g) => upsert(g, null));
 for (const batch of batches) await batch.commit();

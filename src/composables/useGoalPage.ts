@@ -30,7 +30,7 @@ export function useGoalPage() {
       .filter((g) => g.parentId === goal.value?.id)
       .sort((a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || a.title.localeCompare(b.title)),
   );
-  const owner = computed(() => (goal.value ? usersById.value.get(goal.value.ownerId) : undefined));
+  const owners = computed(() => goal.value?.ownerIds.map((id) => usersById.value.get(id)) ?? []);
   const contributors = computed(
     () => goal.value?.contributorIds.map((id) => usersById.value.get(id)?.name ?? 'Unknown') ?? [],
   );
@@ -50,7 +50,7 @@ export function useGoalPage() {
     goal,
     ancestors,
     children,
-    owner,
+    owners,
     contributors,
     links,
     editable,

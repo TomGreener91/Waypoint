@@ -9,7 +9,7 @@ export function useGoalPermissions() {
 
   const canEdit = (goal: Goal): boolean =>
     isAdmin.value ||
-    goal.ownerId === uid.value ||
+    (uid.value !== null && goal.ownerIds.includes(uid.value)) ||
     (uid.value !== null && goal.contributorIds.includes(uid.value));
 
   /** Child kinds the current user may add under `parent` (null = a new pillar). */

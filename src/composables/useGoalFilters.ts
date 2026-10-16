@@ -1,6 +1,6 @@
 import { computed, type Ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import type { Goal } from '@/types/goal';
+import type { Goal, Team } from '@/types/goal';
 
 export const FILTER_KEYS = ['team', 'quarter', 'owner', 'status', 'tag'] as const;
 export type FilterKey = (typeof FILTER_KEYS)[number];
@@ -33,9 +33,9 @@ export function useGoalFilters(goals: Ref<Goal[]>) {
   const matches = (g: Goal) => {
     const f = filters.value;
     return (
-      (!f.team || g.team === f.team) &&
+      (!f.team || g.teams.includes(f.team as Team)) &&
       (!f.quarter || g.targetQuarter === f.quarter) &&
-      (!f.owner || g.ownerId === f.owner) &&
+      (!f.owner || g.ownerIds.includes(f.owner)) &&
       (!f.status || g.rolledUpStatus === f.status) &&
       (!f.tag || g.tags.includes(f.tag))
     );
@@ -57,7 +57,7 @@ export function useGoalFilters(goals: Ref<Goal[]>) {
   });
 
   const tags = computed(() => [...new Set(goals.value.flatMap((g) => g.tags))].sort());
-  const ownerIds = computed(() => [...new Set(goals.value.map((g) => g.ownerId))]);
+  const ownerIds = computed(() => [...new Set(goals.value.flatMap((g) => g.ownerIds))]);
 
   return {
     filters,

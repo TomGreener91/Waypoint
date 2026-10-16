@@ -11,8 +11,21 @@ service cloud.firestore {
     function goalPath(id) { return /databases/$(db)/documents/goals/$(id); }
     function goal(id) { return get(goalPath(id)).data; }
     function userExists(uid) { return exists(/databases/$(db)/documents/users/$(uid)); }
-    function editor(g) { return admin() || request.auth.uid == g.ownerId || request.auth.uid in g.contributorIds; }
-    function validTeam(t) { return t in ['dev','ux','both']; }
+    function editor(g) { return admin() || request.auth.uid in g.ownerIds || request.auth.uid in g.contributorIds; }
+    // Keep in sync with TEAMS in src/utils/goalKinds.ts and the Team type.
+    function teamsOk(ts) {
+      return ts is list && ts.size() <= 7 && ts.toSet().size() == ts.size()
+        && ts.hasOnly(['dev','ux','ui','vis','pm','am','motion']);
+    }
+    // One to five distinct owners, each with a profile (rules can't loop, hence the chain).
+    function ownersOk(ids) {
+      return ids is list && ids.size() >= 1 && ids.size() <= 5 && ids.toSet().size() == ids.size()
+        && userExists(ids[0])
+        && (ids.size() < 2 || userExists(ids[1]))
+        && (ids.size() < 3 || userExists(ids[2]))
+        && (ids.size() < 4 || userExists(ids[3]))
+        && (ids.size() < 5 || userExists(ids[4]));
+    }
 
     function serverKeys() {
       return ['status','rolledUpStatus','progress','lastUpdateAt','nextUpdateDue','createdAt'];
@@ -21,7 +34,7 @@ service cloud.firestore {
     function immutableKeys() { return ['slug','cycle','kind']; }
     function goalKeys() {
       return immutableKeys()
-        .concat(['parentId','ancestorIds','title','description','ownerId','contributorIds','team','targetQuarter','tags','links','cadence','metric'])
+        .concat(['parentId','ancestorIds','title','description','ownerIds','contributorIds','teams','targetQuarter','tags','links','cadence','metric'])
         .concat(serverKeys());
     }
     function updateKeys() {
@@ -51,9 +64,9 @@ service cloud.firestore {
         && d.cycle is string && d.cycle.size() > 0
         && d.title is string && d.title.size() > 0 && d.title.size() <= 200
         && d.description is string && d.description.size() <= 5000
-        && d.ownerId is string
+        && ownersOk(d.ownerIds)
         && d.contributorIds is list
-        && validTeam(d.team)
+        && teamsOk(d.teams) && d.teams.size() >= 1
         && (d.targetQuarter == null || d.targetQuarter in ['Q1','Q2','Q3','Q4'])
         && d.tags is list
         && d.links is list && d.links.size() <= 20
@@ -98,16 +111,16 @@ service cloud.firestore {
       allow read: if member();
       // AUTH-3: profile created on first sign-in.
       allow create: if member() && request.auth.uid == uid
-        && request.resource.data.keys().hasAll(['name','email','photoURL','team'])
-        && request.resource.data.keys().hasOnly(['name','email','photoURL','team'])
+        && request.resource.data.keys().hasAll(['name','email','photoURL','teams'])
+        && request.resource.data.keys().hasOnly(['name','email','photoURL','teams'])
         && request.resource.data.name is string
         && request.resource.data.email == request.auth.token.email
         && (request.resource.data.photoURL == null || request.resource.data.photoURL is string)
-        && request.resource.data.team == null;
+        && request.resource.data.teams == [];
       allow update: if member() && request.auth.uid == uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','photoURL','team'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','photoURL','teams'])
         && request.resource.data.name is string
-        && (request.resource.data.team == null || validTeam(request.resource.data.team));
+        && teamsOk(request.resource.data.teams);
       allow delete: if false;
     }
 
@@ -118,7 +131,6 @@ service cloud.firestore {
         && validGoal(request.resource.data)
         && validCreate(request.resource.data)
         && validParent(request.resource.data)
-        && userExists(request.resource.data.ownerId)
         && (admin()
             || (request.resource.data.kind in ['key_result','initiative']
                 && editor(goal(request.resource.data.parentId))));
@@ -127,7 +139,6 @@ service cloud.firestore {
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(serverKeys())
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(immutableKeys())
         && validGoal(request.resource.data)
-        && userExists(request.resource.data.ownerId)
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['parentId','ancestorIds'])
             || validMove(goalId, request.resource.data));
       allow delete: if false;                                  // cancel, never delete

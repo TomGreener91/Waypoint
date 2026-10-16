@@ -61,9 +61,12 @@ export function useGoalEditor() {
     return {
       title: '',
       description: '',
-      ownerId: uid.value,
+      ownerIds: [uid.value],
       contributorIds: [],
-      team: parent.value?.team ?? profile.value?.team ?? 'both',
+      // Inherit the parent's teams; a new pillar starts with the creator's teams.
+      teams: [
+        ...(parent.value?.teams ?? (profile.value?.teams.length ? profile.value.teams : ['dev'])),
+      ],
       targetQuarter: null,
       tags: [],
       links: [],

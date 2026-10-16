@@ -7,7 +7,25 @@ export const KIND_LABELS: Record<GoalKind, string> = {
   initiative: 'Initiative',
 };
 
-export const TEAM_LABELS: Record<Team, string> = { dev: 'Dev', ux: 'UX', both: 'Dev + UX' };
+/** Teams a goal or person can belong to (any combination). Keep in sync with teamsOk() in firestore.rules. */
+export const TEAM_LABELS: Record<Team, string> = {
+  dev: 'Dev',
+  ux: 'UX',
+  ui: 'UI',
+  vis: 'Visualisation',
+  pm: 'PM',
+  am: 'AM',
+  motion: 'Motion',
+};
+
+/** Teams in display order. */
+export const TEAMS = Object.keys(TEAM_LABELS) as Team[];
+
+/** e.g. "Dev, Visualisation". */
+export const teamNames = (teams: Team[]): string =>
+  TEAMS.filter((t) => teams.includes(t))
+    .map((t) => TEAM_LABELS[t])
+    .join(', ') || 'None';
 
 export const STATUS_LABELS: Record<Status, string> = {
   on_track: 'On track',

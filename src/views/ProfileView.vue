@@ -19,20 +19,17 @@
 
       <form class="space-y-4" @submit.prevent="save">
         <fieldset>
-          <legend class="field-label">Your team</legend>
-          <div class="flex flex-wrap gap-4">
-            <label
-              v-for="option in TEAM_OPTIONS"
-              :key="option.label"
-              class="flex items-center gap-2 text-sm"
-            >
-              <input v-model="team" type="radio" name="team" :value="option.value" />
-              {{ option.label }}
+          <legend class="field-label">Your teams</legend>
+          <p class="muted mb-2">Pick every team you work in.</p>
+          <div class="flex flex-wrap gap-x-4 gap-y-2">
+            <label v-for="t in TEAMS" :key="t" class="flex items-center gap-2 text-sm">
+              <input v-model="teams" type="checkbox" class="rounded" :value="t" />
+              {{ TEAM_LABELS[t] }}
             </label>
           </div>
         </fieldset>
         <div class="flex flex-wrap items-center gap-3">
-          <button type="submit" class="btn-action" :disabled="saving || team === profile.team">
+          <button type="submit" class="btn-action" :disabled="saving || !changed">
             {{ saving ? 'Saving…' : 'Save' }}
           </button>
           <p v-if="saved" class="muted" role="status">Saved.</p>
@@ -44,25 +41,20 @@
 </template>
 
 <script setup lang="ts">
-  import { ref } from 'vue';
+  import { computed, ref } from 'vue';
   import { storeToRefs } from 'pinia';
   import UserAvatar from '@/components/UserAvatar.vue';
   import { useAuthStore } from '@/stores/auth.store';
   import type { Team } from '@/types/goal';
   import { errorMessage } from '@/utils/errors';
-  import { TEAM_LABELS } from '@/utils/goalKinds';
+  import { TEAM_LABELS, TEAMS } from '@/utils/goalKinds';
 
   const authStore = useAuthStore();
   const { profile, isAdmin } = storeToRefs(authStore);
 
-  const TEAM_OPTIONS: { value: Team | null; label: string }[] = [
-    { value: 'dev', label: TEAM_LABELS.dev },
-    { value: 'ux', label: TEAM_LABELS.ux },
-    { value: 'both', label: TEAM_LABELS.both },
-    { value: null, label: 'Not set' },
-  ];
-
-  const team = ref<Team | null>(profile.value?.team ?? null);
+  const teams = ref<Team[]>([...(profile.value?.teams ?? [])]);
+  const sorted = (list: Team[]) => TEAMS.filter((t) => list.includes(t)).join();
+  const changed = computed(() => sorted(teams.value) !== sorted(profile.value?.teams ?? []));
   const saving = ref(false);
   const saved = ref(false);
   const saveError = ref<string | null>(null);
@@ -72,7 +64,7 @@
     saved.value = false;
     saveError.value = null;
     try {
-      await authStore.setTeam(team.value);
+      await authStore.setTeams(TEAMS.filter((t) => teams.value.includes(t)));
       saved.value = true;
     } catch (e) {
       saveError.value = errorMessage(e);

@@ -9,18 +9,20 @@
     :aria-selected="active"
     :aria-label="label"
     :tabindex="active ? 0 : -1"
-    class="group focus-visible:ring-primary flex cursor-pointer items-center gap-2 rounded-lg py-2 pe-2 focus-visible:ring-2 focus-visible:outline-none"
+    class="group focus-visible:ring-primary flex cursor-pointer items-center gap-2 rounded-lg py-2 pe-2 select-none focus-visible:ring-2 focus-visible:outline-none"
     :class="[
       active ? 'bg-primary/10' : 'hover:bg-black/5 dark:hover:bg-white/5',
       { italic: dimmed },
     ]"
     :style="{ paddingInlineStart: `${(level - 1) * 1.5 + 0.5}rem` }"
     @click="emit('select')"
+    @dblclick="emit('open')"
   >
     <span
       class="text-text-muted flex h-5 w-5 shrink-0 items-center justify-center"
       aria-hidden="true"
       @click.stop="hasChildren && emit('toggle')"
+      @dblclick.stop
     >
       <AppIcon
         v-if="hasChildren"
@@ -33,8 +35,25 @@
     <span class="text-text-main min-w-0 flex-1 truncate" :class="{ 'font-semibold': level === 1 }">
       {{ goal.title }}
     </span>
-    <UserAvatar :user="owner" decorative />
-    <StatusChip :status="goal.rolledUpStatus" />
+    <!-- Fixed-width columns keep avatars, status and progress lined up on every row. -->
+    <span class="flex w-16 shrink-0 justify-end -space-x-1.5">
+      <UserAvatar
+        v-for="(owner, i) in shownOwners"
+        :key="i"
+        :user="owner"
+        decorative
+        class="ring-bg-surface ring-2"
+      />
+      <span
+        v-if="extraOwners"
+        class="bg-primary/15 text-primary ring-bg-surface inline-flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-semibold ring-2"
+        aria-hidden="true"
+        >+{{ extraOwners }}</span
+      >
+    </span>
+    <span class="w-28 shrink-0">
+      <StatusChip :status="goal.rolledUpStatus" />
+    </span>
     <ProgressBar class="hidden md:flex" :value="goal.progress" :label="`${goal.title} progress`" />
   </div>
 </template>
@@ -50,7 +69,7 @@
 
   const props = defineProps<{
     goal: Goal;
-    owner: UserProfile | undefined;
+    owners: (UserProfile | undefined)[];
     level: number;
     setSize: number;
     posInSet: number;
@@ -60,14 +79,21 @@
     /** Shown only as context for a filter match below it. */
     dimmed?: boolean;
   }>();
-  const emit = defineEmits<{ select: []; toggle: [] }>();
+  const emit = defineEmits<{ select: []; toggle: []; open: [] }>();
+
+  const MAX_AVATARS = 2;
+  const shownOwners = computed(() =>
+    props.owners.length > MAX_AVATARS + 1 ? props.owners.slice(0, MAX_AVATARS) : props.owners,
+  );
+  const extraOwners = computed(() => props.owners.length - shownOwners.value.length);
 
   // One concise spoken summary instead of reading every cell.
   const label = computed(() => {
     const g = props.goal;
     const progress = g.progress === null ? '' : `, ${Math.round(g.progress)}% progress`;
-    const owner = props.owner ? `, owner ${props.owner.name}` : '';
+    const names = props.owners.map((o) => o?.name ?? 'unknown').join(' and ');
+    const owners = names ? `, ${props.owners.length > 1 ? 'owners' : 'owner'} ${names}` : '';
     const context = props.dimmed ? ', shown for context' : '';
-    return `${KIND_LABELS[g.kind]}: ${g.title}, ${STATUS_LABELS[g.rolledUpStatus]}${progress}${owner}${context}`;
+    return `${KIND_LABELS[g.kind]}: ${g.title}, ${STATUS_LABELS[g.rolledUpStatus]}${progress}${owners}${context}`;
   });
 </script>

@@ -2,7 +2,7 @@ import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import type { User } from 'firebase/auth';
 import { readIsAdmin, signInWithGoogle, signOutUser, watchAuth } from '@/services/auth.service';
-import { ensureProfile, saveTeam } from '@/services/users.service';
+import { ensureProfile, saveTeams } from '@/services/users.service';
 import type { Team, UserProfile } from '@/types/goal';
 import { errorMessage, isPermissionDenied } from '@/utils/errors';
 import { logger } from '@/utils/logger';
@@ -66,11 +66,11 @@ export const useAuthStore = defineStore('auth', () => {
     await signOutUser();
   }
 
-  /** Saves the user's team (AUTH-3). */
-  async function setTeam(team: Team | null): Promise<void> {
+  /** Saves the user's teams (AUTH-3). */
+  async function setTeams(teams: Team[]): Promise<void> {
     if (!profile.value) return;
-    await saveTeam(profile.value.uid, team);
-    profile.value = { ...profile.value, team };
+    await saveTeams(profile.value.uid, teams);
+    profile.value = { ...profile.value, teams };
   }
 
   /** Re-reads claims, e.g. after an admin was granted in the Emulator UI or by set-admin. */
@@ -88,7 +88,7 @@ export const useAuthStore = defineStore('auth', () => {
     ready,
     signIn,
     signOut,
-    setTeam,
+    setTeams,
     refreshClaims,
   };
 });

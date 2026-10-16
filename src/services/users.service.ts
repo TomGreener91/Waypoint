@@ -12,10 +12,10 @@ import {
 import { db } from '@/services/firebase';
 import type { Team, UserProfile } from '@/types/goal';
 
-const toProfile = (snap: DocumentSnapshot): UserProfile => ({
-  uid: snap.id,
-  ...(snap.data() as Omit<UserProfile, 'uid'>),
-});
+const toProfile = (snap: DocumentSnapshot): UserProfile => {
+  const data = snap.data() as Omit<UserProfile, 'uid'>;
+  return { ...data, uid: snap.id, teams: data.teams ?? [] };
+};
 
 /** Returns the user's profile, creating it on first sign-in (AUTH-3). Throws permission-denied for non-members. */
 export async function ensureProfile(user: User): Promise<UserProfile> {
@@ -27,15 +27,15 @@ export async function ensureProfile(user: User): Promise<UserProfile> {
     name: user.displayName ?? user.email ?? 'Unknown',
     email: user.email ?? '',
     photoURL: user.photoURL,
-    team: null,
+    teams: [],
   };
   await setDoc(ref, profile);
   return { uid: user.uid, ...profile };
 }
 
-/** Saves the user's own team. */
-export function saveTeam(uid: string, team: Team | null): Promise<void> {
-  return updateDoc(doc(db, 'users', uid), { team });
+/** Saves the user's own teams. */
+export function saveTeams(uid: string, teams: Team[]): Promise<void> {
+  return updateDoc(doc(db, 'users', uid), { teams });
 }
 
 /** Listens to every profile (one query; fewer than 100 users) for owner names and pickers. */
