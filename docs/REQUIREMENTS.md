@@ -38,21 +38,27 @@ IDs are referenced from `BACKLOG.md` and commit messages. **M** = MVP milestone 
 
 ### Roll-up (ROLL)
 
-| ID     | Requirement        | Acceptance criteria                                                                                                                                                                                                                   | M/L |
-| ------ | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
-| ROLL-1 | Status roll-up     | `rolledUpStatus` = the worst of its own status and its active children's rolled-up statuses (`off_track` > `at_risk` > `on_track`; `done`, `paused` and `cancelled` are ignored). Recomputed server-side up to the root on any change | M2  |
-| ROLL-2 | Progress roll-up   | An objective's `progress` = mean of its KRs' progress (unweighted)                                                                                                                                                                    | M2  |
-| ROLL-3 | Client can't write | Roll-up fields are only writable by Functions                                                                                                                                                                                         | M2  |
+| ID     | Requirement        | Acceptance criteria                                                                                                                                                                                                                                                                                            | M/L |
+| ------ | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| ROLL-1 | Status roll-up     | `rolledUpStatus` = the worst of its own status and its active children's rolled-up statuses (`off_track` > `at_risk` > `on_track`; `done`, `paused` and `cancelled` are ignored). A goal that is itself `done`, `paused` or `cancelled` keeps that status. Recomputed server-side up to the root on any change | M2  |
+| ROLL-2 | Progress roll-up   | An objective's `progress` = mean of its KRs' progress (unweighted); a pillar's = mean of its objectives'. Cancelled children are excluded                                                                                                                                                                      | M2  |
+| ROLL-3 | Client can't write | Roll-up fields are only writable by Functions                                                                                                                                                                                                                                                                  | M2  |
 
 ### Views (VIEW)
 
-| ID     | Requirement    | Acceptance criteria                                                                                                     | M/L |
-| ------ | -------------- | ----------------------------------------------------------------------------------------------------------------------- | --- |
-| VIEW-1 | Strategy tree  | Collapsible tree for the selected cycle, each node showing kind, title, owner avatar, rolled-up status and progress bar | M1  |
-| VIEW-2 | Filters        | Team, quarter, owner, status, tag. Filter state is kept in the URL query so views are shareable                         | M2  |
-| VIEW-3 | Goal page      | Details, metric chart (value over time from updates), links, children, update timeline, follow button                   | M2  |
-| VIEW-4 | Attention view | Goals that are `at_risk`/`off_track` or have an overdue update, grouped by owner                                        | M2  |
-| VIEW-5 | My goals       | Goals I own or contribute to, with due update dates                                                                     | M2  |
+| ID     | Requirement    | Acceptance criteria                                                                                                      | M/L |
+| ------ | -------------- | ------------------------------------------------------------------------------------------------------------------------ | --- |
+| VIEW-1 | Strategy tree  | Collapsible tree for the selected cycle, each node showing kind, title, owner avatar, rolled-up status and progress bar  | M1  |
+| VIEW-2 | Filters        | Team, quarter, owner, status, tag. Filter state is kept in the URL query so views are shareable                          | M2  |
+| VIEW-3 | Goal page      | Details, metric chart (value over time from updates), links, children, update timeline, follow button (M3, with NOTIF-1) | M2  |
+| VIEW-4 | Attention view | Goals that are `at_risk`/`off_track` or have an overdue update, grouped by owner                                         | M2  |
+| VIEW-5 | My goals       | Goals I own or contribute to, with due update dates                                                                      | M2  |
+
+### Comments (COM)
+
+| ID    | Requirement         | Acceptance criteria                                                                                                                                                    | M/L |
+| ----- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| COM-1 | Comments on updates | Any member can comment on an update (≤ 1000 chars); comments show under the update, oldest first; authors can delete their own within 24h; no editing (Security Rules) | M2  |
 
 ### Notifications (NOTIF)
 
@@ -70,7 +76,6 @@ IDs are referenced from `BACKLOG.md` and commit messages. **M** = MVP milestone 
 | HIST-1 | Field-level edit history per goal, written by a Function                                                                                                              |
 | INT-1  | Metric sources: a KR can declare `metricSource` (GitHub DORA, Lighthouse CI, Jira JQL count); a scheduled Function updates `metric.current` and posts a system update |
 | EXP-1  | Export the cycle as Markdown (Obsidian-ready) for the year-end review                                                                                                 |
-| COM-1  | Comments on updates                                                                                                                                                   |
 
 ## Non-functional requirements
 

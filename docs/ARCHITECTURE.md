@@ -81,6 +81,7 @@ export interface Goal {
 users/{uid}                       name, email, photoURL, team, notify: { digest, reminders }
 goals/{goalId}                    Goal
 goals/{goalId}/updates/{id}       authorId, status, value?, summary, risks, decisions, learnings, createdAt
+goals/{goalId}/comments/{id}      updateId, authorId, body, createdAt   (COM-1; one listener per goal page)
 goals/{goalId}/followers/{uid}    uid, createdAt
 mail/{id}                         Trigger Email extension queue (Functions only)
 ```
@@ -97,20 +98,24 @@ mail/{id}                         Trigger Email extension queue (Functions only)
 
 In a transaction:
 
-1. `goal.status = update.status`
-2. If `update.value` is set: `goal.metric.current = update.value`
-3. `lastUpdateAt = now`, `nextUpdateDue = now + cadence`, `reminderSentAt = null`
+1. Skip if the goal already has a newer `lastUpdateAt` (triggers can arrive out of order)
+2. `goal.status = update.status`
+3. If `update.value` is set: `goal.metric.current = update.value`
+4. `lastUpdateAt = update.createdAt`, `nextUpdateDue = createdAt + cadence`, `reminderSentAt = null`
 
-### `onGoalWritten`: `goals/{goalId}`
+### `onGoalWritten`: `goals/{goalId}` (`functions/src/goals.ts`)
 
-On create: set `nextUpdateDue = createdAt + cadence`.
-Then, when `status`, `rolledUpStatus`, `progress`, `metric` or `parentId` change:
+On every write, `recompute(goal)` in a transaction (goal + one query for its children):
 
-1. Recompute **this** goal: `rolledUpStatus = worst(own status, active children's rolledUpStatus)`; `progress` = metric progress (KR) or mean of KR/objective children's progress.
-2. Write only if the values changed (this is the loop guard). That write re-triggers the function for the parent, which propagates the change to the root.
-3. If `parentId` changed, also recompute the old parent.
+1. `rolledUpStatus = worst(own status, active children's rolledUpStatus)`, or the own status if that is `done`/`paused`/`cancelled`; `progress` = metric progress (KR), mean of KRs (objective) or of objectives (pillar), ignoring cancelled children.
+2. Fill `nextUpdateDue` (from `lastUpdateAt ?? createdAt` + cadence) when it's missing or the cadence changed.
+3. Write only if something changed: this is the loop guard.
 
-Severity: `off_track (3) > at_risk (2) > on_track (1)`. `done`, `paused` and `cancelled` children are ignored.
+When `status`, `rolledUpStatus`, `progress` or `parentId` changed (or the goal is new), also recompute the parent (and the old parent after a move). The parent's write re-triggers the function for the parent, so changes ripple up to the root. After a move, the function rewrites the descendants' `ancestorIds` (GOAL-7).
+
+Severity: `off_track (3) > at_risk (2) > on_track (1)`. `done`, `paused` and `cancelled` children are ignored. Due dates use `functions/src/cadence.ts` (calendar months for monthly/quarterly).
+
+Goals that existed before the Functions were running get their derived fields on their next write; re-running `npm run seed` backfills the seeded ones.
 
 ```ts
 // functions/src/rollup.ts (pure, unit-tested)
@@ -217,7 +222,7 @@ src/
     GoalNode.vue  StatusChip.vue  ProgressBar.vue  GoalForm.vue
     UpdateForm.vue  UpdateTimeline.vue  MetricSparkline.vue
 functions/src/
-  index.ts  rollup.ts  updates.ts  notifications.ts  email.ts  types.ts
+  index.ts  admin.ts  rollup.ts  cadence.ts  updates.ts  goals.ts  notifications.ts  email.ts  types.ts
 scripts/   seed.ts  export.ts  set-admin.ts
 seed/      strategy-2027.yaml
 tests/     rules.test.ts  rollup.test.ts

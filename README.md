@@ -34,6 +34,7 @@ The Firebase CLI is a dev dependency. Use `npx firebase …` (or the npm scripts
 | `npm run test`                            | Vitest: Security Rules tests (`tests/rules.test.ts`). Needs the emulators running; uses its own project ID, so dev data is untouched. |
 | `npm run seed -- seed/strategy-2027.yaml` | Upserts a cycle from YAML, keyed by `slug` (safe to re-run). Creates fake Google accounts for unknown emails on the emulators.        |
 | `npm run set-admin -- <email> [--remove]` | Grants or removes the `admin` claim (AUTH-4).                                                                                         |
+| `npm run export -- <cycle> [out.yaml]`    | Exports a cycle in the seed format (NFR-6); stdout without a file. Round-trips with `seed`.                                           |
 | `npm run build`                           | Type-check and production build to `dist/`.                                                                                           |
 
 `seed` and `set-admin` target the emulators unless `FIREBASE_PROJECT=<project-id>` is set (then they need Application Default Credentials, e.g. `gcloud auth application-default login`).
@@ -90,9 +91,16 @@ What each account can do:
 
 Either way, the user must sign out and back in so the new claim is picked up.
 
-### What M1 shows
+### Keeping goals alive (M2)
 
-The tree shows status and progress, but roll-up (M2) isn't built yet. For now every goal reads **On track** and progress shows "—". Status changes only through updates (M2, UPD-1), so the form has no status field.
+- **Goal page** (`/goals/:id`, Enter on a tree row, or **Open**): details, metric with sparkline, links, children, and the update timeline.
+- **Post update**: status, metric value (key results), summary, and optional risks, decisions and learnings. This is the only way status changes, so every change has a reason. Authors can reword their update for 24 hours.
+- **Comments**: anyone on the domain can comment on an update; authors can delete their own within 24 hours.
+- **Roll-up**: the Functions apply each update and roll status and progress up to the root, usually within a second on the emulators.
+- **Cancel** (an update with status Cancelled) hides a goal from the default views; **Move** re-parents a goal. Both live on the goal page.
+- **Views**: filters on the tree (team, quarter, owner, status, tag, show cancelled) stay in the URL, so filtered views can be shared. **Attention** lists at-risk, off-track and overdue goals by owner; **My goals** lists yours by next due date.
+
+If you seeded before the Functions were running, run `npm run seed -- seed/strategy-2027.yaml` again to backfill progress and due dates.
 
 ### Triggering scheduled functions manually
 

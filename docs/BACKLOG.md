@@ -33,23 +33,26 @@ Outcome: sign in and browse the 2027 tree seeded from YAML.
 | Keyboard navigation for the tree (arrow keys, `aria-expanded`)                     | NFR-3                  | ✓    |
 | `seed.ts` (pulled forward from M2 so the M1 outcome can be met)                    | GOAL-8                 | ✓    |
 
-## M2: Keep it alive (4–5 days)
+## M2: Keep it alive (4–5 days) ✅
 
 Outcome: owners post updates; status and progress roll up automatically.
 
-| Story                                                                           | Reqs           |
-| ------------------------------------------------------------------------------- | -------------- |
-| `export.ts` (round-trips with `seed.ts`, which landed in M1)                    | NFR-6          |
-| `UpdateForm` + `updates.service`                                                | UPD-1, UPD-5   |
-| `onUpdateCreated` Function                                                      | UPD-2          |
-| `rollup.ts` pure functions + `rollup.test.ts`                                   | ROLL-1, ROLL-2 |
-| `onGoalWritten` Function (loop-guarded)                                         | ROLL-1–3       |
-| `GoalView`: details, `MetricSparkline` (inline SVG), children, `UpdateTimeline` | VIEW-3, UPD-3  |
-| Update edit window (24h) in rules + UI                                          | UPD-4          |
-| Filters synced to route query                                                   | VIEW-2         |
-| `AttentionView` and `MyGoalsView`                                               | VIEW-4, VIEW-5 |
-| Re-parent and cancel goal                                                       | GOAL-7         |
-| Rules tests for updates and roll-up fields                                      | NFR-1          |
+| Story                                                                           | Reqs           | Done |
+| ------------------------------------------------------------------------------- | -------------- | ---- |
+| `export.ts` (round-trips with `seed.ts`, which landed in M1)                    | NFR-6          | ✓    |
+| `UpdateForm` + `updates.service`; cadence on `GoalForm`                         | UPD-1, UPD-5   | ✓    |
+| `onUpdateCreated` Function                                                      | UPD-2          | ✓    |
+| `rollup.ts` pure functions + `rollup.test.ts`                                   | ROLL-1, ROLL-2 | ✓    |
+| `onGoalWritten` Function (loop-guarded)                                         | ROLL-1–3       | ✓    |
+| `GoalView`: details, `MetricSparkline` (inline SVG), children, `UpdateTimeline` | VIEW-3, UPD-3  | ✓    |
+| Update edit window (24h) in rules + UI                                          | UPD-4          | ✓    |
+| Filters synced to route query                                                   | VIEW-2         | ✓    |
+| `AttentionView` and `MyGoalsView`                                               | VIEW-4, VIEW-5 | ✓    |
+| Re-parent and cancel goal                                                       | GOAL-7         | ✓    |
+| Rules tests for updates and roll-up fields                                      | NFR-1          | ✓    |
+| Comments on updates (pulled forward from Later)                                 | COM-1          | ✓    |
+
+The follow button on the goal page (VIEW-3) lands with NOTIF-1 in M3.
 
 ## M3: Notify (2–3 days)
 
