@@ -1,6 +1,6 @@
 # Waypoint: agent brief
 
-Internal app for the Dev and UX teams' yearly strategy: a goal tree (pillar → objective → key result → initiative), regular updates, automatic status roll-up, and email reminders/digests. Hosted on Firebase.
+Internal app for the Dev and UX teams' yearly strategy: a goal tree (pillar → objective → key result → initiative), regular updates with comments, and automatic status roll-up. No notifications: the app is the source of truth. Hosted on Firebase.
 
 Read before working:
 
@@ -16,12 +16,12 @@ Template conventions (stores, services, logger, Tailwind, SFC order, commits):
 
 - **Scope**: build what the current milestone needs. Anything in the PRD non-goals is out. If something seems needed but isn't in the docs, ask rather than adding it.
 - **Security lives in `firestore.rules`**, never only in the UI. Any rules change needs a matching test in `tests/rules.test.ts`.
-- **Server-only fields** (`status`, `rolledUpStatus`, `progress`, `lastUpdateAt`, `nextUpdateDue`, `reminderSentAt`, `createdAt`) are written by Functions only. The client changes status by posting an update.
+- **Server-only fields** (`status`, `rolledUpStatus`, `progress`, `lastUpdateAt`, `nextUpdateDue`, `createdAt`) are written by Functions only. The client changes status by posting an update.
 - **Roll-up logic** stays pure in `functions/src/rollup.ts`, with tests in `tests/rollup.test.ts`.
 - **One Firestore query per cycle** for the tree; no per-node reads.
 - **No new dependencies** without a reason in the PR description. No chart, Markdown or UI-kit libraries in MVP.
 - **Accessibility**: status is never shown by colour alone (chip text and icon); the tree is keyboard-navigable.
-- **Time zone**: Europe/London for schedules and due dates. Firestore and Functions region: `europe-west2`.
+- **Time zone**: Europe/London for due dates and displayed dates. Firestore and Functions region: `europe-west2`.
 - **Types**: `src/types/goal.ts` and `functions/src/types.ts` are deliberate duplicates; keep them in sync.
 - **Commits**: conventional commits; reference requirement IDs, e.g. `feat(goals): status roll-up (ROLL-1)`.
 

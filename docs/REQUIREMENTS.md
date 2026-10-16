@@ -46,13 +46,13 @@ IDs are referenced from `BACKLOG.md` and commit messages. **M** = MVP milestone 
 
 ### Views (VIEW)
 
-| ID     | Requirement    | Acceptance criteria                                                                                                      | M/L |
-| ------ | -------------- | ------------------------------------------------------------------------------------------------------------------------ | --- |
-| VIEW-1 | Strategy tree  | Collapsible tree for the selected cycle, each node showing kind, title, owner avatar, rolled-up status and progress bar  | M1  |
-| VIEW-2 | Filters        | Team, quarter, owner, status, tag. Filter state is kept in the URL query so views are shareable                          | M2  |
-| VIEW-3 | Goal page      | Details, metric chart (value over time from updates), links, children, update timeline, follow button (M3, with NOTIF-1) | M2  |
-| VIEW-4 | Attention view | Goals that are `at_risk`/`off_track` or have an overdue update, grouped by owner                                         | M2  |
-| VIEW-5 | My goals       | Goals I own or contribute to, with due update dates                                                                      | M2  |
+| ID     | Requirement    | Acceptance criteria                                                                                                     | M/L |
+| ------ | -------------- | ----------------------------------------------------------------------------------------------------------------------- | --- |
+| VIEW-1 | Strategy tree  | Collapsible tree for the selected cycle, each node showing kind, title, owner avatar, rolled-up status and progress bar | M1  |
+| VIEW-2 | Filters        | Team, quarter, owner, status, tag. Filter state is kept in the URL query so views are shareable                         | M2  |
+| VIEW-3 | Goal page      | Details, metric chart (value over time from updates), links, children, update timeline                                  | M2  |
+| VIEW-4 | Attention view | Goals that are `at_risk`/`off_track` or have an overdue update, grouped by owner                                        | M2  |
+| VIEW-5 | My goals       | Goals I own or contribute to, with due update dates                                                                     | M2  |
 
 ### Comments (COM)
 
@@ -60,14 +60,7 @@ IDs are referenced from `BACKLOG.md` and commit messages. **M** = MVP milestone 
 | ----- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
 | COM-1 | Comments on updates | Any member can comment on an update (≤ 1000 chars); comments show under the update, oldest first; authors can delete their own within 24h; no editing (Security Rules) | M2  |
 
-### Notifications (NOTIF)
-
-| ID      | Requirement   | Acceptance criteria                                                                                                                                                            | M/L |
-| ------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --- |
-| NOTIF-1 | Follow        | Any user can follow or unfollow a goal; owners and contributors follow automatically                                                                                           | M3  |
-| NOTIF-2 | Reminder      | A daily job emails owners whose `nextUpdateDue` has passed (once on the day it becomes due, then every 3 days while overdue)                                                   | M3  |
-| NOTIF-3 | Weekly digest | Monday 08:00 Europe/London: each follower gets one email listing updates on followed goals from the last 7 days and any status changes. No email if there is nothing to report | M3  |
-| NOTIF-4 | Opt-out       | A user can disable digest and/or reminders in their profile                                                                                                                    | M3  |
+Notifications (NOTIF-1 to NOTIF-4: follow, email reminders, weekly digest, opt-out) were removed from scope: Waypoint is the source of truth and the team checks it. Overdue updates surface in VIEW-4 and VIEW-5 instead.
 
 ### Later (L)
 
@@ -87,6 +80,6 @@ IDs are referenced from `BACKLOG.md` and commit messages. **M** = MVP milestone 
 | NFR-4 | **Responsive**: usable on mobile for reading and posting updates (360px+)                                             |
 | NFR-5 | **Cost**: under £10/month at expected usage                                                                           |
 | NFR-6 | **Data portability**: full JSON export via an admin script; the seed YAML format doubles as the export format         |
-| NFR-7 | **Observability**: Functions log via `firebase-functions/logger`; failed emails are visible in the `mail` collection  |
+| NFR-7 | **Observability**: Functions log via `firebase-functions/logger`                                                      |
 | NFR-8 | **Environments**: local emulator suite; `dev` branch → staging channel; `main` → live (per the template CI)           |
-| NFR-9 | **Time zone**: all schedules and due dates use Europe/London                                                          |
+| NFR-9 | **Time zone**: due dates and displayed dates use Europe/London                                                        |

@@ -25,7 +25,7 @@ A lightweight internal web app that turns the yearly strategy into **structured,
 | **Head of Dev/UX (admin)**            | Define pillars and objectives, see the whole picture, spot risk early, run quarterly/yearly reviews |
 | **Goal owner** (lead/senior)          | Post short regular updates, link work, keep KRs current with minimal effort                         |
 | **Team member**                       | Understand what matters this year and how their work contributes                                    |
-| **Stakeholder** (product, leadership) | Follow selected goals and receive a digest without logging in daily                                 |
+| **Stakeholder** (product, leadership) | Check where the goals they care about stand, in one place, whenever they need to                    |
 
 ## 4. Scope
 
@@ -39,8 +39,8 @@ A lightweight internal web app that turns the yearly strategy into **structured,
 - Updates on a cadence (status, value, summary, risks, decisions, learnings), stored as an append-only timeline
 - Automatic status roll-up from children to parents (worst-case)
 - Links to Jira epics, GitHub repos/PRs and docs
-- Follow goals; weekly email digest; overdue-update reminders to owners
-- Views: strategy tree, team filter, quarter view, "at risk / overdue" view
+- Comments on updates
+- Views: strategy tree with filters (team, quarter, owner, status, tag), "needs attention" (at risk / overdue) and "my goals"
 - Bulk seed of the 2027 strategy from a YAML file
 
 ### Later (Milestone 4+)
@@ -48,12 +48,12 @@ A lightweight internal web app that turns the yearly strategy into **structured,
 - Edit history / audit trail per goal
 - Automated KR metrics (GitHub DORA metrics, Lighthouse/a11y scores from CI, Jira cycle time)
 - Year-end review export (Markdown/PDF)
-- Comments and reactions on updates
-- Slack/Teams digest
+- Reactions on updates
 
 ### Non-goals
 
 - Task or sprint management (Jira/GitHub own this)
+- Notifications of any kind (email reminders, digests, Slack/Teams, following goals): Waypoint is the source of truth and the team checks it
 - Performance reviews or individual objectives
 - Multi-organisation / SaaS distribution
 - Offline mode
@@ -65,28 +65,26 @@ A lightweight internal web app that turns the yearly strategy into **structured,
 | 2027 strategy fully entered in Waypoint | 100% by end of Jan 2027        |
 | Updates posted on time                  | ≥ 80% of due updates per month |
 | Objectives with ≥ 1 measurable KR       | 100%                           |
-| Stakeholders following ≥ 1 goal         | ≥ 10                           |
 | Google Doc retired as source of truth   | By end of Q1 2027              |
 
 ## 6. Assumptions and constraints
 
-- Hosted on **Firebase** (Hosting, Auth, Firestore, Functions); Blaze plan required for scheduled Functions and outbound email.
+- Hosted on **Firebase** (Hosting, Auth, Firestore, Functions); Blaze plan required to deploy Cloud Functions.
 - Built from the team Vue 3 + TS + Vite + Pinia + Tailwind template.
 - User count is small (under 100), so cost and scale are not drivers; simplicity and maintainability are.
 - All company users can read everything; editing is restricted.
 
 ## 7. Risks
 
-| Risk                                           | Mitigation                                                                  |
-| ---------------------------------------------- | --------------------------------------------------------------------------- |
-| Building the tool delays the strategy          | Draft 2027 content in `seed/strategy-2027.yaml` now; seed it when MVP ships |
-| Low adoption, so it becomes another static doc | Update cadence, reminders and digest are MVP, not "later"                   |
-| Scope creep into a Jira clone                  | Non-goals above; link to work, never duplicate it                           |
-| Single maintainer                              | Conventional structure, docs in repo, CLAUDE.md for agent-assisted work     |
+| Risk                                           | Mitigation                                                                                                                                  |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Building the tool delays the strategy          | Draft 2027 content in `seed/strategy-2027.yaml` now; seed it when MVP ships                                                                 |
+| Low adoption, so it becomes another static doc | Update cadence with visible due dates; overdue goals surface in the Attention and My goals views; leads review them in regular team rituals |
+| Scope creep into a Jira clone                  | Non-goals above; link to work, never duplicate it                                                                                           |
+| Single maintainer                              | Conventional structure, docs in repo, CLAUDE.md for agent-assisted work                                                                     |
 
 ## 8. Open questions
 
 - Company email domain(s) to allow?
 - Who besides the Heads of Dev/UX should be admin?
 - Default update cadence: monthly for objectives, fortnightly for KRs and initiatives?
-- Email sender: Firebase Trigger Email extension with company SMTP, or a provider (Resend/SendGrid)?

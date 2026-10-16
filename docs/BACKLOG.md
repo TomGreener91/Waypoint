@@ -52,21 +52,17 @@ Outcome: owners post updates; status and progress roll up automatically.
 | Rules tests for updates and roll-up fields                                      | NFR-1          | ✓    |
 | Comments on updates (pulled forward from Later)                                 | COM-1          | ✓    |
 
-The follow button on the goal page (VIEW-3) lands with NOTIF-1 in M3.
+## M3: Go live (1–2 days)
 
-## M3: Notify (2–3 days)
+Outcome: the team uses Waypoint as the source of truth for the 2027 strategy. Notifications (follow, reminders, digest, email) were dropped from scope; see the PRD non-goals.
 
-Outcome: nobody needs to remember to check the app.
-
-| Story                                                                       | Reqs             |
-| --------------------------------------------------------------------------- | ---------------- |
-| Install the Trigger Email extension; `email.ts` helper to write `mail` docs | NOTIF-2, NOTIF-3 |
-| Follow/unfollow button; auto-follow owners and contributors on create       | NOTIF-1          |
-| `remindersDaily` scheduled Function                                         | NOTIF-2          |
-| `digestWeekly` scheduled Function + HTML template                           | NOTIF-3          |
-| Notification preferences in profile                                         | NOTIF-4          |
-| CI: deploy rules, indexes and functions on `main`                           | NFR-8            |
-| Seed the real 2027 strategy; onboard Dev and UX leads                       | Success metrics  |
+| Story                                                                      | Reqs            | Done                      |
+| -------------------------------------------------------------------------- | --------------- | ------------------------- |
+| Drop notifications from docs, rules and code (`reminderSentAt`, followers) | PRD non-goals   | ✓                         |
+| CI: run rules and roll-up tests against the emulators                      | NFR-1, NFR-8    | ✓                         |
+| CI: deploy rules, indexes and Functions on releases from `main` (gated)    | NFR-8           | ✓ (unverified until live) |
+| Create the real Firebase project, secrets and Blaze plan (see M0)          | NFR-8           | deferred (local-only)     |
+| Seed the real 2027 strategy; onboard Dev and UX leads                      | Success metrics | needs the team            |
 
 ## M4+: Later
 
@@ -74,6 +70,5 @@ Outcome: nobody needs to remember to check the app.
 - INT-1: GitHub DORA metrics → KR (scheduled Function, GitHub App token in Secret Manager)
 - INT-1: Lighthouse/a11y score from CI → KR (CI posts via a callable Function)
 - EXP-1: Markdown export of a cycle for Obsidian/year-end review
-- COM-1: comments on updates
+- Reactions on updates
 - Markdown descriptions (`marked` + `DOMPurify`)
-- Slack/Teams digest

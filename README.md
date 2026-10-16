@@ -1,6 +1,6 @@
 # Waypoint
 
-Strategy, goals and progress tracking for the Dev and UX teams: a goal tree (pillar → objective → key result → initiative), regular updates, status roll-up and email reminders. Vue 3 + TypeScript + Vite + Pinia + Tailwind 4 on Firebase.
+Strategy, goals and progress tracking for the Dev and UX teams: a goal tree (pillar → objective → key result → initiative), regular updates with comments, and automatic status roll-up. Vue 3 + TypeScript + Vite + Pinia + Tailwind 4 on Firebase.
 
 - Product and scope: [docs/PRD.md](docs/PRD.md)
 - Requirements: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md)
@@ -26,16 +26,17 @@ The Firebase CLI is a dev dependency. Use `npx firebase …` (or the npm scripts
 
 ## Running
 
-| Command                                   | What it does                                                                                                                          |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run dev:all`                         | Builds Functions, starts the emulators and the Vite dev server together. Ctrl+C stops both and exports emulator data.                 |
-| `npm run emulators`                       | Builds Functions and starts the emulators only (Auth, Firestore, Functions, Hosting, UI), importing/exporting `.emulator-data/`.      |
-| `npm run dev`                             | Vite dev server only (start the emulators separately).                                                                                |
-| `npm run test`                            | Vitest: Security Rules tests (`tests/rules.test.ts`). Needs the emulators running; uses its own project ID, so dev data is untouched. |
-| `npm run seed -- seed/strategy-2027.yaml` | Upserts a cycle from YAML, keyed by `slug` (safe to re-run). Creates fake Google accounts for unknown emails on the emulators.        |
-| `npm run set-admin -- <email> [--remove]` | Grants or removes the `admin` claim (AUTH-4).                                                                                         |
-| `npm run export -- <cycle> [out.yaml]`    | Exports a cycle in the seed format (NFR-6); stdout without a file. Round-trips with `seed`.                                           |
-| `npm run build`                           | Type-check and production build to `dist/`.                                                                                           |
+| Command                                   | What it does                                                                                                                     |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev:all`                         | Builds Functions, starts the emulators and the Vite dev server together. Ctrl+C stops both and exports emulator data.            |
+| `npm run emulators`                       | Builds Functions and starts the emulators only (Auth, Firestore, Functions, Hosting, UI), importing/exporting `.emulator-data/`. |
+| `npm run dev`                             | Vite dev server only (start the emulators separately).                                                                           |
+| `npm run test`                            | Vitest: Security Rules and roll-up tests. Needs the emulators running; uses its own project ID, so dev data is untouched.        |
+| `npm run test:ci`                         | Same tests, starting and stopping the Firestore and Auth emulators itself (what CI runs; stop `npm run emulators` first).        |
+| `npm run seed -- seed/strategy-2027.yaml` | Upserts a cycle from YAML, keyed by `slug` (safe to re-run). Creates fake Google accounts for unknown emails on the emulators.   |
+| `npm run set-admin -- <email> [--remove]` | Grants or removes the `admin` claim (AUTH-4).                                                                                    |
+| `npm run export -- <cycle> [out.yaml]`    | Exports a cycle in the seed format (NFR-6); stdout without a file. Round-trips with `seed`.                                      |
+| `npm run build`                           | Type-check and production build to `dist/`.                                                                                      |
 
 `seed` and `set-admin` target the emulators unless `FIREBASE_PROJECT=<project-id>` is set (then they need Application Default Credentials, e.g. `gcloud auth application-default login`).
 
@@ -66,6 +67,8 @@ npx vite build --mode development
 ```
 
 Emulator data is saved to `.emulator-data/` (gitignored) when the emulators exit cleanly with Ctrl+C. Delete the folder to start fresh.
+
+On Windows the export can fail with `EPERM: operation not permitted, rename …` because the Firestore emulator still has the files open. The data is left in a `firebase-export-*` folder in the project root: once the emulators have stopped, delete the old `.emulator-data/` and rename that folder to `.emulator-data`.
 
 ### Signing in with a fake account
 
@@ -102,14 +105,7 @@ Either way, the user must sign out and back in so the new claim is picked up.
 
 If you seeded before the Functions were running, run `npm run seed -- seed/strategy-2027.yaml` again to backfill progress and due dates.
 
-### Triggering scheduled functions manually
-
-The emulator never runs `onSchedule` jobs (`remindersDaily`, `digestWeekly`, from M3) on a timer, and with the current firebase-tools v2 scheduled functions can't be fired from the emulators alone:
-
-- `npx firebase functions:shell --project demo-waypoint`, then `remindersDaily()`, works only after `firebase login`, even against the demo project.
-- Publishing to the `firebase-schedule-*` Pub/Sub topic doesn't work for v2 functions (`Unsupported trigger signature: http`).
-
-Fully offline, the plan is to keep each job's logic in a plain function that the `onSchedule` wrapper calls, plus a small local trigger. This gets settled in M3.
+Waypoint sends no notifications or email. It's the source of truth: check **Attention** and **My goals** for what's due.
 
 ## Project layout
 
@@ -134,12 +130,12 @@ Commits follow Conventional Commits (enforced by commitlint and husky) and refer
 
 ## Moving to a real Firebase project
 
-1. Create the Firebase project, with Firestore in `europe-west2`. Upgrade to Blaze for scheduled Functions and email, and set a £10 budget alert.
+1. Create the Firebase project, with Firestore in `europe-west2`. Upgrade to Blaze (needed to deploy Cloud Functions) and set a £10 budget alert.
 2. Enable **Google** in Authentication → Sign-in method, and add the hosting domain to the authorised domains.
-3. Register a Web app and copy its config into `.env.production.local` (gitignored) using [.env.example](.env.example), or set the same `VITE_FIREBASE_*` variables in CI.
+3. Register a Web app and copy its config into `.env.production.local` (gitignored) using [.env.example](.env.example), or set the same `VITE_FIREBASE_*` names as GitHub repository variables (Settings → Secrets and variables → Actions → Variables) for CI builds.
 4. Point the CLI at it: `npx firebase login`, then `npx firebase use --add <project-id>` (or replace `demo-waypoint` in `.firebaserc`).
 5. Replace the placeholder domain `company[.]com` in `firestore.rules` and the `COMPANY` placeholders in `seed/strategy-2027.yaml`.
 6. Deploy rules, indexes and Functions: `npm run build && npx firebase deploy --only firestore,functions`.
-7. For CI Hosting deploys, add the `FIREBASE_SERVICE_ACCOUNT` and `FIREBASE_PROJECT_ID` repo secrets (used by `.github/workflows/ci-cd.yml`).
+7. For CI deploys, add the `FIREBASE_SERVICE_ACCOUNT` and `FIREBASE_PROJECT_ID` repo secrets (used by `.github/workflows/ci-cd.yml`). Hosting deploys on every release. To also deploy rules, indexes and Functions on releases from `main`, set the repository variable `FIREBASE_BACKEND_DEPLOY` to `true`. The service account needs the Firebase Admin role (or Firebase Rules Admin, Cloud Functions Admin, Service Account User and Cloud Datastore Index Admin).
 
 Local development keeps using the emulators: development mode always connects to them, and the `emulators`/`dev:all` scripts pin `--project demo-waypoint`.

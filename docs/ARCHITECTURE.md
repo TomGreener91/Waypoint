@@ -7,20 +7,18 @@ Vue 3 SPA (Firebase Hosting)
   │  Firebase JS SDK (Auth + Firestore, realtime listeners)
   ▼
 Firestore ──triggers──▶ Cloud Functions (v2, Node 22, europe-west2)
-  ▲                       ├─ onUpdateCreated  → apply update to goal
-  │                       ├─ onGoalWritten    → status/progress roll-up
-  │                       ├─ remindersDaily   → overdue update emails
-  │                       └─ digestWeekly     → follower digest emails
-  └── mail/{id} ◀── written by Functions, sent by the Trigger Email extension
+                          ├─ onUpdateCreated  → apply update to goal
+                          └─ onGoalWritten    → status/progress roll-up
 ```
+
+No notifications or email: Waypoint is the source of truth, and overdue updates show in the Attention and My goals views.
 
 | Concern      | Choice                                                                                    |
 | ------------ | ----------------------------------------------------------------------------------------- |
 | Frontend     | Team template: Vue 3, TS strict, Vite, Pinia, vue-router, Tailwind 4                      |
 | Auth         | Firebase Auth, Google provider, domain check in Security Rules                            |
 | Data         | Cloud Firestore (region `europe-west2`, London)                                           |
-| Server logic | Cloud Functions v2 (TypeScript), Firestore triggers and `onSchedule`                      |
-| Email        | Firebase **Trigger Email** extension (SMTP or provider)                                   |
+| Server logic | Cloud Functions v2 (TypeScript), Firestore triggers                                       |
 | Hosting/CI   | Firebase Hosting via the template's `deploy-firebase` action (PR previews, staging, live) |
 | Tests        | Vitest + `@firebase/rules-unit-testing` against the emulator                              |
 
@@ -72,25 +70,20 @@ export interface Goal {
   progress: number | null; // 0–100
   lastUpdateAt: Timestamp | null;
   nextUpdateDue: Timestamp | null; // set by onGoalWritten on create
-  reminderSentAt: Timestamp | null;
   createdAt: Timestamp;
 }
 ```
 
 ```text
-users/{uid}                       name, email, photoURL, team, notify: { digest, reminders }
+users/{uid}                       name, email, photoURL, team
 goals/{goalId}                    Goal
 goals/{goalId}/updates/{id}       authorId, status, value?, summary, risks, decisions, learnings, createdAt
 goals/{goalId}/comments/{id}      updateId, authorId, body, createdAt   (COM-1; one listener per goal page)
-goals/{goalId}/followers/{uid}    uid, createdAt
-mail/{id}                         Trigger Email extension queue (Functions only)
 ```
 
 ### Indexes
 
-- `goals`: `cycle ASC, nextUpdateDue ASC` (reminders)
-- `updates` collection group: `createdAt DESC` (digest)
-- `followers` collection group: `uid ASC` (digest per user)
+None beyond Firestore's automatic single-field indexes: every query is one equality or one `orderBy`.
 
 ## Server logic
 
@@ -101,7 +94,7 @@ In a transaction:
 1. Skip if the goal already has a newer `lastUpdateAt` (triggers can arrive out of order)
 2. `goal.status = update.status`
 3. If `update.value` is set: `goal.metric.current = update.value`
-4. `lastUpdateAt = update.createdAt`, `nextUpdateDue = createdAt + cadence`, `reminderSentAt = null`
+4. `lastUpdateAt = update.createdAt`, `nextUpdateDue = createdAt + cadence`
 
 ### `onGoalWritten`: `goals/{goalId}` (`functions/src/goals.ts`)
 
@@ -126,13 +119,6 @@ export const metricProgress = (m: Metric): number =>
 // Guard target === baseline: return current reaches target ? 100 : 0.
 ```
 
-### Scheduled jobs (timeZone `Europe/London`)
-
-| Job              | Schedule    | Logic                                                                                                                                                                                                |
-| ---------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `remindersDaily` | `0 8 * * *` | Goals with `nextUpdateDue <= now`, status not in done/paused/cancelled, and `reminderSentAt` null or older than 3 days → write `mail` doc to the owner (if `notify.reminders`), set `reminderSentAt` |
-| `digestWeekly`   | `0 8 * * 1` | Collection-group query of updates in the last 7 days, grouped by goal → for each follower with `notify.digest`, one email summarising their followed goals. Skip empty digests                       |
-
 ### Scripts (`scripts/`, run with `tsx` and `firebase-admin`)
 
 | Script                 | Purpose                                                              |
@@ -141,64 +127,16 @@ export const metricProgress = (m: Metric): number =>
 | `export.ts <cycle>`    | Write the cycle back out to YAML (round-trips with seed)             |
 | `set-admin.ts <email>` | Set the `admin: true` custom claim                                   |
 
-## Security rules (draft)
+## Security rules
 
-```js
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{db}/documents {
-    function member() {
-      return request.auth != null
-        && request.auth.token.email_verified
-        && request.auth.token.email.matches('.*@COMPANY[.]com$');   // TODO domain
-    }
-    function admin() { return member() && request.auth.token.admin == true; }
-    function goal(id) { return get(/databases/$(db)/documents/goals/$(id)).data; }
-    function editor(g) { return admin() || request.auth.uid == g.ownerId || request.auth.uid in g.contributorIds; }
-    function serverKeys() {
-      return ['status','rolledUpStatus','progress','lastUpdateAt','nextUpdateDue','reminderSentAt','createdAt'];
-    }
+`firestore.rules` is the source of truth; every rule has a test in `tests/rules.test.ts` (NFR-1). In short:
 
-    match /users/{uid} {
-      allow read: if member();
-      allow write: if member() && request.auth.uid == uid;
-    }
-
-    match /goals/{goalId} {
-      allow read: if member();
-      allow create: if admin()
-        || (request.resource.data.kind in ['key_result','initiative']
-            && editor(goal(request.resource.data.parentId)));
-      // Server fields are written by Functions (Admin SDK bypasses rules).
-      // TODO validCreate(): status == rolledUpStatus == 'on_track', createdAt == request.time,
-      // other server keys null, kind/parent combo valid (GOAL-1).
-      allow update: if editor(resource.data)
-        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(serverKeys());
-      allow delete: if false;                                  // cancel, never delete
-
-      match /updates/{updateId} {
-        allow read: if member();
-        allow create: if editor(goal(goalId))
-          && request.resource.data.authorId == request.auth.uid
-          && request.resource.data.createdAt == request.time;
-        allow update: if request.auth.uid == resource.data.authorId
-          && request.time < resource.data.createdAt + duration.value(24, 'h')
-          && request.resource.data.diff(resource.data).affectedKeys()
-               .hasOnly(['summary','risks','decisions','learnings']);
-        allow delete: if false;
-      }
-
-      match /followers/{uid} {
-        allow read: if member();
-        allow write: if member() && request.auth.uid == uid;
-      }
-    }
-    // mail/*: no client access (default deny)
-  }
-}
-```
-
-Every rule above gets a test in `tests/rules.test.ts`.
+- **Members** (verified email on the company domain) read everything; nobody else reads anything (AUTH-2).
+- **Users** create and edit only their own profile; only `name`, `photoURL` and `team` change after creation (AUTH-3).
+- **Goals**: admins create pillars and objectives; owners and contributors add KRs and initiatives under goals they edit (GOAL-2). Shape, parent kinds and ancestors are validated (GOAL-1, GOAL-3, GOAL-5). Server fields start at fixed defaults and are never client-written afterwards (ROLL-3). `slug`, `cycle` and `kind` are fixed; moves follow the create rules under the new parent (GOAL-7). Never deleted.
+- **Updates**: editors post; status and value are fixed once posted; the author can reword for 24h; never deleted (UPD-1, UPD-4).
+- **Comments**: any member comments on an existing update; authors can delete their own within 24h; no edits (COM-1).
+- Everything else is denied.
 
 ## Frontend structure
 
@@ -207,22 +145,27 @@ Follows the template conventions in `gemini.md` (setup stores, `*.service.ts`, l
 ```text
 src/
   services/
-    firebase.ts              init app/auth/db; connectEmulators() when import.meta.env.DEV
-    goals.service.ts         cycle listener, create/edit, follow/unfollow
-    updates.service.ts       post update, timeline listener
+    firebase.ts              init app/auth/db; emulators in development mode
+    auth.service.ts          Google popup sign-in, admin claim
+    users.service.ts         profiles
+    goals.service.ts         cycle listener, create/edit/move
+    updates.service.ts       post/reword updates, timeline and comment listeners
   stores/
-    auth.store.ts            user, claims, profile, signIn/signOut
-    goals.store.ts           flat goals for cycle, filters (synced to route query)
+    auth.store.ts  users.store.ts  goals.store.ts
   composables/
-    useGoalTree.ts           flat list → tree, filtered
+    useGoalTree.ts           flat list → tree
+    useGoalFilters.ts        filters synced to the route query (VIEW-2)
+    useTreeNavigation.ts     WAI-ARIA tree keyboard model (NFR-3)
+    …                        one composable per view/form with more than ~50 lines of logic
   types/goal.ts
   views/
-    LoginView.vue  TreeView.vue  GoalView.vue  AttentionView.vue  MyGoalsView.vue  ProfileView.vue
+    LoginView.vue  TreeView.vue  GoalView.vue  GoalEditView.vue
+    AttentionView.vue  MyGoalsView.vue  ProfileView.vue
   components/goal/
-    GoalNode.vue  StatusChip.vue  ProgressBar.vue  GoalForm.vue
-    UpdateForm.vue  UpdateTimeline.vue  MetricSparkline.vue
+    GoalNode.vue  StatusChip.vue  ProgressBar.vue  GoalForm.vue  GoalLinksEditor.vue
+    UpdateForm.vue  UpdateTimeline.vue  CommentThread.vue  MetricSparkline.vue  …
 functions/src/
-  index.ts  admin.ts  rollup.ts  cadence.ts  updates.ts  goals.ts  notifications.ts  email.ts  types.ts
+  index.ts  admin.ts  rollup.ts  cadence.ts  updates.ts  goals.ts  types.ts
 scripts/   seed.ts  export.ts  set-admin.ts
 seed/      strategy-2027.yaml
 tests/     rules.test.ts  rollup.test.ts
@@ -245,15 +188,15 @@ The template's CSP blocks Firebase. Add:
 
 ## Decisions (ADR-lite)
 
-| #   | Decision                                   | Why                                                     | Revisit if                                                   |
-| --- | ------------------------------------------ | ------------------------------------------------------- | ------------------------------------------------------------ |
-| 1   | One `goals` collection with `kind`         | One query per cycle, one generic tree component         | More than ~2,000 goals per cycle                             |
-| 2   | Status changes only via updates            | Every status change carries a reason; history for free  | Users find it too heavy for trivial changes                  |
-| 3   | Roll-ups computed in Functions             | Clients can't fake them; trivial cost at this scale     | Trigger latency becomes noticeable                           |
-| 4   | Followers as a subcollection               | Rules become one line                                   | Need "followed by me" in the tree view (add `followerIds[]`) |
-| 5   | Trigger Email extension                    | No email-sending code to maintain                       | Need templated/branded emails (use a provider SDK)           |
-| 6   | No chart, Markdown or UI-kit libs in MVP   | Inline-SVG sparkline and plain text are enough          | Descriptions need rich formatting                            |
-| 7   | Types duplicated between app and functions | Avoids a shared package and build tooling for ~40 lines | Shared logic grows beyond types                              |
+| #   | Decision                                    | Why                                                         | Revisit if                                         |
+| --- | ------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------- |
+| 1   | One `goals` collection with `kind`          | One query per cycle, one generic tree component             | More than ~2,000 goals per cycle                   |
+| 2   | Status changes only via updates             | Every status change carries a reason; history for free      | Users find it too heavy for trivial changes        |
+| 3   | Roll-ups computed in Functions              | Clients can't fake them; trivial cost at this scale         | Trigger latency becomes noticeable                 |
+| 4   | No notifications (email, digest, follow)    | The app is the source of truth; nothing to maintain or tune | Overdue updates pile up despite the Attention view |
+| 5   | Comments live per goal, keyed by `updateId` | One listener per goal page instead of one per update        | Comments need to exist without an update           |
+| 6   | No chart, Markdown or UI-kit libs in MVP    | Inline-SVG sparkline and plain text are enough              | Descriptions need rich formatting                  |
+| 7   | Types duplicated between app and functions  | Avoids a shared package and build tooling for ~40 lines     | Shared logic grows beyond types                    |
 
 ## Environments and deploy
 
@@ -264,6 +207,6 @@ The template's CSP blocks Firebase. Add:
 | Staging | `dev` branch                               | `staging` channel                                       |
 | Live    | `main`                                     | `live` channel                                          |
 
-The template CI only deploys **Hosting**. Rules, indexes and Functions deploy with `firebase deploy --only firestore,functions`: run it manually at first, then add a CI step (see BACKLOG M3).
+The template CI deploys **Hosting**. The `deploy-firebase-backend` job in `.github/workflows/ci-cd.yml` deploys rules, indexes and Functions after a release on `main`, once the repository variable `FIREBASE_BACKEND_DEPLOY` is `true`. CI runs the tests against the Firestore and Auth emulators (`npm run test:ci`, JDK 21).
 
 Required secrets (from the template): `FIREBASE_SERVICE_ACCOUNT`, `FIREBASE_PROJECT_ID`.
