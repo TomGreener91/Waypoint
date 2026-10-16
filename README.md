@@ -26,14 +26,26 @@ The Firebase CLI is a dev dependency. Use `npx firebase …` (or the npm scripts
 
 ## Running
 
-| Command                                   | What it does                                                                                                                     |
-| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run dev:all`                         | Builds Functions, starts the emulators and the Vite dev server together. Ctrl+C stops both and exports emulator data.            |
-| `npm run emulators`                       | Builds Functions and starts the emulators only (Auth, Firestore, Functions, Hosting, UI), importing/exporting `.emulator-data/`. |
-| `npm run dev`                             | Vite dev server only (start the emulators separately).                                                                           |
-| `npm run test`                            | Vitest (rules and roll-up tests, from M1). Needs the emulators running.                                                          |
-| `npm run seed -- seed/strategy-2027.yaml` | Seeds a cycle from YAML. Placeholder until M2 (GOAL-8).                                                                          |
-| `npm run build`                           | Type-check and production build to `dist/`.                                                                                      |
+| Command                                   | What it does                                                                                                                          |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev:all`                         | Builds Functions, starts the emulators and the Vite dev server together. Ctrl+C stops both and exports emulator data.                 |
+| `npm run emulators`                       | Builds Functions and starts the emulators only (Auth, Firestore, Functions, Hosting, UI), importing/exporting `.emulator-data/`.      |
+| `npm run dev`                             | Vite dev server only (start the emulators separately).                                                                                |
+| `npm run test`                            | Vitest: Security Rules tests (`tests/rules.test.ts`). Needs the emulators running; uses its own project ID, so dev data is untouched. |
+| `npm run seed -- seed/strategy-2027.yaml` | Upserts a cycle from YAML, keyed by `slug` (safe to re-run). Creates fake Google accounts for unknown emails on the emulators.        |
+| `npm run set-admin -- <email> [--remove]` | Grants or removes the `admin` claim (AUTH-4).                                                                                         |
+| `npm run build`                           | Type-check and production build to `dist/`.                                                                                           |
+
+`seed` and `set-admin` target the emulators unless `FIREBASE_PROJECT=<project-id>` is set (then they need Application Default Credentials, e.g. `gcloud auth application-default login`).
+
+### Quick start
+
+```sh
+npm run emulators                              # terminal 1
+npm run seed -- seed/strategy-2027.yaml        # terminal 2: sample 2027 tree + 4 fake accounts
+npm run set-admin -- head.of.dev@company.com   # make one of them an admin
+npm run dev                                    # then open http://localhost:26353
+```
 
 | Service     | URL                                                                                    |
 | ----------- | -------------------------------------------------------------------------------------- |
@@ -58,19 +70,29 @@ Emulator data is saved to `.emulator-data/` (gitignored) when the emulators exit
 
 The Auth emulator accepts made-up Google accounts. No real Google sign-in happens.
 
-- From the app (login view arrives in M1, AUTH-1): click **Sign in with Google**. The emulator's popup appears. Choose **Add new account**, enter an email on the allowed domain (currently the placeholder `company.com`, e.g. `alice@company.com`) and a display name.
-- Or create one up front in the Emulator UI: **Authentication → Add user**.
+Click **Sign in with Google**. The emulator's popup lists existing fake accounts: the seed creates `head.of.dev`, `dev.lead`, `head.of.ux` and `ux.lead` `@company.com`. Pick one, or choose **Add new account** and enter an email on the allowed domain (currently the placeholder `company.com`).
 
-Security Rules only let in verified emails on the company domain. An account with any other domain is denied, which is how you test AUTH-2.
+Security Rules only let in verified emails on the company domain. Anyone else sees **Access denied** (AUTH-2): try **Add new account** with a `@gmail.com` address.
+
+What each account can do:
+
+- **Admin**: create pillars and objectives, and edit anything.
+- **Owner or contributor of a goal**: edit it, and add key results or initiatives under it.
+- **Everyone else on the domain**: read everything.
 
 ### Making a user an admin
 
-1. Open the Emulator UI → **Authentication**.
+`npm run set-admin -- someone@company.com`, or in the Emulator UI:
+
+1. Open **Authentication**.
 2. On the user's row open the menu (⋮) → **Edit user**.
 3. Under **Custom claims** enter `{"admin": true}` and save.
-4. Sign out and back in (or refresh the ID token) so the new claim is picked up.
 
-The equivalent script for real projects (`scripts/set-admin.ts`, AUTH-4) comes in M1.
+Either way, the user must sign out and back in so the new claim is picked up.
+
+### What M1 shows
+
+The tree shows status and progress, but roll-up (M2) isn't built yet. For now every goal reads **On track** and progress shows "—". Status changes only through updates (M2, UPD-1), so the form has no status field.
 
 ### Triggering scheduled functions manually
 

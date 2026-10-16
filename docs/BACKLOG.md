@@ -15,22 +15,23 @@ Estimates are rough focus-days for one developer with agent assistance. Each mil
 - [x] Add `vitest`, `@firebase/rules-unit-testing`, `tsx`, `firebase-admin`, `yaml`, and `firebase` (app dependency)
 - [x] Rewrite `README.md` for Waypoint (setup, emulators, seed, deploy)
 
-## M1: Read the strategy (3–4 days)
+## M1: Read the strategy (3–4 days) ✅
 
 Outcome: sign in and browse the 2027 tree seeded from YAML.
 
-| Story                                                                              | Reqs                   |
-| ---------------------------------------------------------------------------------- | ---------------------- |
-| `services/firebase.ts` with emulator wiring in dev                                 | NFR-8                  |
-| Auth store, login view, router guard, domain-denied state                          | AUTH-1, AUTH-2         |
-| Create `users/{uid}` on first sign-in; profile view with team picker               | AUTH-3                 |
-| `set-admin.ts` script                                                              | AUTH-4                 |
-| Types + `goals.service` cycle listener + `goals.store`                             | GOAL-3                 |
-| `useGoalTree` + `TreeView` with `GoalNode`, `StatusChip`, `ProgressBar`            | VIEW-1                 |
-| Admin: create/edit pillar and objective (`GoalForm`); owner: create KR/initiative  | GOAL-1, GOAL-2, GOAL-5 |
-| Links editor on `GoalForm`                                                         | GOAL-6                 |
-| `firestore.rules` v1 + `tests/rules.test.ts` (read, create, server-key protection) | NFR-1                  |
-| Keyboard navigation for the tree (arrow keys, `aria-expanded`)                     | NFR-3                  |
+| Story                                                                              | Reqs                   | Done |
+| ---------------------------------------------------------------------------------- | ---------------------- | ---- |
+| `services/firebase.ts` with emulator wiring in dev                                 | NFR-8                  | ✓    |
+| Auth store, login view, router guard, domain-denied state                          | AUTH-1, AUTH-2         | ✓    |
+| Create `users/{uid}` on first sign-in; profile view with team picker               | AUTH-3                 | ✓    |
+| `set-admin.ts` script                                                              | AUTH-4                 | ✓    |
+| Types + `goals.service` cycle listener + `goals.store`                             | GOAL-3                 | ✓    |
+| `useGoalTree` + `TreeView` with `GoalNode`, `StatusChip`, `ProgressBar`            | VIEW-1                 | ✓    |
+| Admin: create/edit pillar and objective (`GoalForm`); owner: create KR/initiative  | GOAL-1, GOAL-2, GOAL-5 | ✓    |
+| Links editor on `GoalForm`                                                         | GOAL-6                 | ✓    |
+| `firestore.rules` v1 + `tests/rules.test.ts` (read, create, server-key protection) | NFR-1                  | ✓    |
+| Keyboard navigation for the tree (arrow keys, `aria-expanded`)                     | NFR-3                  | ✓    |
+| `seed.ts` (pulled forward from M2 so the M1 outcome can be met)                    | GOAL-8                 | ✓    |
 
 ## M2: Keep it alive (4–5 days)
 
@@ -38,7 +39,7 @@ Outcome: owners post updates; status and progress roll up automatically.
 
 | Story                                                                           | Reqs           |
 | ------------------------------------------------------------------------------- | -------------- |
-| `seed.ts` (YAML → Firestore, idempotent by slug) + `export.ts`                  | GOAL-8, NFR-6  |
+| `export.ts` (round-trips with `seed.ts`, which landed in M1)                    | NFR-6          |
 | `UpdateForm` + `updates.service`                                                | UPD-1, UPD-5   |
 | `onUpdateCreated` Function                                                      | UPD-2          |
 | `rollup.ts` pure functions + `rollup.test.ts`                                   | ROLL-1, ROLL-2 |
