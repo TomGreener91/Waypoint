@@ -13,6 +13,7 @@
               class="bg-primary flex h-8 w-8 items-center justify-center rounded-lg text-white transition-transform group-hover:scale-110"
             >
               <svg
+                aria-hidden="true"
                 xmlns="http://www.w3.org/2000/svg"
                 width="20"
                 height="20"
@@ -30,9 +31,33 @@
             </div>
             <span class="text-text-main text-xl font-bold tracking-tight">Waypoint</span>
           </RouterLink>
+          <div v-if="status === 'signedIn'" class="flex gap-4 text-sm font-medium">
+            <RouterLink
+              to="/"
+              class="text-text-muted hover:text-primary"
+              exact-active-class="text-primary"
+            >
+              Strategy
+            </RouterLink>
+            <RouterLink
+              to="/profile"
+              class="text-text-muted hover:text-primary"
+              active-class="text-primary"
+            >
+              Profile
+            </RouterLink>
+          </div>
         </div>
 
-        <div class="flex items-center gap-4">
+        <div class="flex items-center gap-2 sm:gap-4">
+          <template v-if="status === 'signedIn'">
+            <span class="text-text-main hidden items-center gap-2 text-sm sm:flex">
+              <UserAvatar :user="profile" decorative /> {{ profile?.name }}
+            </span>
+            <button type="button" class="btn-quiet" @click="signOut">
+              <AppIcon name="log-out" /> <span class="sr-only sm:not-sr-only">Sign out</span>
+            </button>
+          </template>
           <!-- Dark Mode Toggle -->
           <button
             class="text-text-muted focus-visible:ring-primary rounded-full p-2 transition-colors hover:bg-black/5 focus-visible:ring-2 focus-visible:outline-none dark:hover:bg-white/10"
@@ -98,6 +123,11 @@
 
 <script lang="ts" setup>
   import { ref, onMounted } from 'vue';
+  import AppIcon from '@/components/AppIcon.vue';
+  import UserAvatar from '@/components/UserAvatar.vue';
+  import { useSession } from '@/composables/useSession';
+
+  const { status, profile, signOut } = useSession();
 
   const isDark = ref(false);
 

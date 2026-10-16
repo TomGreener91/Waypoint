@@ -1,0 +1,68 @@
+import {
+  addDoc,
+  collection,
+  doc,
+  onSnapshot,
+  query,
+  serverTimestamp,
+  updateDoc,
+  where,
+  type Unsubscribe,
+} from 'firebase/firestore';
+import { db } from '@/services/firebase';
+import type { Goal, GoalEditable, GoalKind } from '@/types/goal';
+import { DEFAULT_CADENCE } from '@/utils/goalKinds';
+
+const goals = collection(db, 'goals');
+
+/** Listens to a whole cycle with one query (NFR-2); the tree is built client-side. */
+export function listenCycle(
+  cycle: string,
+  onData: (goals: Goal[]) => void,
+  onError: (error: Error) => void,
+): Unsubscribe {
+  return onSnapshot(
+    query(goals, where('cycle', '==', cycle)),
+    (snap) => onData(snap.docs.map((d) => ({ ...(d.data() as Omit<Goal, 'id'>), id: d.id }))),
+    onError,
+  );
+}
+
+const slugify = (title: string) =>
+  title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 50);
+
+/** Creates a goal under `parent` (null for a pillar) with the server fields at their required defaults. */
+export async function createGoal(
+  kind: GoalKind,
+  parent: Goal | null,
+  cycle: string,
+  fields: GoalEditable,
+): Promise<string> {
+  const ref = await addDoc(goals, {
+    ...fields,
+    slug: `${slugify(fields.title) || 'goal'}-${Math.random().toString(36).slice(2, 7)}`,
+    cycle,
+    kind,
+    parentId: parent?.id ?? null,
+    ancestorIds: parent ? [...parent.ancestorIds, parent.id] : [],
+    cadence: DEFAULT_CADENCE[kind],
+    // Server-owned from here on (Functions); rules require these exact starting values.
+    status: 'on_track',
+    rolledUpStatus: 'on_track',
+    progress: null,
+    lastUpdateAt: null,
+    nextUpdateDue: null,
+    reminderSentAt: null,
+    createdAt: serverTimestamp(),
+  });
+  return ref.id;
+}
+
+/** Saves edits to a goal's editable fields (never status or other server fields). */
+export function updateGoal(id: string, fields: GoalEditable): Promise<void> {
+  return updateDoc(doc(goals, id), { ...fields });
+}

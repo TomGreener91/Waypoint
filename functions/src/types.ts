@@ -1,0 +1,71 @@
+// Mirrors src/types/goal.ts; keep them in sync.
+import type { Timestamp } from 'firebase-admin/firestore';
+
+export type GoalKind = 'pillar' | 'objective' | 'key_result' | 'initiative';
+export type Team = 'dev' | 'ux' | 'both';
+export type Status = 'on_track' | 'at_risk' | 'off_track' | 'done' | 'paused' | 'cancelled';
+export type Cadence = 'weekly' | 'fortnightly' | 'monthly' | 'quarterly';
+export type Quarter = 'Q1' | 'Q2' | 'Q3' | 'Q4';
+
+export interface Metric {
+  unit: string; // '%', 'ms', 'count', 'score'
+  direction: 'increase' | 'decrease';
+  baseline: number;
+  target: number;
+  current: number;
+}
+
+export interface GoalLink {
+  type: 'jira' | 'github' | 'doc' | 'other';
+  url: string;
+  label: string;
+}
+
+export interface Goal {
+  id: string;
+  slug: string; // stable key for seeding/export
+  cycle: string; // '2027'
+  kind: GoalKind;
+  parentId: string | null;
+  ancestorIds: string[]; // root → parent; for subtree queries
+  title: string;
+  description: string;
+  ownerId: string;
+  contributorIds: string[];
+  team: Team;
+  targetQuarter: Quarter | null;
+  tags: string[];
+  links: GoalLink[];
+  cadence: Cadence;
+  metric: Metric | null; // required for key_result
+  // ── server-written only ──
+  status: Status; // set by updates after create
+  rolledUpStatus: Status;
+  progress: number | null; // 0–100
+  lastUpdateAt: Timestamp | null;
+  nextUpdateDue: Timestamp | null; // set by onGoalWritten on create
+  reminderSentAt: Timestamp | null;
+  createdAt: Timestamp;
+}
+
+/** Fields a goal's editors may change after creation (status changes go through updates). */
+export type GoalEditable = Pick<
+  Goal,
+  | 'title'
+  | 'description'
+  | 'ownerId'
+  | 'contributorIds'
+  | 'team'
+  | 'targetQuarter'
+  | 'tags'
+  | 'links'
+  | 'metric'
+>;
+
+export interface UserProfile {
+  uid: string;
+  name: string;
+  email: string;
+  photoURL: string | null;
+  team: Team | null;
+}

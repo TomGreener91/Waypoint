@@ -1,10 +1,28 @@
 import type { RouteRecordRaw } from 'vue-router';
 import { createRouter, createWebHistory } from 'vue-router';
+import { useAuthStore } from '@/stores/auth.store';
+
+declare module 'vue-router' {
+  interface RouteMeta {
+    /** Reachable without signing in. */
+    public?: boolean;
+  }
+}
 
 // Lazy-loaded views (code-splitting-friendly)
-const HomeView = () => import('@/views/HomeView.vue');
+const LoginView = () => import('@/views/LoginView.vue');
+const TreeView = () => import('@/views/TreeView.vue');
+const GoalEditView = () => import('@/views/GoalEditView.vue');
+const ProfileView = () => import('@/views/ProfileView.vue');
 
-const routes: RouteRecordRaw[] = [{ path: '/', name: 'home', component: HomeView }];
+const routes: RouteRecordRaw[] = [
+  { path: '/login', name: 'login', component: LoginView, meta: { public: true } },
+  { path: '/', name: 'tree', component: TreeView },
+  { path: '/goals/new', name: 'goal-new', component: GoalEditView },
+  { path: '/goals/:id/edit', name: 'goal-edit', component: GoalEditView },
+  { path: '/profile', name: 'profile', component: ProfileView },
+  { path: '/:pathMatch(.*)*', redirect: '/' },
+];
 
 export const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -14,6 +32,14 @@ export const router = createRouter({
     if (savedPosition) return savedPosition;
     return { top: 0 };
   },
+});
+
+// AUTH-1: everything except /login needs a signed-in member.
+router.beforeEach(async (to) => {
+  const authStore = useAuthStore();
+  await authStore.ready;
+  if (to.meta.public || authStore.status === 'signedIn') return true;
+  return { name: 'login', query: to.fullPath === '/' ? {} : { redirect: to.fullPath } };
 });
 
 export default router;
