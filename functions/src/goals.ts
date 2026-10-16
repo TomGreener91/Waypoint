@@ -1,0 +1,75 @@
+import { Timestamp } from 'firebase-admin/firestore';
+import { logger } from 'firebase-functions';
+import { onDocumentWritten } from 'firebase-functions/v2/firestore';
+import { db } from './admin.js';
+import { nextDue } from './cadence.js';
+import { goalProgress, rolledUpStatus } from './rollup.js';
+import type { Goal } from './types.js';
+
+type GoalDoc = Omit<Goal, 'id'>;
+
+/**
+ * Recomputes a goal's rolled-up status, progress and (when unset or reset) next due date from
+ * its own fields and its children. Writes only when something changed: that is the loop guard.
+ */
+async function recompute(goalId: string, resetDue = false): Promise<void> {
+  const ref = db.doc(`goals/${goalId}`);
+  await db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    if (!snap.exists) return;
+    const goal = snap.data() as GoalDoc;
+    const children = (
+      await tx.get(db.collection('goals').where('parentId', '==', goalId))
+    ).docs.map((d) => d.data() as GoalDoc);
+
+    const patch: Record<string, unknown> = {};
+    const rolled = rolledUpStatus(
+      goal.status,
+      children.map((c) => c.rolledUpStatus),
+    );
+    if (rolled !== goal.rolledUpStatus) patch.rolledUpStatus = rolled;
+    const progress = goalProgress(goal, children);
+    if (progress !== goal.progress) patch.progress = progress;
+    if ((resetDue || !goal.nextUpdateDue) && goal.createdAt) {
+      const from = (goal.lastUpdateAt ?? goal.createdAt).toDate();
+      patch.nextUpdateDue = Timestamp.fromDate(nextDue(from, goal.cadence));
+    }
+    if (Object.keys(patch).length) tx.update(ref, patch);
+  });
+}
+
+/** GOAL-7: after a move, rewrites the ancestorIds of everything below the moved goal. */
+async function fixDescendants(goalId: string, ancestorIds: string[]): Promise<void> {
+  const below = await db.collection('goals').where('ancestorIds', 'array-contains', goalId).get();
+  const batch = db.batch();
+  for (const d of below.docs) {
+    const old = d.get('ancestorIds') as string[];
+    batch.update(d.ref, { ancestorIds: [...ancestorIds, ...old.slice(old.indexOf(goalId))] });
+  }
+  if (!below.empty) await batch.commit();
+}
+
+const ROLLUP_INPUTS = ['status', 'rolledUpStatus', 'progress', 'parentId'] as const;
+
+/** ROLL-1–3: keeps roll-up fields current from any goal up to its root. */
+export const onGoalWritten = onDocumentWritten('goals/{goalId}', async (event) => {
+  const before = event.data?.before.data() as GoalDoc | undefined;
+  const after = event.data?.after.data() as GoalDoc | undefined;
+  if (!after) return; // goals are cancelled, never deleted
+  const goalId = event.params.goalId;
+
+  await recompute(goalId, !!before && before.cadence !== after.cadence);
+
+  // Changes to this goal's roll-up inputs ripple up: the parent's write re-triggers this
+  // function for the parent, and so on to the root.
+  const changed = !before || ROLLUP_INPUTS.some((k) => before[k] !== after[k]);
+  if (changed) {
+    for (const parentId of new Set([after.parentId, before?.parentId])) {
+      if (parentId) await recompute(parentId);
+    }
+  }
+  if (before && before.parentId !== after.parentId) {
+    await fixDescendants(goalId, after.ancestorIds);
+    logger.info('Goal moved', { goalId, from: before.parentId, to: after.parentId });
+  }
+});

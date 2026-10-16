@@ -10,7 +10,11 @@ export interface VisibleNode {
 }
 
 /** WAI-ARIA tree keyboard model (NFR-3): roving focus, arrows, Home/End, expand/collapse. */
-export function useTreeNavigation(roots: Ref<GoalTreeNode[]>, treeEl: Ref<HTMLElement | null>) {
+export function useTreeNavigation(
+  roots: Ref<GoalTreeNode[]>,
+  treeEl: Ref<HTMLElement | null>,
+  onActivate?: (id: string) => void,
+) {
   const expanded = ref(new Set<string>());
   const activeId = ref<string | null>(null);
   let initialised = false;
@@ -101,6 +105,9 @@ export function useTreeNavigation(roots: Ref<GoalTreeNode[]>, treeEl: Ref<HTMLEl
         else go(items.find((v) => v.node.goal.id === current.parentId));
         break;
       case 'Enter':
+        if (onActivate) onActivate(id);
+        else if (hasChildren) toggle(id);
+        break;
       case ' ':
         if (hasChildren) toggle(id);
         break;

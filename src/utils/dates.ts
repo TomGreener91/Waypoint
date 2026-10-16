@@ -1,0 +1,47 @@
+import type { Timestamp } from 'firebase/firestore';
+import type { Goal } from '@/types/goal';
+
+// All dates show in Europe/London (NFR-9), whatever the viewer's machine says.
+const dateFmt = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/London',
+  dateStyle: 'medium',
+});
+const dateTimeFmt = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/London',
+  dateStyle: 'medium',
+  timeStyle: 'short',
+});
+
+const DAY_MS = 86_400_000;
+
+/** e.g. "16 Oct 2026". */
+export const formatDate = (ts: Timestamp | null | undefined): string =>
+  ts ? dateFmt.format(ts.toDate()) : '—';
+
+/** e.g. "16 Oct 2026, 13:05". */
+export const formatDateTime = (ts: Timestamp | null | undefined): string =>
+  ts ? dateTimeFmt.format(ts.toDate()) : '—';
+
+/** True within `hours` of `ts` (the 24h edit and withdraw windows). */
+export const within = (ts: Timestamp | null | undefined, hours: number): boolean =>
+  !!ts && Date.now() - ts.toMillis() < hours * 3_600_000;
+
+/** Statuses that no longer expect updates. */
+const QUIET = new Set(['done', 'paused', 'cancelled']);
+
+/** Whole days an active goal's update is overdue (0 if not due yet or not expected). */
+export function daysOverdue(goal: Goal): number {
+  if (!goal.nextUpdateDue || QUIET.has(goal.status)) return 0;
+  const late = Date.now() - goal.nextUpdateDue.toMillis();
+  return late > 0 ? Math.max(1, Math.floor(late / DAY_MS)) : 0;
+}
+
+/** "Due 30 Oct 2026", "Overdue by 3 days" or "No updates expected". */
+export function dueText(goal: Goal): string {
+  if (QUIET.has(goal.status)) return 'No updates expected';
+  const late = daysOverdue(goal);
+  if (late) return `Update overdue by ${late} day${late === 1 ? '' : 's'}`;
+  return goal.nextUpdateDue
+    ? `Next update due ${formatDate(goal.nextUpdateDue)}`
+    : 'Update due soon';
+}

@@ -31,7 +31,7 @@
       </p>
     </div>
 
-    <div class="grid gap-4 sm:grid-cols-3">
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <div>
         <label for="owner" class="field-label">Owner</label>
         <select
@@ -60,6 +60,14 @@
         <select id="quarter" v-model="form.targetQuarter.value" class="field-input">
           <option value="">None</option>
           <option v-for="q in ['Q1', 'Q2', 'Q3', 'Q4']" :key="q" :value="q">{{ q }}</option>
+        </select>
+      </div>
+      <div>
+        <label for="cadence" class="field-label">Update cadence</label>
+        <select id="cadence" v-model="form.cadence.value" class="field-input">
+          <option v-for="(label, value) in CADENCE_LABELS" :key="value" :value="value">
+            {{ label }}
+          </option>
         </select>
       </div>
     </div>
@@ -164,7 +172,7 @@
   import GoalLinksEditor from '@/components/goal/GoalLinksEditor.vue';
   import { useGoalForm } from '@/composables/useGoalForm';
   import type { GoalEditable, GoalKind, UserProfile } from '@/types/goal';
-  import { TEAM_LABELS } from '@/utils/goalKinds';
+  import { CADENCE_LABELS, TEAM_LABELS } from '@/utils/goalKinds';
 
   const props = defineProps<{
     kind: GoalKind;

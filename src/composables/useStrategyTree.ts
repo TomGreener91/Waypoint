@@ -1,0 +1,66 @@
+import { computed, onMounted, ref, watch } from 'vue';
+import { storeToRefs } from 'pinia';
+import { useRoute, useRouter } from 'vue-router';
+import { useGoalFilters } from '@/composables/useGoalFilters';
+import { useGoalTree } from '@/composables/useGoalTree';
+import { useTreeNavigation } from '@/composables/useTreeNavigation';
+import { useGoalsStore } from '@/stores/goals.store';
+import { useUsersStore } from '@/stores/users.store';
+import type { UserProfile } from '@/types/goal';
+
+/** TreeView wiring: cycle data → filters (VIEW-2) → tree (VIEW-1) → keyboard model (NFR-3). */
+export function useStrategyTree() {
+  const route = useRoute();
+  const router = useRouter();
+  const goalsStore = useGoalsStore();
+  const { goals, byId, cycle, loading, loaded, error } = storeToRefs(goalsStore);
+  const { byId: usersById } = storeToRefs(useUsersStore());
+
+  const filtering = useGoalFilters(goals);
+  const owners = computed(() =>
+    filtering.ownerIds.value
+      .map((id) => usersById.value.get(id))
+      .filter((u): u is UserProfile => !!u)
+      .sort((a, b) => a.name.localeCompare(b.name)),
+  );
+
+  const treeEl = ref<HTMLElement | null>(null);
+  const { roots } = useGoalTree(filtering.visibleGoals);
+  // Enter opens the goal page; arrows, Space, Home and End stay in the tree.
+  const nav = useTreeNavigation(
+    roots,
+    treeEl,
+    (id) => void router.push({ name: 'goal', params: { id } }),
+  );
+
+  const activeGoal = computed(() =>
+    nav.tabbableId.value ? byId.value.get(nav.tabbableId.value) : undefined,
+  );
+
+  // Coming back from a goal page or form with ?focus=<id> lands focus on that goal.
+  function focusFromQuery(): void {
+    const focus = route.query.focus;
+    const goal = typeof focus === 'string' && loaded.value ? byId.value.get(focus) : undefined;
+    if (goal) void nav.focusNode(goal.id, goal.ancestorIds);
+  }
+  onMounted(() => {
+    goalsStore.start();
+    focusFromQuery();
+  });
+  watch([() => route.query.focus, loaded], focusFromQuery, { flush: 'post' });
+
+  return {
+    goals,
+    cycle,
+    loading,
+    loaded,
+    error,
+    usersById,
+    owners,
+    treeEl,
+    roots,
+    activeGoal,
+    ...filtering,
+    ...nav,
+  };
+}

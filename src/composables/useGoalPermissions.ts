@@ -20,5 +20,19 @@ export function useGoalPermissions() {
     );
   };
 
-  return { canEdit, creatableKinds };
+  /** GOAL-7: goals `goal` may move under (mirrors validMove in the rules). */
+  const moveTargets = (goal: Goal, all: Goal[]): Goal[] => {
+    if (!canEdit(goal) || goal.kind === 'pillar') return [];
+    if (goal.kind === 'objective' && !isAdmin.value) return [];
+    return all.filter(
+      (p) =>
+        p.id !== goal.parentId &&
+        p.id !== goal.id &&
+        !p.ancestorIds.includes(goal.id) &&
+        CHILD_KINDS[p.kind].includes(goal.kind) &&
+        (isAdmin.value || canEdit(p)),
+    );
+  };
+
+  return { canEdit, creatableKinds, moveTargets };
 }

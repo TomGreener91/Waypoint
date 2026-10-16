@@ -18,6 +18,7 @@
     "preview": "vite preview",
     "seed": "tsx scripts/seed.ts",
     "set-admin": "tsx scripts/set-admin.ts",
+    "export": "tsx scripts/export.ts",
     "test": "vitest run",
     "health-check": "node scripts/health-check.js",
     "lint:eslint": "eslint .",

@@ -26,6 +26,13 @@ export const CHILD_KINDS: Record<GoalKind, GoalKind[]> = {
   initiative: [],
 };
 
+export const CADENCE_LABELS: Record<Cadence, string> = {
+  weekly: 'Weekly',
+  fortnightly: 'Fortnightly',
+  monthly: 'Monthly',
+  quarterly: 'Quarterly',
+};
+
 /** UPD-5 defaults (objective monthly, KR/initiative fortnightly); pillars default to quarterly. */
 export const DEFAULT_CADENCE: Record<GoalKind, Cadence> = {
   pillar: 'quarterly',

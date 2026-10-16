@@ -7,7 +7,7 @@
 
     <header class="glass sticky top-0 z-50 w-full border-b border-white/20 dark:border-white/5">
       <nav class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center gap-6">
+        <div class="flex min-w-0 items-center gap-3 sm:gap-6">
           <RouterLink to="/" class="group flex items-center gap-2">
             <div
               class="bg-primary flex h-8 w-8 items-center justify-center rounded-lg text-white transition-transform group-hover:scale-110"
@@ -29,15 +29,34 @@
                 />
               </svg>
             </div>
-            <span class="text-text-main text-xl font-bold tracking-tight">Waypoint</span>
+            <span class="text-text-main sr-only text-xl font-bold tracking-tight md:not-sr-only"
+              >Waypoint</span
+            >
           </RouterLink>
-          <div v-if="status === 'signedIn'" class="flex gap-4 text-sm font-medium">
+          <div
+            v-if="status === 'signedIn'"
+            class="flex gap-3 overflow-x-auto text-sm font-medium whitespace-nowrap sm:gap-4"
+          >
             <RouterLink
               to="/"
               class="text-text-muted hover:text-primary"
               exact-active-class="text-primary"
             >
               Strategy
+            </RouterLink>
+            <RouterLink
+              to="/attention"
+              class="text-text-muted hover:text-primary"
+              active-class="text-primary"
+            >
+              Attention
+            </RouterLink>
+            <RouterLink
+              to="/mine"
+              class="text-text-muted hover:text-primary"
+              active-class="text-primary"
+            >
+              My goals
             </RouterLink>
             <RouterLink
               to="/profile"

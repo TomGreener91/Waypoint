@@ -6,6 +6,7 @@ import {
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing';
 import {
+  collection,
   deleteDoc,
   doc,
   getDoc,
@@ -78,6 +79,28 @@ const objectiveChild = (over: Record<string, unknown> = {}) =>
     ...over,
   });
 
+/** A valid update payload by bob, as the client posts it. */
+const update = (over: Record<string, unknown> = {}) => ({
+  authorId: 'bob',
+  status: 'at_risk',
+  value: null,
+  summary: 'Pipeline flaky this sprint.',
+  risks: '',
+  decisions: '',
+  learnings: '',
+  createdAt: serverTimestamp(),
+  ...over,
+});
+
+/** A valid comment by dave on update U1. */
+const comment = (over: Record<string, unknown> = {}) => ({
+  updateId: 'U1',
+  authorId: 'dave',
+  body: 'Anything we can do to help?',
+  createdAt: serverTimestamp(),
+  ...over,
+});
+
 beforeAll(async () => {
   env = await initializeTestEnvironment({
     projectId: PROJECT_ID,
@@ -122,6 +145,30 @@ beforeEach(async () => {
       ...server,
     });
     await setDoc(doc(db, 'goals', 'K'), { ...objectiveChild({ slug: 'k' }), ...server });
+    await setDoc(doc(db, 'goals', 'P2'), {
+      ...newGoal({ slug: 'p2', ownerId: 'alice' }),
+      ...server,
+    });
+    await setDoc(doc(db, 'goals', 'O2'), {
+      ...newGoal({
+        slug: 'o2',
+        kind: 'objective',
+        parentId: 'P',
+        ancestorIds: ['P'],
+        ownerId: 'dave',
+        cadence: 'monthly',
+      }),
+      ...server,
+    });
+    await setDoc(doc(db, 'goals', 'I'), {
+      ...objectiveChild({ slug: 'i', kind: 'initiative', metric: null }),
+      ...server,
+    });
+    const hoursAgo = (h: number) => Timestamp.fromMillis(Date.now() - h * 3_600_000);
+    await setDoc(doc(db, 'goals', 'O', 'updates', 'U1'), update({ createdAt: hoursAgo(1) }));
+    await setDoc(doc(db, 'goals', 'O', 'updates', 'Uold'), update({ createdAt: hoursAgo(25) }));
+    await setDoc(doc(db, 'goals', 'O', 'comments', 'C1'), comment({ createdAt: hoursAgo(1) }));
+    await setDoc(doc(db, 'goals', 'O', 'comments', 'Cold'), comment({ createdAt: hoursAgo(25) }));
     await setDoc(doc(db, 'mail', 'm1'), { to: 'bob@company.com' });
   });
 });
@@ -177,27 +224,27 @@ describe('users (AUTH-3)', () => {
 
 describe('goal create (GOAL-1, GOAL-2, GOAL-5)', () => {
   it('lets admins create pillars and objectives', async () => {
-    await assertSucceeds(setDoc(doc(admin(), 'goals', 'P2'), newGoal()));
+    await assertSucceeds(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal()));
     await assertSucceeds(
       setDoc(
-        doc(admin(), 'goals', 'O2'),
+        doc(admin(), 'goals', 'Onew'),
         newGoal({ kind: 'objective', parentId: 'P', ancestorIds: ['P'], cadence: 'monthly' }),
       ),
     );
   });
 
   it('stops members creating pillars or objectives', async () => {
-    await assertFails(setDoc(doc(bob(), 'goals', 'P2'), newGoal()));
+    await assertFails(setDoc(doc(bob(), 'goals', 'Pnew'), newGoal()));
     await assertFails(
       setDoc(
-        doc(bob(), 'goals', 'O2'),
+        doc(bob(), 'goals', 'Onew'),
         newGoal({ kind: 'objective', parentId: 'P', ancestorIds: ['P'] }),
       ),
     );
   });
 
   it('lets owners and contributors add KRs and initiatives under their goals', async () => {
-    await assertSucceeds(setDoc(doc(bob(), 'goals', 'K2'), objectiveChild()));
+    await assertSucceeds(setDoc(doc(bob(), 'goals', 'Knew'), objectiveChild()));
     await assertSucceeds(
       setDoc(doc(carol(), 'goals', 'I1'), objectiveChild({ kind: 'initiative', metric: null })),
     );
@@ -215,63 +262,65 @@ describe('goal create (GOAL-1, GOAL-2, GOAL-5)', () => {
   });
 
   it("stops members adding children under goals they don't edit", async () => {
-    await assertFails(setDoc(doc(dave(), 'goals', 'K2'), objectiveChild()));
+    await assertFails(setDoc(doc(dave(), 'goals', 'Knew'), objectiveChild()));
   });
 
   it('enforces allowed parent kinds and ancestors', async () => {
     // key result under a pillar
     await assertFails(
-      setDoc(doc(admin(), 'goals', 'K2'), objectiveChild({ parentId: 'P', ancestorIds: ['P'] })),
+      setDoc(doc(admin(), 'goals', 'Knew'), objectiveChild({ parentId: 'P', ancestorIds: ['P'] })),
     );
     // objective under an objective
     await assertFails(
       setDoc(
-        doc(admin(), 'goals', 'O2'),
+        doc(admin(), 'goals', 'Onew'),
         newGoal({ kind: 'objective', parentId: 'O', ancestorIds: ['P', 'O'] }),
       ),
     );
     // pillar with a parent, wrong ancestors, missing parent, other cycle
     await assertFails(
-      setDoc(doc(admin(), 'goals', 'P2'), newGoal({ parentId: 'P', ancestorIds: ['P'] })),
+      setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ parentId: 'P', ancestorIds: ['P'] })),
     );
-    await assertFails(setDoc(doc(admin(), 'goals', 'K2'), objectiveChild({ ancestorIds: ['O'] })));
     await assertFails(
-      setDoc(doc(admin(), 'goals', 'K2'), objectiveChild({ parentId: 'X', ancestorIds: ['X'] })),
+      setDoc(doc(admin(), 'goals', 'Knew'), objectiveChild({ ancestorIds: ['O'] })),
     );
-    await assertFails(setDoc(doc(admin(), 'goals', 'K2'), objectiveChild({ cycle: '2028' })));
+    await assertFails(
+      setDoc(doc(admin(), 'goals', 'Knew'), objectiveChild({ parentId: 'X', ancestorIds: ['X'] })),
+    );
+    await assertFails(setDoc(doc(admin(), 'goals', 'Knew'), objectiveChild({ cycle: '2028' })));
   });
 
   it('requires a full metric on key results and none elsewhere', async () => {
-    await assertFails(setDoc(doc(bob(), 'goals', 'K2'), objectiveChild({ metric: null })));
+    await assertFails(setDoc(doc(bob(), 'goals', 'Knew'), objectiveChild({ metric: null })));
     await assertFails(
-      setDoc(doc(bob(), 'goals', 'K2'), objectiveChild({ metric: { ...metric, target: '8' } })),
+      setDoc(doc(bob(), 'goals', 'Knew'), objectiveChild({ metric: { ...metric, target: '8' } })),
     );
-    await assertFails(setDoc(doc(admin(), 'goals', 'P2'), newGoal({ metric })));
+    await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ metric })));
   });
 
   it('requires valid fields and an existing owner', async () => {
-    await assertFails(setDoc(doc(admin(), 'goals', 'P2'), newGoal({ title: '' })));
-    await assertFails(setDoc(doc(admin(), 'goals', 'P2'), newGoal({ team: 'design' })));
-    await assertFails(setDoc(doc(admin(), 'goals', 'P2'), newGoal({ ownerId: 'nobody' })));
-    await assertFails(setDoc(doc(admin(), 'goals', 'P2'), newGoal({ extra: true })));
+    await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ title: '' })));
+    await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ team: 'design' })));
+    await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ ownerId: 'nobody' })));
+    await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ extra: true })));
     const { tags: _tags, ...missingTags } = newGoal();
-    await assertFails(setDoc(doc(admin(), 'goals', 'P2'), missingTags));
+    await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), missingTags));
   });
 
   it('forces server fields to their defaults', async () => {
-    await assertFails(setDoc(doc(admin(), 'goals', 'P2'), newGoal({ status: 'at_risk' })));
-    await assertFails(setDoc(doc(admin(), 'goals', 'P2'), newGoal({ rolledUpStatus: 'done' })));
-    await assertFails(setDoc(doc(admin(), 'goals', 'P2'), newGoal({ progress: 50 })));
+    await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ status: 'at_risk' })));
+    await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ rolledUpStatus: 'done' })));
+    await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ progress: 50 })));
     await assertFails(
-      setDoc(doc(admin(), 'goals', 'P2'), newGoal({ nextUpdateDue: Timestamp.now() })),
+      setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ nextUpdateDue: Timestamp.now() })),
     );
     await assertFails(
-      setDoc(doc(admin(), 'goals', 'P2'), newGoal({ createdAt: Timestamp.fromMillis(0) })),
+      setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ createdAt: Timestamp.fromMillis(0) })),
     );
   });
 
   it('denies goal creation outside the domain', async () => {
-    await assertFails(setDoc(doc(eve(), 'goals', 'P2'), newGoal()));
+    await assertFails(setDoc(doc(eve(), 'goals', 'Pnew'), newGoal()));
   });
 });
 
@@ -293,9 +342,9 @@ describe('goal update and delete (GOAL-4, ROLL-3)', () => {
     await assertFails(updateDoc(doc(bob(), 'goals', 'O'), { lastUpdateAt: Timestamp.now() }));
   });
 
-  it('keeps kind, parent and cycle fixed', async () => {
+  it('keeps kind, slug and cycle fixed', async () => {
     await assertFails(updateDoc(doc(admin(), 'goals', 'O'), { kind: 'pillar' }));
-    await assertFails(updateDoc(doc(admin(), 'goals', 'K'), { parentId: 'P' }));
+    await assertFails(updateDoc(doc(admin(), 'goals', 'O'), { slug: 'other' }));
     await assertFails(updateDoc(doc(admin(), 'goals', 'O'), { cycle: '2028' }));
   });
 
@@ -307,5 +356,110 @@ describe('goal update and delete (GOAL-4, ROLL-3)', () => {
 
   it('never deletes goals', async () => {
     await assertFails(deleteDoc(doc(admin(), 'goals', 'K')));
+  });
+});
+
+describe('move (GOAL-7)', () => {
+  it('lets editors move a KR or initiative under another goal they edit', async () => {
+    await assertSucceeds(
+      updateDoc(doc(bob(), 'goals', 'I'), { parentId: 'K', ancestorIds: ['P', 'O', 'K'] }),
+    );
+  });
+
+  it("stops moves under goals you don't edit, unless you're an admin", async () => {
+    const toO2 = { parentId: 'O2', ancestorIds: ['P', 'O2'] };
+    await assertFails(updateDoc(doc(bob(), 'goals', 'I'), toO2));
+    await assertSucceeds(updateDoc(doc(admin(), 'goals', 'I'), toO2));
+  });
+
+  it('lets only admins move objectives, and never pillars', async () => {
+    const toP2 = { parentId: 'P2', ancestorIds: ['P2'] };
+    await assertFails(updateDoc(doc(bob(), 'goals', 'O'), toP2));
+    await assertSucceeds(updateDoc(doc(admin(), 'goals', 'O'), toP2));
+    await assertFails(
+      updateDoc(doc(admin(), 'goals', 'P'), { parentId: 'P2', ancestorIds: ['P2'] }),
+    );
+  });
+
+  it('enforces parent kinds and correct ancestors', async () => {
+    await assertFails(updateDoc(doc(admin(), 'goals', 'K'), { parentId: 'P', ancestorIds: ['P'] }));
+    await assertFails(updateDoc(doc(bob(), 'goals', 'I'), { parentId: 'K', ancestorIds: ['K'] }));
+    await assertFails(updateDoc(doc(bob(), 'goals', 'I'), { ancestorIds: ['P'] }));
+  });
+});
+
+describe('updates (UPD-1, UPD-4)', () => {
+  const post = (db: Firestore, goalId: string, data: Record<string, unknown>) =>
+    setDoc(doc(collection(db, 'goals', goalId, 'updates')), data);
+
+  it('lets owners, contributors and admins post updates', async () => {
+    await assertSucceeds(post(bob(), 'O', update()));
+    await assertSucceeds(post(carol(), 'O', update({ authorId: 'carol' })));
+    await assertSucceeds(post(admin(), 'O', update({ authorId: 'alice' })));
+  });
+
+  it('stops other members and outsiders posting', async () => {
+    await assertFails(post(dave(), 'O', update({ authorId: 'dave' })));
+    await assertFails(post(eve(), 'O', update({ authorId: 'eve' })));
+  });
+
+  it('accepts a metric value only on key results', async () => {
+    await assertSucceeds(post(bob(), 'K', update({ value: 12.5 })));
+    await assertFails(post(bob(), 'O', update({ value: 12.5 })));
+    await assertFails(post(bob(), 'K', update({ value: '12' })));
+  });
+
+  it('validates status, summary, author, time and keys', async () => {
+    await assertFails(post(bob(), 'O', update({ status: 'blocked' })));
+    await assertFails(post(bob(), 'O', update({ summary: '' })));
+    await assertFails(post(bob(), 'O', update({ summary: 'x'.repeat(501) })));
+    await assertFails(post(bob(), 'O', update({ risks: 'x'.repeat(2001) })));
+    await assertFails(post(bob(), 'O', update({ authorId: 'carol' })));
+    await assertFails(post(bob(), 'O', update({ createdAt: Timestamp.fromMillis(0) })));
+    await assertFails(post(bob(), 'O', update({ mood: 'great' })));
+    const { learnings: _l, ...missing } = update();
+    await assertFails(post(bob(), 'O', missing));
+  });
+
+  it('lets the author fix the wording for 24 hours, nothing else', async () => {
+    const u1 = doc(bob(), 'goals', 'O', 'updates', 'U1');
+    await assertSucceeds(updateDoc(u1, { summary: 'Pipeline flaky; fix in review.' }));
+    await assertFails(updateDoc(u1, { status: 'done' }));
+    await assertFails(updateDoc(u1, { summary: '' }));
+    await assertFails(updateDoc(doc(carol(), 'goals', 'O', 'updates', 'U1'), { summary: 'Mine' }));
+    await assertFails(updateDoc(doc(bob(), 'goals', 'O', 'updates', 'Uold'), { summary: 'Late' }));
+  });
+
+  it('never deletes updates, and members can read them', async () => {
+    await assertFails(deleteDoc(doc(bob(), 'goals', 'O', 'updates', 'U1')));
+    await assertSucceeds(getDoc(doc(dave(), 'goals', 'O', 'updates', 'U1')));
+    await assertFails(getDoc(doc(eve(), 'goals', 'O', 'updates', 'U1')));
+  });
+});
+
+describe('comments (COM-1)', () => {
+  const add = (db: Firestore, data: Record<string, unknown>) =>
+    setDoc(doc(collection(db, 'goals', 'O', 'comments')), data);
+
+  it('lets any member comment on an existing update', async () => {
+    await assertSucceeds(add(dave(), comment()));
+    await assertSucceeds(getDoc(doc(dave(), 'goals', 'O', 'comments', 'C1')));
+  });
+
+  it('rejects outsiders, missing updates, bad bodies and spoofed authors', async () => {
+    await assertFails(add(eve(), comment({ authorId: 'eve' })));
+    await assertFails(add(dave(), comment({ updateId: 'nope' })));
+    await assertFails(add(dave(), comment({ body: '' })));
+    await assertFails(add(dave(), comment({ body: 'x'.repeat(1001) })));
+    await assertFails(add(dave(), comment({ authorId: 'bob' })));
+    await assertFails(add(dave(), comment({ createdAt: Timestamp.fromMillis(0) })));
+    await assertFails(getDoc(doc(eve(), 'goals', 'O', 'comments', 'C1')));
+  });
+
+  it('lets authors withdraw a comment within 24 hours; no edits', async () => {
+    await assertFails(updateDoc(doc(dave(), 'goals', 'O', 'comments', 'C1'), { body: 'Edited' }));
+    await assertFails(deleteDoc(doc(bob(), 'goals', 'O', 'comments', 'C1')));
+    await assertFails(deleteDoc(doc(dave(), 'goals', 'O', 'comments', 'Cold')));
+    await assertSucceeds(deleteDoc(doc(dave(), 'goals', 'O', 'comments', 'C1')));
   });
 });

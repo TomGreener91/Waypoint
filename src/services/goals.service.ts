@@ -11,7 +11,6 @@ import {
 } from 'firebase/firestore';
 import { db } from '@/services/firebase';
 import type { Goal, GoalEditable, GoalKind } from '@/types/goal';
-import { DEFAULT_CADENCE } from '@/utils/goalKinds';
 
 const goals = collection(db, 'goals');
 
@@ -49,7 +48,6 @@ export async function createGoal(
     kind,
     parentId: parent?.id ?? null,
     ancestorIds: parent ? [...parent.ancestorIds, parent.id] : [],
-    cadence: DEFAULT_CADENCE[kind],
     // Server-owned from here on (Functions); rules require these exact starting values.
     status: 'on_track',
     rolledUpStatus: 'on_track',
@@ -65,4 +63,12 @@ export async function createGoal(
 /** Saves edits to a goal's editable fields (never status or other server fields). */
 export function updateGoal(id: string, fields: GoalEditable): Promise<void> {
   return updateDoc(doc(goals, id), { ...fields });
+}
+
+/** Re-parents a goal (GOAL-7); a Function then fixes its descendants' ancestorIds. */
+export function moveGoal(goal: Goal, newParent: Goal): Promise<void> {
+  return updateDoc(doc(goals, goal.id), {
+    parentId: newParent.id,
+    ancestorIds: [...newParent.ancestorIds, newParent.id],
+  });
 }

@@ -12,13 +12,19 @@ declare module 'vue-router' {
 // Lazy-loaded views (code-splitting-friendly)
 const LoginView = () => import('@/views/LoginView.vue');
 const TreeView = () => import('@/views/TreeView.vue');
+const GoalView = () => import('@/views/GoalView.vue');
 const GoalEditView = () => import('@/views/GoalEditView.vue');
+const AttentionView = () => import('@/views/AttentionView.vue');
+const MyGoalsView = () => import('@/views/MyGoalsView.vue');
 const ProfileView = () => import('@/views/ProfileView.vue');
 
 const routes: RouteRecordRaw[] = [
   { path: '/login', name: 'login', component: LoginView, meta: { public: true } },
   { path: '/', name: 'tree', component: TreeView },
+  { path: '/attention', name: 'attention', component: AttentionView },
+  { path: '/mine', name: 'mine', component: MyGoalsView },
   { path: '/goals/new', name: 'goal-new', component: GoalEditView },
+  { path: '/goals/:id', name: 'goal', component: GoalView },
   { path: '/goals/:id/edit', name: 'goal-edit', component: GoalEditView },
   { path: '/profile', name: 'profile', component: ProfileView },
   { path: '/:pathMatch(.*)*', redirect: '/' },

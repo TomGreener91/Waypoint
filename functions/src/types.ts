@@ -59,6 +59,7 @@ export type GoalEditable = Pick<
   | 'targetQuarter'
   | 'tags'
   | 'links'
+  | 'cadence'
   | 'metric'
 >;
 
@@ -68,4 +69,26 @@ export interface UserProfile {
   email: string;
   photoURL: string | null;
   team: Team | null;
+}
+
+/** goals/{goalId}/updates/{id} (UPD-1). Status and value are fixed once posted. */
+export interface GoalUpdate {
+  id: string;
+  authorId: string;
+  status: Status;
+  value: number | null; // key results only
+  summary: string; // required, ≤ 500 chars
+  risks: string;
+  decisions: string;
+  learnings: string;
+  createdAt: Timestamp;
+}
+
+/** goals/{goalId}/comments/{id}, attached to one update (COM-1). */
+export interface UpdateComment {
+  id: string;
+  updateId: string;
+  authorId: string;
+  body: string; // ≤ 1000 chars
+  createdAt: Timestamp;
 }

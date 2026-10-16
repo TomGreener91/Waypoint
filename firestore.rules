@@ -17,12 +17,21 @@ service cloud.firestore {
     function serverKeys() {
       return ['status','rolledUpStatus','progress','lastUpdateAt','nextUpdateDue','reminderSentAt','createdAt'];
     }
-    // Fixed at creation; re-parenting comes in M2 (GOAL-7).
-    function immutableKeys() { return ['slug','cycle','kind','parentId','ancestorIds']; }
+    // Fixed at creation. parentId/ancestorIds change only through validMove (GOAL-7).
+    function immutableKeys() { return ['slug','cycle','kind']; }
     function goalKeys() {
       return immutableKeys()
-        .concat(['title','description','ownerId','contributorIds','team','targetQuarter','tags','links','cadence','metric'])
+        .concat(['parentId','ancestorIds','title','description','ownerId','contributorIds','team','targetQuarter','tags','links','cadence','metric'])
         .concat(serverKeys());
+    }
+    function updateKeys() {
+      return ['authorId','status','value','summary','risks','decisions','learnings','createdAt'];
+    }
+    function validUpdateText(d) {
+      return d.summary is string && d.summary.size() > 0 && d.summary.size() <= 500
+        && d.risks is string && d.risks.size() <= 2000
+        && d.decisions is string && d.decisions.size() <= 2000
+        && d.learnings is string && d.learnings.size() <= 2000;
     }
 
     // GOAL-5: key results need a full metric; other kinds have none.
@@ -68,6 +77,16 @@ service cloud.firestore {
           && d.ancestorIds == goal(d.parentId).ancestorIds.concat([d.parentId]);
     }
 
+    // GOAL-7: same rules as creating under the new parent, and never under itself or a descendant.
+    // Functions then rewrite the descendants' ancestorIds.
+    function validMove(goalId, d) {
+      return d.kind != 'pillar'
+        && validParent(d)
+        && d.parentId != goalId
+        && !(goalId in goal(d.parentId).ancestorIds)
+        && (admin() || (d.kind in ['key_result','initiative'] && editor(goal(d.parentId))));
+    }
+
     // Server fields start at fixed defaults; after that only Functions (Admin SDK) write them.
     function validCreate(d) {
       return d.status == 'on_track' && d.rolledUpStatus == 'on_track'
@@ -108,22 +127,50 @@ service cloud.firestore {
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(serverKeys())
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(immutableKeys())
         && validGoal(request.resource.data)
-        && userExists(request.resource.data.ownerId);
+        && userExists(request.resource.data.ownerId)
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['parentId','ancestorIds'])
+            || validMove(goalId, request.resource.data));
       allow delete: if false;                                  // cancel, never delete
 
-      // Updates and followers: M2/M3 (tests land with UPD-1 and NOTIF-1).
+      // UPD-1: editors post updates; this is the only way a goal's status changes (GOAL-4).
       match /updates/{updateId} {
         allow read: if member();
-        allow create: if editor(goal(goalId))
+        allow create: if member() && editor(goal(goalId))
+          && request.resource.data.keys().hasAll(updateKeys())
+          && request.resource.data.keys().hasOnly(updateKeys())
           && request.resource.data.authorId == request.auth.uid
-          && request.resource.data.createdAt == request.time;
-        allow update: if request.auth.uid == resource.data.authorId
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.status in ['on_track','at_risk','off_track','done','paused','cancelled']
+          && (request.resource.data.value == null
+              || (request.resource.data.value is number && goal(goalId).kind == 'key_result'))
+          && validUpdateText(request.resource.data);
+        // UPD-4: the author may fix the wording for 24h; status and value stay as posted.
+        allow update: if member() && request.auth.uid == resource.data.authorId
           && request.time < resource.data.createdAt + duration.value(24, 'h')
           && request.resource.data.diff(resource.data).affectedKeys()
-               .hasOnly(['summary','risks','decisions','learnings']);
+               .hasOnly(['summary','risks','decisions','learnings'])
+          && validUpdateText(request.resource.data);
         allow delete: if false;
       }
 
+      // COM-1: anyone on the domain can comment on an update; authors can withdraw within 24h.
+      match /comments/{commentId} {
+        allow read: if member();
+        allow create: if member()
+          && request.resource.data.keys().hasAll(['updateId','authorId','body','createdAt'])
+          && request.resource.data.keys().hasOnly(['updateId','authorId','body','createdAt'])
+          && request.resource.data.authorId == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.body is string
+          && request.resource.data.body.size() > 0 && request.resource.data.body.size() <= 1000
+          && request.resource.data.updateId is string
+          && exists(/databases/$(db)/documents/goals/$(goalId)/updates/$(request.resource.data.updateId));
+        allow update: if false;
+        allow delete: if member() && request.auth.uid == resource.data.authorId
+          && request.time < resource.data.createdAt + duration.value(24, 'h');
+      }
+
+      // Followers: M3 (tests land with NOTIF-1).
       match /followers/{uid} {
         allow read: if member();
         allow write: if member() && request.auth.uid == uid;

@@ -1,8 +1,6 @@
 <template>
   <section class="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
-    <RouterLink :to="backTo" class="text-primary text-sm hover:underline">
-      ← Back to strategy
-    </RouterLink>
+    <RouterLink :to="backTo" class="text-primary text-sm hover:underline"> ← Back </RouterLink>
 
     <div v-if="!loaded" class="card mt-4" aria-busy="true">Loading…</div>
 

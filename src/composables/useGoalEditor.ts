@@ -7,7 +7,7 @@ import { useAuthStore } from '@/stores/auth.store';
 import { useGoalsStore } from '@/stores/goals.store';
 import type { GoalEditable, GoalKind } from '@/types/goal';
 import { errorMessage } from '@/utils/errors';
-import { KIND_LABELS } from '@/utils/goalKinds';
+import { DEFAULT_CADENCE, KIND_LABELS } from '@/utils/goalKinds';
 
 const param = (v: unknown) => (typeof v === 'string' ? v : undefined);
 
@@ -29,9 +29,10 @@ export function useGoalEditor() {
   const kind = computed(
     () => goal.value?.kind ?? (param(route.query.kind) as GoalKind | undefined),
   );
+  // Back to the goal (or its parent when adding); the tree for a new pillar.
   const backTo = computed(() => {
-    const focus = goal.value?.id ?? parent.value?.id;
-    return { name: 'tree', query: focus ? { focus } : {} };
+    const id = goal.value?.id ?? parent.value?.id;
+    return id ? { name: 'goal', params: { id } } : { name: 'tree' };
   });
 
   const problem = computed(() => {
@@ -66,6 +67,7 @@ export function useGoalEditor() {
       targetQuarter: null,
       tags: [],
       links: [],
+      cadence: DEFAULT_CADENCE[kind.value ?? 'pillar'],
       metric: null,
     };
   });
@@ -85,7 +87,7 @@ export function useGoalEditor() {
       } else {
         id = await createGoal(kind.value, parent.value ?? null, cycle.value, value);
       }
-      await router.push({ name: 'tree', query: { focus: id } });
+      await router.push({ name: 'goal', params: { id } });
     } catch (e) {
       saveError.value = errorMessage(e);
     } finally {

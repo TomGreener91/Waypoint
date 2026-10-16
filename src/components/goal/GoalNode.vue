@@ -10,7 +10,10 @@
     :aria-label="label"
     :tabindex="active ? 0 : -1"
     class="group focus-visible:ring-primary flex cursor-pointer items-center gap-2 rounded-lg py-2 pe-2 focus-visible:ring-2 focus-visible:outline-none"
-    :class="active ? 'bg-primary/10' : 'hover:bg-black/5 dark:hover:bg-white/5'"
+    :class="[
+      active ? 'bg-primary/10' : 'hover:bg-black/5 dark:hover:bg-white/5',
+      { italic: dimmed },
+    ]"
     :style="{ paddingInlineStart: `${(level - 1) * 1.5 + 0.5}rem` }"
     @click="emit('select')"
   >
@@ -54,6 +57,8 @@
     hasChildren: boolean;
     expanded: boolean;
     active: boolean;
+    /** Shown only as context for a filter match below it. */
+    dimmed?: boolean;
   }>();
   const emit = defineEmits<{ select: []; toggle: [] }>();
 
@@ -62,6 +67,7 @@
     const g = props.goal;
     const progress = g.progress === null ? '' : `, ${Math.round(g.progress)}% progress`;
     const owner = props.owner ? `, owner ${props.owner.name}` : '';
-    return `${KIND_LABELS[g.kind]}: ${g.title}, ${STATUS_LABELS[g.rolledUpStatus]}${progress}${owner}`;
+    const context = props.dimmed ? ', shown for context' : '';
+    return `${KIND_LABELS[g.kind]}: ${g.title}, ${STATUS_LABELS[g.rolledUpStatus]}${progress}${owner}${context}`;
   });
 </script>

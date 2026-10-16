@@ -1,5 +1,5 @@
 import { ref } from 'vue';
-import type { GoalEditable, GoalKind, GoalLink, Quarter, Team } from '@/types/goal';
+import type { Cadence, GoalEditable, GoalKind, GoalLink, Quarter, Team } from '@/types/goal';
 
 const isWebUrl = (value: string) => {
   try {
@@ -18,6 +18,7 @@ export function useGoalForm(kind: GoalKind, initial: GoalEditable) {
   const ownerId = ref(initial.ownerId);
   const contributorIds = ref([...initial.contributorIds]);
   const team = ref<Team>(initial.team);
+  const cadence = ref<Cadence>(initial.cadence);
   const targetQuarter = ref<Quarter | ''>(initial.targetQuarter ?? '');
   const tagsText = ref(initial.tags.join(', '));
   const links = ref<GoalLink[]>(initial.links.map((l) => ({ ...l })));
@@ -62,6 +63,7 @@ export function useGoalForm(kind: GoalKind, initial: GoalEditable) {
       ownerId: ownerId.value,
       contributorIds: contributorIds.value.filter((id) => id !== ownerId.value),
       team: team.value,
+      cadence: cadence.value,
       targetQuarter: targetQuarter.value || null,
       tags: [
         ...new Set(
@@ -91,6 +93,7 @@ export function useGoalForm(kind: GoalKind, initial: GoalEditable) {
     ownerId,
     contributorIds,
     team,
+    cadence,
     targetQuarter,
     tagsText,
     links,
