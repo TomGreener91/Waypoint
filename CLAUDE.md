@@ -1,0 +1,46 @@
+# Waypoint: agent brief
+
+Internal app for the Dev and UX teams' yearly strategy: a goal tree (pillar → objective → key result → initiative), regular updates, automatic status roll-up, and email reminders/digests. Hosted on Firebase.
+
+Read before working:
+
+- `docs/PRD.md`: why, scope, non-goals
+- `docs/REQUIREMENTS.md`: requirement IDs and acceptance criteria
+- `docs/ARCHITECTURE.md`: data model, Functions, Security Rules, folder layout, decisions
+- `docs/BACKLOG.md`: milestones; work top-down and tick items off
+
+Template conventions (stores, services, logger, Tailwind, SFC order, commits):
+@gemini.md
+
+## Project rules
+
+- **Scope**: build what the current milestone needs. Anything in the PRD non-goals is out. If something seems needed but isn't in the docs, ask rather than adding it.
+- **Security lives in `firestore.rules`**, never only in the UI. Any rules change needs a matching test in `tests/rules.test.ts`.
+- **Server-only fields** (`status`, `rolledUpStatus`, `progress`, `lastUpdateAt`, `nextUpdateDue`, `reminderSentAt`, `createdAt`) are written by Functions only. The client changes status by posting an update.
+- **Roll-up logic** stays pure in `functions/src/rollup.ts`, with tests in `tests/rollup.test.ts`.
+- **One Firestore query per cycle** for the tree; no per-node reads.
+- **No new dependencies** without a reason in the PR description. No chart, Markdown or UI-kit libraries in MVP.
+- **Accessibility**: status is never shown by colour alone (chip text and icon); the tree is keyboard-navigable.
+- **Time zone**: Europe/London for schedules and due dates. Firestore and Functions region: `europe-west2`.
+- **Types**: `src/types/goal.ts` and `functions/src/types.ts` are deliberate duplicates; keep them in sync.
+- **Commits**: conventional commits; reference requirement IDs, e.g. `feat(goals): status roll-up (ROLL-1)`.
+
+## Commands
+
+```sh
+npm run dev                                   # app (connects to emulators in dev)
+firebase emulators:start --import=.emulator-data --export-on-exit
+npm run seed -- seed/strategy-2027.yaml       # against emulators unless FIREBASE_PROJECT is set
+npx vitest run                                # rules + rollup tests (emulators must be running)
+npm run build && firebase deploy --only firestore,functions   # manual until M3 CI
+```
+
+## Bootstrap (M0, once)
+
+```sh
+git clone https://github.com/TomGreener91/Vue_Template_Project.git waypoint
+cd waypoint && rm -rf .git && git init
+npm install
+node .templateScripts/setup.cjs --type=project --hosting=firebase --cleanup=y
+# then copy in docs/, seed/ and this CLAUDE.md, and continue with BACKLOG M0
+```

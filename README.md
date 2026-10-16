@@ -1,0 +1,115 @@
+# Waypoint
+
+Strategy, goals and progress tracking for the Dev and UX teams: a goal tree (pillar → objective → key result → initiative), regular updates, status roll-up and email reminders. Vue 3 + TypeScript + Vite + Pinia + Tailwind 4 on Firebase.
+
+- Product and scope: [docs/PRD.md](docs/PRD.md)
+- Requirements: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md)
+- Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- Milestones: [docs/BACKLOG.md](docs/BACKLOG.md)
+- Conventions: [gemini.md](gemini.md) and [.supporting_docs/RELEASE_PROCESS.md](.supporting_docs/RELEASE_PROCESS.md)
+
+> **Local only for now.** Everything runs against the Firebase Emulator Suite using the offline demo project `demo-waypoint`. No Firebase account, `firebase login` or real project is needed.
+
+## Local setup
+
+Prerequisites:
+
+- Node.js 20+ (22 recommended, matching the Functions runtime)
+- JDK 21+ on `PATH` (the Firestore emulator needs Java)
+
+```sh
+npm install
+npm install --prefix functions
+```
+
+The Firebase CLI is a dev dependency. Use `npx firebase …` (or the npm scripts below), never a global install.
+
+## Running
+
+| Command                                   | What it does                                                                                                                     |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev:all`                         | Builds Functions, starts the emulators and the Vite dev server together. Ctrl+C stops both and exports emulator data.            |
+| `npm run emulators`                       | Builds Functions and starts the emulators only (Auth, Firestore, Functions, Hosting, UI), importing/exporting `.emulator-data/`. |
+| `npm run dev`                             | Vite dev server only (start the emulators separately).                                                                           |
+| `npm run test`                            | Vitest (rules and roll-up tests, from M1). Needs the emulators running.                                                          |
+| `npm run seed -- seed/strategy-2027.yaml` | Seeds a cycle from YAML. Placeholder until M2 (GOAL-8).                                                                          |
+| `npm run build`                           | Type-check and production build to `dist/`.                                                                                      |
+
+| Service     | URL                                                                                    |
+| ----------- | -------------------------------------------------------------------------------------- |
+| App (Vite)  | http://localhost:26353 (fixed per project by the template's deterministic-port plugin) |
+| Emulator UI | http://127.0.0.1:4000                                                                  |
+| Auth        | 127.0.0.1:9099                                                                         |
+| Firestore   | 127.0.0.1:8080                                                                         |
+| Functions   | 127.0.0.1:5001                                                                         |
+| Hosting     | http://127.0.0.1:5000 (serves `dist/`)                                                 |
+
+In development mode (`npm run dev`, or `vite build --mode development`) [src/services/firebase.ts](src/services/firebase.ts) always connects to the emulators. Config comes from `VITE_FIREBASE_*` in [.env.development](.env.development).
+
+To try the built app on the Hosting emulator, build in development mode so it still points at the emulators and its CSP allows them:
+
+```sh
+npx vite build --mode development
+```
+
+Emulator data is saved to `.emulator-data/` (gitignored) when the emulators exit cleanly with Ctrl+C. Delete the folder to start fresh.
+
+### Signing in with a fake account
+
+The Auth emulator accepts made-up Google accounts. No real Google sign-in happens.
+
+- From the app (login view arrives in M1, AUTH-1): click **Sign in with Google**. The emulator's popup appears. Choose **Add new account**, enter an email on the allowed domain (currently the placeholder `company.com`, e.g. `alice@company.com`) and a display name.
+- Or create one up front in the Emulator UI: **Authentication → Add user**.
+
+Security Rules only let in verified emails on the company domain. An account with any other domain is denied, which is how you test AUTH-2.
+
+### Making a user an admin
+
+1. Open the Emulator UI → **Authentication**.
+2. On the user's row open the menu (⋮) → **Edit user**.
+3. Under **Custom claims** enter `{"admin": true}` and save.
+4. Sign out and back in (or refresh the ID token) so the new claim is picked up.
+
+The equivalent script for real projects (`scripts/set-admin.ts`, AUTH-4) comes in M1.
+
+### Triggering scheduled functions manually
+
+The emulator never runs `onSchedule` jobs (`remindersDaily`, `digestWeekly`, from M3) on a timer, and with the current firebase-tools v2 scheduled functions can't be fired from the emulators alone:
+
+- `npx firebase functions:shell --project demo-waypoint`, then `remindersDaily()`, works only after `firebase login`, even against the demo project.
+- Publishing to the `firebase-schedule-*` Pub/Sub topic doesn't work for v2 functions (`Unsupported trigger signature: http`).
+
+Fully offline, the plan is to keep each job's logic in a plain function that the `onSchedule` wrapper calls, plus a small local trigger. This gets settled in M3.
+
+## Project layout
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#frontend-structure). Firebase files at the root:
+
+- `firebase.json`: Hosting (`dist`, SPA rewrite), Firestore, Functions and emulator config
+- `.firebaserc`: default project `demo-waypoint`
+- `firestore.rules`, `firestore.indexes.json`
+- `functions/`: Cloud Functions v2, TypeScript, Node 22, region `europe-west2`
+
+## Quality
+
+```sh
+npm run lint:eslint
+npm run lint:styles
+npm run lint:prettier
+npm run lint:types
+npm run health-check
+```
+
+Commits follow Conventional Commits (enforced by commitlint and husky) and reference requirement IDs, e.g. `feat(goals): status roll-up (ROLL-1)`. See [.supporting_docs/RELEASE_PROCESS.md](.supporting_docs/RELEASE_PROCESS.md).
+
+## Moving to a real Firebase project
+
+1. Create the Firebase project, with Firestore in `europe-west2`. Upgrade to Blaze for scheduled Functions and email, and set a £10 budget alert.
+2. Enable **Google** in Authentication → Sign-in method, and add the hosting domain to the authorised domains.
+3. Register a Web app and copy its config into `.env.production.local` (gitignored) using [.env.example](.env.example), or set the same `VITE_FIREBASE_*` variables in CI.
+4. Point the CLI at it: `npx firebase login`, then `npx firebase use --add <project-id>` (or replace `demo-waypoint` in `.firebaserc`).
+5. Replace the placeholder domain `company[.]com` in `firestore.rules` and the `COMPANY` placeholders in `seed/strategy-2027.yaml`.
+6. Deploy rules, indexes and Functions: `npm run build && npx firebase deploy --only firestore,functions`.
+7. For CI Hosting deploys, add the `FIREBASE_SERVICE_ACCOUNT` and `FIREBASE_PROJECT_ID` repo secrets (used by `.github/workflows/ci-cd.yml`).
+
+Local development keeps using the emulators: development mode always connects to them, and the `emulators`/`dev:all` scripts pin `--project demo-waypoint`.

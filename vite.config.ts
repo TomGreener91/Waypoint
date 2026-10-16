@@ -1,0 +1,72 @@
+import { defineConfig, loadEnv } from 'vite';
+import vue from '@vitejs/plugin-vue';
+import tailwindcss from '@tailwindcss/vite';
+import checker from 'vite-plugin-checker';
+import path from 'path';
+import vueDevTools from 'vite-plugin-vue-devtools';
+import csp from '@greener-games/vite-csp';
+import deterministicPort from '@greener-games/vite-deterministic-port';
+import screenSize from '@greener-games/vite-screen-size';
+
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), 'VITE_FIREBASE_');
+
+  // Firebase emulator origins (ports match firebase.json); allowed only in development-mode builds.
+  const emulatorOrigin = (port: number) => [`http://127.0.0.1:${port}`, `http://localhost:${port}`];
+  const isDev = mode === 'development';
+  const emulatorConnect = isDev ? [9099, 8080, 5001].flatMap(emulatorOrigin) : [];
+  const emulatorFrame = isDev ? emulatorOrigin(9099) : [];
+
+  return {
+    plugins: [
+      vue(),
+      tailwindcss(),
+      {
+        ...csp({
+          policy: {
+            'default-src': ["'self'"],
+            'script-src': ["'self'", 'https://apis.google.com'],
+            'style-src': ["'self'", "'unsafe-inline'"],
+            'img-src': ["'self'", 'data:', 'blob:', 'https://lh3.googleusercontent.com'],
+            'font-src': ["'self'", 'data:'],
+            'connect-src': [
+              "'self'",
+              'https://*.googleapis.com',
+              'https://securetoken.googleapis.com',
+              'https://identitytoolkit.googleapis.com',
+              'https://firestore.googleapis.com',
+              ...emulatorConnect,
+            ],
+            'frame-src': [
+              ...(env.VITE_FIREBASE_AUTH_DOMAIN
+                ? [`https://${env.VITE_FIREBASE_AUTH_DOMAIN}`]
+                : []),
+              'https://accounts.google.com',
+              ...emulatorFrame,
+            ],
+          },
+        }),
+        apply: 'build',
+      },
+      checker({
+        enableBuild: false,
+        typescript: true,
+        vueTsc: true,
+        eslint: {
+          useFlatConfig: true,
+          lintCommand: 'eslint src',
+        },
+        stylelint: { lintCommand: 'stylelint "./**/*.{css,vue}"' },
+      }),
+      vueDevTools(),
+      deterministicPort(),
+      screenSize(),
+    ],
+    resolve: {
+      alias: {
+        '@': path.resolve(__dirname, './src'),
+      },
+      extensions: ['.mjs', '.js', '.ts', '.jsx', '.tsx', '.json'],
+    },
+  };
+});

@@ -1,0 +1,65 @@
+# Waypoint seed format. Start drafting the real 2027 strategy here now.
+# `slug` is the stable key (seeding is an upsert by slug). Owners are matched by email.
+# Nesting = parent/child. Allowed: pillar > objective > key_result | initiative; key_result > initiative.
+# Defaults: team inherits from parent; cadence: objective=monthly, key_result/initiative=fortnightly.
+
+cycle: '2027'
+
+goals:
+  - slug: delivery-excellence
+    kind: pillar
+    title: Delivery excellence
+    owner: head.of.dev@COMPANY.com
+    team: dev
+    children:
+      - slug: ship-smaller-safer
+        kind: objective
+        title: Ship smaller, safer changes more often
+        owner: dev.lead@COMPANY.com
+        targetQuarter: Q2
+        tags: [dora]
+        children:
+          - slug: deploy-frequency
+            kind: key_result
+            title: Deploy to production at least daily
+            owner: dev.lead@COMPANY.com
+            metric: { unit: deploys/week, direction: increase, baseline: 2, target: 5, current: 2 }
+          - slug: change-failure-rate
+            kind: key_result
+            title: Reduce change failure rate
+            owner: dev.lead@COMPANY.com
+            metric: { unit: '%', direction: decrease, baseline: 18, target: 8, current: 18 }
+            children:
+              - slug: pr-preview-envs
+                kind: initiative
+                title: PR preview environments for all web projects
+                owner: dev.lead@COMPANY.com
+                links:
+                  - {
+                      type: jira,
+                      url: 'https://COMPANY.atlassian.net/browse/DEV-123',
+                      label: DEV-123,
+                    }
+
+  - slug: inclusive-experiences
+    kind: pillar
+    title: Inclusive, measurable experiences
+    owner: head.of.ux@COMPANY.com
+    team: ux
+    children:
+      - slug: accessibility-baseline
+        kind: objective
+        title: Every product meets WCAG 2.2 AA
+        owner: ux.lead@COMPANY.com
+        team: both
+        children:
+          - slug: a11y-score
+            kind: key_result
+            title: Average Lighthouse accessibility score across products
+            owner: ux.lead@COMPANY.com
+            metric: { unit: score, direction: increase, baseline: 78, target: 95, current: 78 }
+          - slug: usability-sus
+            kind: key_result
+            title: Raise SUS score on core journeys
+            owner: ux.lead@COMPANY.com
+            metric: { unit: SUS, direction: increase, baseline: 64, target: 75, current: 64 }
