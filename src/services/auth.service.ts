@@ -1,6 +1,7 @@
 import {
   GoogleAuthProvider,
   onAuthStateChanged,
+  signInWithCredential,
   signInWithPopup,
   signOut,
   type Unsubscribe,
@@ -18,6 +19,18 @@ export async function signInWithGoogle(): Promise<void> {
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
   await signInWithPopup(auth, provider);
+}
+
+/**
+ * Development only: signs in as a fake Google account on the Auth emulator, skipping the popup.
+ * The emulator accepts an unsigned ID token; production Auth would reject it, and the call is
+ * refused outside development mode anyway.
+ */
+export async function devSignIn(email: string, name: string): Promise<void> {
+  if (import.meta.env.MODE !== 'development') throw new Error('Dev sign-in is disabled here.');
+  // `sub` = email matches the Google provider ID the seed gives its accounts.
+  const idToken = JSON.stringify({ sub: email, email, email_verified: true, name });
+  await signInWithCredential(auth, GoogleAuthProvider.credential(idToken));
 }
 
 /** Signs the current user out. */

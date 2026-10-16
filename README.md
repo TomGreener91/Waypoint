@@ -74,7 +74,9 @@ On Windows the export can fail with `EPERM: operation not permitted, rename …`
 
 The Auth emulator accepts made-up Google accounts. No real Google sign-in happens.
 
-Click **Sign in with Google**. The emulator's popup lists existing fake accounts: the seed creates `head.of.dev`, `dev.lead`, `head.of.ux` and `ux.lead` `@company.com`. Pick one, or choose **Add new account** and enter an email on the allowed domain (currently the placeholder `company.com`).
+Quickest: in development mode the login page has **Development only: sign in as** buttons for the seeded accounts and an outsider (to see Access denied). One click, no popup. They use the Auth emulator and are left out of production builds.
+
+Or click **Sign in with Google**. The emulator's popup lists existing fake accounts: the seed creates `head.of.dev`, `dev.lead`, `head.of.ux` and `ux.lead` `@company.com`. Pick one, or choose **Add new account** and enter an email on the allowed domain (currently the placeholder `company.com`).
 
 Security Rules only let in verified emails on the company domain. Anyone else sees **Access denied** (AUTH-2): try **Add new account** with a `@gmail.com` address.
 

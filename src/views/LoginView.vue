@@ -23,17 +23,24 @@
         <button type="button" class="btn-action mt-6" :disabled="busy" @click="signIn">
           {{ busy ? 'Signing in…' : 'Sign in with Google' }}
         </button>
+        <DevSignIn v-if="DevSignIn" />
       </template>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-  import { ref, watch } from 'vue';
+  import { defineAsyncComponent, ref, watch } from 'vue';
   import { storeToRefs } from 'pinia';
   import { useRoute, useRouter } from 'vue-router';
   import AppIcon from '@/components/AppIcon.vue';
   import { useAuthStore } from '@/stores/auth.store';
+
+  // Dev-only shortcut; the static MODE check lets production builds drop the component entirely.
+  const DevSignIn =
+    import.meta.env.MODE === 'development'
+      ? defineAsyncComponent(() => import('@/components/DevSignIn.vue'))
+      : null;
 
   const authStore = useAuthStore();
   const { status, user, error } = storeToRefs(authStore);
