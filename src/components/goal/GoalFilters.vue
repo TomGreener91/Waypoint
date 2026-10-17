@@ -22,6 +22,15 @@
         />
         Show cancelled
       </label>
+      <label class="text-text-main flex items-center gap-2 pb-1.5 text-sm">
+        <input
+          type="checkbox"
+          class="rounded"
+          :checked="onRoadmap"
+          @change="setFilter('roadmap', ($event.target as HTMLInputElement).checked ? '1' : '')"
+        />
+        On a roadmap
+      </label>
       <button v-if="active || showCancelled" type="button" class="btn-quiet mb-0.5" @click="clear">
         Clear filters
       </button>
@@ -33,18 +42,23 @@
   import { computed } from 'vue';
   import type { FilterKey } from '@/composables/useGoalFilters';
   import type { UserProfile } from '@/types/goal';
-  import { STATUS_LABELS, TEAM_LABELS } from '@/utils/goalKinds';
+  import { STATUS_LABELS, TEAM_LABELS } from '@/utils/hierarchy';
 
   const props = defineProps<{
     filters: Partial<Record<FilterKey, string>>;
     showCancelled: boolean;
+    onRoadmap: boolean;
     active: boolean;
     tags: string[];
     owners: UserProfile[];
   }>();
-  const emit = defineEmits<{ set: [key: FilterKey | 'cancelled', value: string]; clear: [] }>();
+  const emit = defineEmits<{
+    set: [key: FilterKey | 'cancelled' | 'roadmap', value: string];
+    clear: [];
+  }>();
 
-  const setFilter = (key: FilterKey | 'cancelled', value: string) => emit('set', key, value);
+  const setFilter = (key: FilterKey | 'cancelled' | 'roadmap', value: string) =>
+    emit('set', key, value);
   const clear = () => emit('clear');
   const toOptions = (record: Record<string, string>) =>
     Object.entries(record).map(([value, label]) => ({ value, label }));

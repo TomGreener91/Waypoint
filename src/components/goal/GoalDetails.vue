@@ -45,7 +45,7 @@
   import UserAvatar from '@/components/UserAvatar.vue';
   import type { Goal, UserProfile } from '@/types/goal';
   import { daysOverdue, dueText, formatDate } from '@/utils/dates';
-  import { CADENCE_LABELS, teamNames } from '@/utils/goalKinds';
+  import { CADENCE_LABELS, teamNames } from '@/utils/hierarchy';
 
   defineProps<{ goal: Goal; owners: (UserProfile | undefined)[]; contributors: string[] }>();
 </script>

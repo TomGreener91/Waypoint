@@ -1,5 +1,5 @@
 rules_version = '2';
-// v1 (M1). Every rule here has a test in tests/rules.test.ts.
+// Every rule here has a test in tests/rules.test.ts. The tree's shape mirrors src/utils/hierarchy.ts.
 service cloud.firestore {
   match /databases/{db}/documents {
     function member() {
@@ -12,7 +12,7 @@ service cloud.firestore {
     function goal(id) { return get(goalPath(id)).data; }
     function userExists(uid) { return exists(/databases/$(db)/documents/users/$(uid)); }
     function editor(g) { return admin() || request.auth.uid in g.ownerIds || request.auth.uid in g.contributorIds; }
-    // Keep in sync with TEAMS in src/utils/goalKinds.ts and the Team type.
+    // Keep in sync with TEAMS in src/utils/hierarchy.ts and the Team type.
     function teamsOk(ts) {
       return ts is list && ts.size() <= 7 && ts.toSet().size() == ts.size()
         && ts.hasOnly(['dev','ux','ui','vis','pm','am','motion']);
@@ -34,7 +34,7 @@ service cloud.firestore {
     function immutableKeys() { return ['slug','cycle','kind']; }
     function goalKeys() {
       return immutableKeys()
-        .concat(['parentId','ancestorIds','title','description','ownerIds','contributorIds','teams','targetQuarter','tags','links','cadence','metric'])
+        .concat(['type','code','parentId','ancestorIds','title','description','criteria','ownerIds','contributorIds','teams','targetQuarter','effortDays','tags','links','cadence','metric','tasks','roadmapLinks'])
         .concat(serverKeys());
     }
     function updateKeys() {
@@ -47,7 +47,7 @@ service cloud.firestore {
         && d.learnings is string && d.learnings.size() <= 2000;
     }
 
-    // GOAL-5: key results need a full metric; other kinds have none.
+    // GOAL-5: a metric is optional on key results; other levels have none.
     function validMetric(m) {
       return m is map
         && m.keys().hasAll(['unit','direction','baseline','target','current'])
@@ -64,21 +64,32 @@ service cloud.firestore {
         && d.cycle is string && d.cycle.size() > 0
         && d.title is string && d.title.size() > 0 && d.title.size() <= 200
         && d.description is string && d.description.size() <= 5000
+        && d.criteria is string && d.criteria.size() <= 1000
+        && d.code is string && d.code.size() <= 20
+        && typeOk(d.kind, d.type)
+        && (d.effortDays == null || (d.effortDays is number && d.effortDays >= 0 && d.effortDays <= 1000))
         && ownersOk(d.ownerIds)
         && d.contributorIds is list
         && teamsOk(d.teams) && d.teams.size() >= 1
         && (d.targetQuarter == null || d.targetQuarter in ['Q1','Q2','Q3','Q4'])
         && d.tags is list
         && d.links is list && d.links.size() <= 20
-        && d.cadence in ['weekly','fortnightly','monthly','quarterly']
-        && (d.kind == 'key_result' ? validMetric(d.metric) : d.metric == null);
+        && d.cadence in ['weekly','fortnightly','monthly','quarterly','due','none']
+        && (d.metric == null || (d.kind == 'key_result' && validMetric(d.metric)))
+        && d.tasks is list && d.tasks.size() <= 30
+        && roadmapLinksOk(d.roadmapLinks);
     }
 
-    // GOAL-1: allowed parent kinds; children stay in their parent's cycle.
+    // Classifications per level (LEVELS[].types): key results are a project or quick wins.
+    function typeOk(kind, type) {
+      return kind == 'key_result' ? type in ['project','quick_wins'] : type == null;
+    }
+
+    // GOAL-1: allowed parent kinds (LEVELS[].parents); children stay in their parent's cycle.
     function parentKindOk(kind, parentKind) {
       return (kind == 'objective' && parentKind == 'pillar')
         || (kind == 'key_result' && parentKind == 'objective')
-        || (kind == 'initiative' && parentKind in ['objective','key_result']);
+        || (kind == 'action' && parentKind in ['key_result','objective']);
     }
     function validParent(d) {
       return d.kind == 'pillar'
@@ -97,7 +108,31 @@ service cloud.firestore {
         && validParent(d)
         && d.parentId != goalId
         && !(goalId in goal(d.parentId).ancestorIds)
-        && (admin() || (d.kind in ['key_result','initiative'] && editor(goal(d.parentId))));
+        && (admin() || (d.kind in ['key_result','action'] && editor(goal(d.parentId))));
+    }
+
+    // A strategy item may point at up to three roadmap stages, on roadmaps that exist.
+    function roadmapLinkOk(l) {
+      return l is map && l.keys().hasAll(['roadmapId','stageId']) && l.keys().hasOnly(['roadmapId','stageId'])
+        && l.roadmapId is string && l.stageId is string
+        && exists(/databases/$(db)/documents/roadmaps/$(l.roadmapId));
+    }
+    function roadmapLinksOk(ls) {
+      return ls is list && ls.size() <= 3
+        && (ls.size() < 1 || roadmapLinkOk(ls[0]))
+        && (ls.size() < 2 || roadmapLinkOk(ls[1]))
+        && (ls.size() < 3 || roadmapLinkOk(ls[2]));
+    }
+
+    function roadmapKeys() { return ['slug','cycle','title','description','ownerIds','stages']; }
+    function validRoadmap(d) {
+      return d.keys().hasAll(roadmapKeys()) && d.keys().hasOnly(roadmapKeys())
+        && d.slug is string && d.slug.size() > 0
+        && d.cycle is string && d.cycle.size() > 0
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 200
+        && d.description is string && d.description.size() <= 5000
+        && ownersOk(d.ownerIds)
+        && d.stages is list && d.stages.size() <= 20;
     }
 
     // Server fields start at fixed defaults; after that only Functions (Admin SDK) write them.
@@ -126,13 +161,13 @@ service cloud.firestore {
 
     match /goals/{goalId} {
       allow read: if member();
-      // GOAL-2: admins create anything; owners/contributors add KRs and initiatives under their goals.
+      // GOAL-2: admins create anything; owners/contributors add key results and actions under their goals.
       allow create: if member()
         && validGoal(request.resource.data)
         && validCreate(request.resource.data)
         && validParent(request.resource.data)
         && (admin()
-            || (request.resource.data.kind in ['key_result','initiative']
+            || (request.resource.data.kind in ['key_result','action']
                 && editor(goal(request.resource.data.parentId))));
       allow update: if member()
         && editor(resource.data)
@@ -153,7 +188,7 @@ service cloud.firestore {
           && request.resource.data.createdAt == request.time
           && request.resource.data.status in ['on_track','at_risk','off_track','done','paused','cancelled']
           && (request.resource.data.value == null
-              || (request.resource.data.value is number && goal(goalId).kind == 'key_result'))
+              || (request.resource.data.value is number && goal(goalId).metric != null))
           && validUpdateText(request.resource.data);
         // UPD-4: the author may fix the wording for 24h; status and value stay as posted.
         allow update: if member() && request.auth.uid == resource.data.authorId
@@ -181,6 +216,16 @@ service cloud.firestore {
           && request.time < resource.data.createdAt + duration.value(24, 'h');
       }
     }
+    // Roadmaps: the team's own plans, outside the goal tree; strategy items link to their stages.
+    match /roadmaps/{roadmapId} {
+      allow read: if member();
+      allow create: if admin() && validRoadmap(request.resource.data);
+      allow update: if (admin() || (member() && request.auth.uid in resource.data.ownerIds))
+        && validRoadmap(request.resource.data)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['slug','cycle']);
+      allow delete: if false;
+    }
+
     // Anything not matched above is denied.
   }
 }

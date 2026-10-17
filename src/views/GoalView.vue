@@ -101,6 +101,15 @@
             {{ goal.description }}
           </p>
 
+          <GoalRoadmapPanel
+            v-for="r in roadmapStages"
+            :key="`${r.roadmap.id}/${r.stage.id}`"
+            :roadmap="r.roadmap"
+            :stage="r.stage"
+          />
+
+          <GoalTaskList v-if="goal.tasks.length" :goal="goal" :editable="editable" />
+
           <div v-if="goal.metric" class="card space-y-3">
             <h2 class="text-lg md:text-xl">Metric</h2>
             <p class="text-text-main">
@@ -178,13 +187,15 @@
   import AppIcon from '@/components/AppIcon.vue';
   import GoalDetails from '@/components/goal/GoalDetails.vue';
   import GoalMoveForm from '@/components/goal/GoalMoveForm.vue';
+  import GoalRoadmapPanel from '@/components/goal/GoalRoadmapPanel.vue';
+  import GoalTaskList from '@/components/goal/GoalTaskList.vue';
   import MetricSparkline from '@/components/goal/MetricSparkline.vue';
   import ProgressBar from '@/components/goal/ProgressBar.vue';
   import StatusChip from '@/components/goal/StatusChip.vue';
   import UpdateForm from '@/components/goal/UpdateForm.vue';
   import UpdateTimeline from '@/components/goal/UpdateTimeline.vue';
   import { useGoalPage } from '@/composables/useGoalPage';
-  import { KIND_LABELS, STATUS_LABELS } from '@/utils/goalKinds';
+  import { KIND_LABELS, STATUS_LABELS } from '@/utils/hierarchy';
 
   const {
     loaded,
@@ -196,6 +207,7 @@
     links,
     editable,
     targets,
+    roadmapStages,
     panel,
     updates,
     commentsByUpdate,

@@ -7,7 +7,7 @@ import { useAuthStore } from '@/stores/auth.store';
 import { useGoalsStore } from '@/stores/goals.store';
 import type { GoalEditable, GoalKind } from '@/types/goal';
 import { errorMessage } from '@/utils/errors';
-import { DEFAULT_CADENCE, KIND_LABELS } from '@/utils/goalKinds';
+import { defaultCadence, KIND_LABELS, LEVEL, nextCode } from '@/utils/hierarchy';
 
 const param = (v: unknown) => (typeof v === 'string' ? v : undefined);
 
@@ -16,7 +16,7 @@ export function useGoalEditor() {
   const route = useRoute();
   const router = useRouter();
   const goalsStore = useGoalsStore();
-  const { byId, cycle, loaded } = storeToRefs(goalsStore);
+  const { goals, byId, cycle, loaded } = storeToRefs(goalsStore);
   const { uid, profile } = storeToRefs(useAuthStore());
   const { canEdit, creatableKinds } = useGoalPermissions();
 
@@ -57,21 +57,36 @@ export function useGoalEditor() {
 
   const initial = computed<GoalEditable | null>(() => {
     if (goal.value) return goal.value;
-    if (!uid.value) return null;
+    if (!uid.value || !kind.value) return null;
+    const type = LEVEL[kind.value].types[0] ?? null;
+    const siblings = goals.value.filter((g) => g.parentId === (parent.value?.id ?? null));
     return {
       title: '',
+      // Suggest the next free number under the parent, e.g. 2.3.1 → 2.3.1.5.
+      code:
+        parent.value && !parent.value.code
+          ? ''
+          : nextCode(
+              parent.value?.code ?? '',
+              siblings.map((s) => s.code),
+            ),
+      type,
       description: '',
+      criteria: '',
       ownerIds: [uid.value],
       contributorIds: [],
       // Inherit the parent's teams; a new pillar starts with the creator's teams.
       teams: [
         ...(parent.value?.teams ?? (profile.value?.teams.length ? profile.value.teams : ['dev'])),
       ],
-      targetQuarter: null,
+      targetQuarter: parent.value?.targetQuarter ?? null,
+      effortDays: null,
       tags: [],
       links: [],
-      cadence: DEFAULT_CADENCE[kind.value ?? 'pillar'],
+      cadence: defaultCadence(kind.value, type),
       metric: null,
+      tasks: [],
+      roadmapLinks: [],
     };
   });
 

@@ -11,7 +11,7 @@
 <script setup lang="ts">
   import AppIcon, { type IconName } from '@/components/AppIcon.vue';
   import type { Status } from '@/types/goal';
-  import { STATUS_LABELS } from '@/utils/goalKinds';
+  import { STATUS_LABELS } from '@/utils/hierarchy';
 
   defineProps<{ status: Status }>();
 

@@ -47,18 +47,24 @@ const newGoal = (over: Record<string, unknown> = {}) => ({
   slug: 'new-goal',
   cycle: '2027',
   kind: 'pillar',
+  type: null,
+  code: '',
   parentId: null,
   ancestorIds: [],
   title: 'New goal',
   description: '',
+  criteria: '',
   ownerIds: ['bob'],
   contributorIds: [],
   teams: ['dev'],
   targetQuarter: null,
+  effortDays: null,
   tags: [],
   links: [],
   cadence: 'quarterly',
   metric: null,
+  tasks: [],
+  roadmapLinks: [],
   status: 'on_track',
   rolledUpStatus: 'on_track',
   progress: null,
@@ -71,12 +77,24 @@ const newGoal = (over: Record<string, unknown> = {}) => ({
 const objectiveChild = (over: Record<string, unknown> = {}) =>
   newGoal({
     kind: 'key_result',
+    type: 'project',
     parentId: 'O',
     ancestorIds: ['P', 'O'],
     cadence: 'fortnightly',
     metric,
     ...over,
   });
+
+/** A valid roadmap owned by carol. */
+const roadmap = (over: Record<string, unknown> = {}) => ({
+  slug: 'starters',
+  cycle: '2027',
+  title: 'Starters roadmap',
+  description: '',
+  ownerIds: ['carol'],
+  stages: [{ id: 'stage-1', name: 'Stage 1', horizon: 'now', description: '', items: [] }],
+  ...over,
+});
 
 /** A valid update payload by bob, as the client posts it. */
 const update = (over: Record<string, unknown> = {}) => ({
@@ -159,7 +177,7 @@ beforeEach(async () => {
       ...server,
     });
     await setDoc(doc(db, 'goals', 'I'), {
-      ...objectiveChild({ slug: 'i', kind: 'initiative', metric: null }),
+      ...objectiveChild({ slug: 'i', kind: 'action', type: null, metric: null, cadence: 'due' }),
       ...server,
     });
     const hoursAgo = (h: number) => Timestamp.fromMillis(Date.now() - h * 3_600_000);
@@ -167,6 +185,7 @@ beforeEach(async () => {
     await setDoc(doc(db, 'goals', 'O', 'updates', 'Uold'), update({ createdAt: hoursAgo(25) }));
     await setDoc(doc(db, 'goals', 'O', 'comments', 'C1'), comment({ createdAt: hoursAgo(1) }));
     await setDoc(doc(db, 'goals', 'O', 'comments', 'Cold'), comment({ createdAt: hoursAgo(25) }));
+    await setDoc(doc(db, 'roadmaps', 'RM'), roadmap());
     await setDoc(doc(db, 'other', 'o1'), { x: 1 });
   });
 });
@@ -242,16 +261,20 @@ describe('goal create (GOAL-1, GOAL-2, GOAL-5)', () => {
     );
   });
 
-  it('lets owners and contributors add KRs and initiatives under their goals', async () => {
+  it('lets owners and contributors add key results and actions under their goals', async () => {
     await assertSucceeds(setDoc(doc(bob(), 'goals', 'Knew'), objectiveChild()));
     await assertSucceeds(
-      setDoc(doc(carol(), 'goals', 'I1'), objectiveChild({ kind: 'initiative', metric: null })),
+      setDoc(
+        doc(carol(), 'goals', 'I1'),
+        objectiveChild({ kind: 'action', type: null, metric: null, cadence: 'due' }),
+      ),
     );
     await assertSucceeds(
       setDoc(
         doc(bob(), 'goals', 'I2'),
         objectiveChild({
-          kind: 'initiative',
+          kind: 'action',
+          type: null,
           parentId: 'K',
           ancestorIds: ['P', 'O', 'K'],
           metric: null,
@@ -289,12 +312,35 @@ describe('goal create (GOAL-1, GOAL-2, GOAL-5)', () => {
     await assertFails(setDoc(doc(admin(), 'goals', 'Knew'), objectiveChild({ cycle: '2028' })));
   });
 
-  it('requires a full metric on key results and none elsewhere', async () => {
-    await assertFails(setDoc(doc(bob(), 'goals', 'Knew'), objectiveChild({ metric: null })));
+  it('allows an optional, complete metric on key results only', async () => {
+    await assertSucceeds(setDoc(doc(bob(), 'goals', 'Knew'), objectiveChild({ metric: null })));
     await assertFails(
-      setDoc(doc(bob(), 'goals', 'Knew'), objectiveChild({ metric: { ...metric, target: '8' } })),
+      setDoc(doc(bob(), 'goals', 'Knew2'), objectiveChild({ metric: { ...metric, target: '8' } })),
     );
     await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ metric })));
+  });
+
+  it('classifies key results as a project or quick wins, and nothing else', async () => {
+    await assertSucceeds(
+      setDoc(doc(bob(), 'goals', 'Knew'), objectiveChild({ type: 'quick_wins', cadence: 'none' })),
+    );
+    await assertFails(setDoc(doc(bob(), 'goals', 'Knew2'), objectiveChild({ type: null })));
+    await assertFails(setDoc(doc(bob(), 'goals', 'Knew3'), objectiveChild({ type: 'epic' })));
+    await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ type: 'project' })));
+  });
+
+  it('validates code, criteria, effort and cadence', async () => {
+    await assertSucceeds(
+      setDoc(
+        doc(bob(), 'goals', 'Knew'),
+        objectiveChild({ code: '1.1.9', criteria: '2 pursuits (from 0)', effortDays: 12 }),
+      ),
+    );
+    await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ code: 'x'.repeat(21) })));
+    await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ effortDays: -1 })));
+    await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ effortDays: '10' })));
+    await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ cadence: 'hourly' })));
+    await assertSucceeds(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ cadence: 'none' })));
   });
 
   it('requires valid fields and an existing owner', async () => {
@@ -363,7 +409,7 @@ describe('goal update and delete (GOAL-4, ROLL-3)', () => {
 
   it('keeps edits valid', async () => {
     await assertFails(updateDoc(doc(bob(), 'goals', 'O'), { title: '' }));
-    await assertFails(updateDoc(doc(bob(), 'goals', 'K'), { metric: null }));
+    await assertFails(updateDoc(doc(bob(), 'goals', 'K'), { metric: { ...metric, unit: '' } }));
     await assertFails(updateDoc(doc(bob(), 'goals', 'O'), { ownerIds: ['bob', 'nobody'] }));
   });
 
@@ -373,7 +419,7 @@ describe('goal update and delete (GOAL-4, ROLL-3)', () => {
 });
 
 describe('move (GOAL-7)', () => {
-  it('lets editors move a KR or initiative under another goal they edit', async () => {
+  it('lets editors move a key result or action under another goal they edit', async () => {
     await assertSucceeds(
       updateDoc(doc(bob(), 'goals', 'I'), { parentId: 'K', ancestorIds: ['P', 'O', 'K'] }),
     );
@@ -474,5 +520,85 @@ describe('comments (COM-1)', () => {
     await assertFails(deleteDoc(doc(bob(), 'goals', 'O', 'comments', 'C1')));
     await assertFails(deleteDoc(doc(dave(), 'goals', 'O', 'comments', 'Cold')));
     await assertSucceeds(deleteDoc(doc(dave(), 'goals', 'O', 'comments', 'C1')));
+  });
+});
+
+describe('actions, tasks and roadmap links', () => {
+  const action = (over: Record<string, unknown> = {}) =>
+    newGoal({
+      kind: 'action',
+      parentId: 'K',
+      ancestorIds: ['P', 'O', 'K'],
+      cadence: 'due',
+      targetQuarter: 'Q2',
+      ...over,
+    });
+
+  it('lets key result editors add actions, under a key result or an objective', async () => {
+    await assertSucceeds(setDoc(doc(bob(), 'goals', 'A1'), action()));
+    await assertSucceeds(
+      setDoc(doc(carol(), 'goals', 'A2'), action({ parentId: 'O', ancestorIds: ['P', 'O'] })),
+    );
+    await assertFails(setDoc(doc(dave(), 'goals', 'A3'), action()));
+  });
+
+  it('keeps actions out of pillars and key results out of key results', async () => {
+    await assertFails(
+      setDoc(doc(admin(), 'goals', 'A4'), action({ parentId: 'P', ancestorIds: ['P'] })),
+    );
+    await assertFails(
+      setDoc(
+        doc(admin(), 'goals', 'K9'),
+        objectiveChild({ parentId: 'K', ancestorIds: ['P', 'O', 'K'] }),
+      ),
+    );
+  });
+
+  it('lets editors tick tasks, capped at 30', async () => {
+    const task = { title: 'Upgrade dependencies', due: '2027-01', done: true };
+    await assertSucceeds(updateDoc(doc(carol(), 'goals', 'O'), { tasks: [task] }));
+    await assertFails(updateDoc(doc(dave(), 'goals', 'O'), { tasks: [task] }));
+    await assertFails(
+      updateDoc(doc(bob(), 'goals', 'O'), { tasks: Array.from({ length: 31 }, () => task) }),
+    );
+  });
+
+  it('links a goal to up to three stages, only on roadmaps that exist', async () => {
+    const link = { roadmapId: 'RM', stageId: 'stage-1' };
+    await assertSucceeds(updateDoc(doc(bob(), 'goals', 'O'), { roadmapLinks: [link] }));
+    await assertFails(
+      updateDoc(doc(bob(), 'goals', 'O'), {
+        roadmapLinks: [{ roadmapId: 'nope', stageId: 'stage-1' }],
+      }),
+    );
+    await assertFails(updateDoc(doc(bob(), 'goals', 'O'), { roadmapLinks: [{ roadmapId: 'RM' }] }));
+    await assertFails(
+      updateDoc(doc(bob(), 'goals', 'O'), { roadmapLinks: [link, link, link, link] }),
+    );
+  });
+});
+
+describe('roadmaps', () => {
+  it('lets members read and outsiders not', async () => {
+    await assertSucceeds(getDoc(doc(dave(), 'roadmaps', 'RM')));
+    await assertFails(getDoc(doc(eve(), 'roadmaps', 'RM')));
+  });
+
+  it('lets only admins create, with valid fields and owners', async () => {
+    await assertSucceeds(setDoc(doc(admin(), 'roadmaps', 'RM2'), roadmap({ slug: 'two' })));
+    await assertFails(setDoc(doc(carol(), 'roadmaps', 'RM3'), roadmap({ slug: 'three' })));
+    await assertFails(setDoc(doc(admin(), 'roadmaps', 'RM4'), roadmap({ ownerIds: [] })));
+    await assertFails(setDoc(doc(admin(), 'roadmaps', 'RM5'), roadmap({ title: '' })));
+  });
+
+  it('lets owners and admins edit stages, but not slug or cycle; never delete', async () => {
+    const stages = [
+      { id: 'stage-1', name: 'Stage 1', horizon: 'next', description: 'x', items: [] },
+    ];
+    await assertSucceeds(updateDoc(doc(carol(), 'roadmaps', 'RM'), { stages }));
+    await assertSucceeds(updateDoc(doc(admin(), 'roadmaps', 'RM'), { title: 'Renamed' }));
+    await assertFails(updateDoc(doc(dave(), 'roadmaps', 'RM'), { stages }));
+    await assertFails(updateDoc(doc(carol(), 'roadmaps', 'RM'), { slug: 'other' }));
+    await assertFails(deleteDoc(doc(admin(), 'roadmaps', 'RM')));
   });
 });

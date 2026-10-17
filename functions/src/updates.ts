@@ -5,6 +5,8 @@ import { db } from './admin.js';
 import { nextDue } from './cadence.js';
 import type { Goal, Status } from './types.js';
 
+const dueOrNull = (d: Date | null) => (d ? Timestamp.fromDate(d) : null);
+
 interface UpdateDoc {
   status: Status;
   value: number | null;
@@ -29,7 +31,7 @@ export const onUpdateCreated = onDocumentCreated(
       const patch: Record<string, unknown> = {
         status: update.status,
         lastUpdateAt: update.createdAt,
-        nextUpdateDue: Timestamp.fromDate(nextDue(update.createdAt.toDate(), goal.cadence)),
+        nextUpdateDue: dueOrNull(nextDue(update.createdAt.toDate(), goal.cadence, goal)),
       };
       if (update.value !== null && goal.metric) patch['metric.current'] = update.value;
       tx.update(goalRef, patch);

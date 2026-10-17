@@ -6,8 +6,8 @@
  */
 import { writeFileSync } from 'node:fs';
 import { stringify } from 'yaml';
-import type { Goal } from '../src/types/goal';
-import { KIND_ORDER } from '../src/utils/goalKinds';
+import type { Goal, Roadmap } from '../src/types/goal';
+import { compareGoals, compareTitles, defaultCadence } from '../src/utils/hierarchy';
 import { logger } from '../src/utils/logger';
 import { initAdmin } from './lib/admin';
 
@@ -22,44 +22,78 @@ const goals = (await db.collection('goals').where('cycle', '==', cycle).get()).d
   ...(d.data() as Omit<Goal, 'id'>),
   id: d.id,
 }));
+const roadmaps = (await db.collection('roadmaps').where('cycle', '==', cycle).get()).docs.map(
+  (d) => ({ ...(d.data() as Omit<Roadmap, 'id'>), id: d.id }),
+);
 const emailByUid = new Map(
   (await db.collection('users').get()).docs.map((d) => [d.id, d.get('email') as string]),
 );
 const email = (uid: string) => emailByUid.get(uid) ?? `unknown-user-${uid}`;
+const roadmapSlug = new Map(roadmaps.map((r) => [r.id, r.slug]));
 
 const byParent = new Map<string | null, Goal[]>();
 for (const g of goals) byParent.set(g.parentId, [...(byParent.get(g.parentId) ?? []), g]);
 
 // Same field names and nesting as seed/strategy-2027.yaml; empty optional fields are left out.
 function toSeed(g: Goal): Record<string, unknown> {
-  const children = (byParent.get(g.id) ?? []).sort(
-    (a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || a.title.localeCompare(b.title),
-  );
+  const children = (byParent.get(g.id) ?? []).sort(compareGoals);
+  const links = g.roadmapLinks.filter((l) => roadmapSlug.has(l.roadmapId));
   return {
     slug: g.slug,
     kind: g.kind,
+    ...(g.code && { code: g.code }),
+    ...(g.type && { type: g.type }),
     title: g.title,
-    owners: g.ownerIds.map(email),
+    ...(g.criteria && { criteria: g.criteria }),
     ...(g.description && { description: g.description }),
+    owners: g.ownerIds.map(email),
+    ...(g.contributorIds.length && { contributors: g.contributorIds.map(email) }),
     teams: g.teams,
     ...(g.targetQuarter && { targetQuarter: g.targetQuarter }),
+    ...(g.effortDays !== null && { effortDays: g.effortDays }),
     ...(g.tags.length && { tags: g.tags }),
-    ...(g.contributorIds.length && { contributors: g.contributorIds.map(email) }),
-    cadence: g.cadence,
+    ...(g.cadence !== defaultCadence(g.kind, g.type) && { cadence: g.cadence }),
     ...(g.metric && { metric: g.metric }),
     ...(g.links.length && { links: g.links }),
+    ...(g.tasks.length && {
+      tasks: g.tasks.map((t) => ({
+        title: t.title,
+        ...(t.due && { due: t.due }),
+        ...(t.done && { done: true }),
+      })),
+    }),
+    ...(links.length && {
+      roadmap: links.map((l) => ({ roadmap: roadmapSlug.get(l.roadmapId), stage: l.stageId })),
+    }),
     ...(children.length && { children: children.map(toSeed) }),
   };
 }
 
-const roots = (byParent.get(null) ?? []).sort((a, b) => a.title.localeCompare(b.title));
+const roots = (byParent.get(null) ?? []).sort(compareGoals);
 const yaml =
   `# Exported from ${projectId} on ${new Date().toISOString()}. Re-import with npm run seed.\n` +
-  stringify({ cycle, goals: roots.map(toSeed) }, { lineWidth: 0 });
+  stringify(
+    {
+      cycle,
+      roadmaps: roadmaps
+        .sort((a, b) => compareTitles(a.title, b.title))
+        .map((r) => ({
+          slug: r.slug,
+          title: r.title,
+          ...(r.description && { description: r.description }),
+          owners: r.ownerIds.map(email),
+          stages: r.stages,
+        })),
+      goals: roots.map(toSeed),
+    },
+    { lineWidth: 0 },
+  );
 
 if (outFile) {
   writeFileSync(outFile, yaml);
-  logger.info(`export: ${goals.length} goals from ${cycle} written to ${outFile}`);
+  logger.info(
+    `export: ${goals.length} goals and ${roadmaps.length} roadmaps from ${cycle} written to ${outFile}`,
+  );
 } else {
   process.stdout.write(yaml);
 }

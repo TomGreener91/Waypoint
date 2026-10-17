@@ -9,6 +9,8 @@ export interface VisibleNode {
   parentId: string | null;
 }
 
+const OPEN_LEVELS = 2;
+
 /** WAI-ARIA tree keyboard model (NFR-3): roving focus, arrows, Home/End, expand/collapse. */
 export function useTreeNavigation(
   roots: Ref<GoalTreeNode[]>,
@@ -19,23 +21,39 @@ export function useTreeNavigation(
   const activeId = ref<string | null>(null);
   let initialised = false;
 
-  // Start fully expanded the first time data arrives; the tree is small.
+  // The first time data arrives, open the top two levels (pillars and objectives) so the key
+  // results show; actions stay folded away until asked for.
   watch(
     roots,
     (next) => {
       if (initialised || next.length === 0) return;
       initialised = true;
-      const all = new Set<string>();
+      const open = new Set<string>();
+      const walk = (nodes: GoalTreeNode[], depth: number) =>
+        nodes.forEach((n) => {
+          if (depth >= OPEN_LEVELS || !n.children.length) return;
+          open.add(n.goal.id);
+          walk(n.children, depth + 1);
+        });
+      walk(next, 0);
+      expanded.value = open;
+    },
+    { immediate: true },
+  );
+
+  /** Expands every node, or folds back to the top level. */
+  function setAll(open: boolean): void {
+    const all = new Set<string>();
+    if (open) {
       const walk = (nodes: GoalTreeNode[]) =>
         nodes.forEach((n) => {
           if (n.children.length) all.add(n.goal.id);
           walk(n.children);
         });
-      walk(next);
-      expanded.value = all;
-    },
-    { immediate: true },
-  );
+      walk(roots.value);
+    }
+    expanded.value = all;
+  }
 
   const visible = computed<VisibleNode[]>(() => {
     const out: VisibleNode[] = [];
@@ -117,5 +135,5 @@ export function useTreeNavigation(
     event.preventDefault();
   }
 
-  return { expanded, activeId, tabbableId, visible, toggle, focusNode, onKeydown };
+  return { expanded, activeId, tabbableId, visible, toggle, setAll, focusNode, onKeydown };
 }

@@ -1,5 +1,5 @@
 // Pure roll-up logic (ROLL-1, ROLL-2). No Firebase imports; unit-tested in tests/rollup.test.ts.
-import type { GoalKind, Metric, Status } from './types.js';
+import type { GoalKind, GoalTask, GoalType, Metric, Status } from './types.js';
 
 const SEVERITY: Partial<Record<Status, number>> = { on_track: 1, at_risk: 2, off_track: 3 };
 
@@ -22,6 +22,8 @@ export const rolledUpStatus = (own: Status, childRolledUp: Status[]): Status =>
 
 const clamp = (min: number, max: number, n: number) => Math.min(max, Math.max(min, n));
 const round1 = (n: number) => Math.round(n * 10) / 10;
+const mean = (values: number[]) =>
+  values.length ? round1(values.reduce((a, b) => a + b, 0) / values.length) : null;
 
 /** GOAL-5: (current − baseline) / (target − baseline), clamped 0–100; works for 'decrease' too. */
 export function metricProgress(m: Metric): number {
@@ -32,25 +34,49 @@ export function metricProgress(m: Metric): number {
   return round1(clamp(0, 100, ((m.current - m.baseline) / (m.target - m.baseline)) * 100));
 }
 
+export interface ProgressGoal {
+  kind: GoalKind;
+  type: GoalType | null;
+  status: Status;
+  metric: Metric | null;
+  tasks: GoalTask[];
+}
+
 export interface ProgressChild {
   kind: GoalKind;
   status: Status;
   progress: number | null;
 }
 
-/**
- * ROLL-2: KRs use their metric; objectives average their KRs; pillars average their objectives
- * (unweighted, ignoring cancelled children and children without progress). Initiatives have none.
- */
-export function goalProgress(
-  goal: { kind: GoalKind; metric: Metric | null },
-  children: ProgressChild[],
-): number | null {
-  if (goal.kind === 'key_result') return goal.metric ? metricProgress(goal.metric) : null;
-  if (goal.kind === 'initiative') return null;
-  const counted = goal.kind === 'objective' ? 'key_result' : 'objective';
-  const values = children
-    .filter((c) => c.kind === counted && c.status !== 'cancelled' && c.progress !== null)
+/** Children that count: not cancelled, with progress. */
+const counted = (children: ProgressChild[], kind: GoalKind) =>
+  children
+    .filter((c) => c.kind === kind && c.status !== 'cancelled' && c.progress !== null)
     .map((c) => c.progress as number);
-  return values.length ? round1(values.reduce((a, b) => a + b, 0) / values.length) : null;
+
+/**
+ * ROLL-2, following the strategy doc:
+ * - action: 100 when done, else the share of its tasks done (0 with no tasks);
+ * - key result: a quick-wins group with a measure uses the measure; otherwise (projects) the
+ *   mean of its actions, which is the share done when actions have no tasks;
+ * - objective: mean of its key results (or of its actions when it has no key results);
+ * - pillar: mean of its objectives. Cancelled children never count.
+ */
+export function goalProgress(goal: ProgressGoal, children: ProgressChild[]): number | null {
+  switch (goal.kind) {
+    case 'action':
+      if (goal.status === 'done') return 100;
+      return goal.tasks.length
+        ? round1((goal.tasks.filter((t) => t.done).length / goal.tasks.length) * 100)
+        : 0;
+    case 'key_result': {
+      if (goal.metric && goal.type === 'quick_wins') return metricProgress(goal.metric);
+      const fromActions = mean(counted(children, 'action'));
+      return fromActions ?? (goal.metric ? metricProgress(goal.metric) : null);
+    }
+    case 'objective':
+      return mean(counted(children, 'key_result')) ?? mean(counted(children, 'action'));
+    case 'pillar':
+      return mean(counted(children, 'objective'));
+  }
 }

@@ -20,7 +20,7 @@ export function useUpdateForm(goal: Goal, editing?: GoalUpdate, presetStatus?: S
   const errors = ref<Record<string, string>>({});
   const saving = ref(false);
   const saveError = ref<string | null>(null);
-  const hasMetric = computed(() => goal.kind === 'key_result' && !editing);
+  const hasMetric = computed(() => goal.metric !== null && !editing);
 
   function validate(): boolean {
     const e: Record<string, string> = {};

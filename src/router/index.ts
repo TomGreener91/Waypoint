@@ -17,6 +17,8 @@ const GoalEditView = () => import('@/views/GoalEditView.vue');
 const AttentionView = () => import('@/views/AttentionView.vue');
 const MyGoalsView = () => import('@/views/MyGoalsView.vue');
 const ProfileView = () => import('@/views/ProfileView.vue');
+const RoadmapsView = () => import('@/views/RoadmapsView.vue');
+const RoadmapEditView = () => import('@/views/RoadmapEditView.vue');
 
 const routes: RouteRecordRaw[] = [
   { path: '/login', name: 'login', component: LoginView, meta: { public: true } },
@@ -26,6 +28,9 @@ const routes: RouteRecordRaw[] = [
   { path: '/goals/new', name: 'goal-new', component: GoalEditView },
   { path: '/goals/:id', name: 'goal', component: GoalView },
   { path: '/goals/:id/edit', name: 'goal-edit', component: GoalEditView },
+  { path: '/roadmaps', name: 'roadmaps', component: RoadmapsView },
+  { path: '/roadmaps/new', name: 'roadmap-new', component: RoadmapEditView },
+  { path: '/roadmaps/:id/edit', name: 'roadmap-edit', component: RoadmapEditView },
   { path: '/profile', name: 'profile', component: ProfileView },
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ];

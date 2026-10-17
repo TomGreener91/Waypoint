@@ -22,7 +22,7 @@
   import StatusChip from '@/components/goal/StatusChip.vue';
   import type { Goal } from '@/types/goal';
   import { daysOverdue, dueText } from '@/utils/dates';
-  import { KIND_LABELS } from '@/utils/goalKinds';
+  import { KIND_LABELS } from '@/utils/hierarchy';
 
   defineProps<{ goal: Goal; note?: string }>();
 </script>

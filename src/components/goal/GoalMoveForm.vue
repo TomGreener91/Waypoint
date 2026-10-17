@@ -25,7 +25,7 @@
   import { moveGoal } from '@/services/goals.service';
   import type { Goal } from '@/types/goal';
   import { errorMessage } from '@/utils/errors';
-  import { KIND_LABELS } from '@/utils/goalKinds';
+  import { KIND_LABELS } from '@/utils/hierarchy';
 
   const props = defineProps<{ goal: Goal; targets: Goal[] }>();
   const emit = defineEmits<{ done: [] }>();

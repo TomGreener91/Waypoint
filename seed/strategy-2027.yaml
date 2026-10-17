@@ -1,65 +1,3096 @@
-# Waypoint seed format. Start drafting the real 2027 strategy here now.
-# `slug` is the stable key (seeding is an upsert by slug). Owners are matched by email.
-# Nesting = parent/child. Allowed: pillar > objective > key_result | initiative; key_result > initiative.
-# Defaults: team inherits from parent; cadence: objective=monthly, key_result/initiative=fortnightly.
-
-cycle: '2027'
-
+# 2027 Development and UX strategy (draft for review), loaded with
+#   npm run seed -- seed/strategy-2027.yaml
+# Generated from the strategy document. Levels: pillar > objective > key result (project or
+# quick wins) > action, with tasks as a checklist on an action. Owners are placeholders until the
+# review assigns them (decision 1): pillars go to the heads of Dev and UX, everything else to
+# unassigned@company.com. Effort is rough days for projects; size follows from it.
+cycle: "2027"
+roadmaps:
+  - slug: roadmap-2027
+    title: 2027 roadmap
+    description: What is in progress, next and later, ordered by when each key result starts, so the
+      business sees direction beyond the year. Items without a key result are ideas from the 2026
+      roadmap thoughts; they need a pillar and a key result before they go into the strategy.
+    owners:
+      - head.of.dev@company.com
+    stages:
+      - id: now
+        name: Now
+        horizon: now
+        description: Q1
+        items:
+          - title: Pitch library v1
+            notes: Key result 1.1.1
+          - title: R1 Cesium decision
+            notes: Key result 1.2.2
+          - title: Web starter refresh
+            notes: Key result 2.1.2
+          - title: Unity base template
+            notes: Key result 2.2.1
+          - title: Quality checks in CI
+            notes: Key result 3.2.1
+          - title: AI use guidelines v1 and review rules
+            notes: Key result 6.3.1, 6.3.2
+      - id: next
+        name: Next
+        horizon: next
+        description: Q2 to Q3
+        items:
+          - title: Rapid-response pitch kit
+            notes: Key result 1.1.3
+          - title: XR, AR and Igloo starters
+            notes: Key result 2.2.2 to 2.2.4
+          - title: Design system v2
+            notes: Key result 2.1.3, 2.1.4
+          - title: Unreal framework v1.0
+            notes: Key result 2.3.1
+          - title: Build server
+            notes: Key result 2.4.3
+          - title: Quality scorecard pilot
+            notes: Key result 3.1.2
+          - title: AI training, prompt library and rapid prototype kit
+            notes: Key result 6.1.2, 6.1.3, 6.2.1
+          - title: Security checks on AI-generated code
+            notes: Key result 6.3.4
+      - id: later
+        name: Later
+        horizon: later
+        description: Q4 and beyond
+        items:
+          - title: Igloo showcase demo
+            notes: Key result 1.3.3
+          - title: Unreal framework v1.1 and pilot project
+            notes: Key result 2.3.2, 2.3.3
+          - title: Digital twin starter
+            notes: Key result 2.2.5; first to drop if capacity is short
+          - title: Design with evidence
+            notes: Proposed objective 4.4; decision 8
+          - title: AI tooling built into every starter and CI template
+            notes: Key result 6.4.2
+          - title: Specialist partner versus production house positioning
+            notes: Not yet a key result; pillar 1
+          - title: Premium tier for GTC work
+            notes: Not yet a key result; pillar 1
+          - title: Project management system from the December workshop
+            notes: Not yet a key result; pillar 4
+  - slug: unreal-framework
+    title: Unreal framework
+    description: The shared Unreal base every new real-time project starts from. Released in stages;
+      what goes in each release is confirmed with the Unreal lead (decision 12).
+    owners:
+      - head.of.dev@company.com
+    stages:
+      - id: v1-0
+        name: v1.0 foundation
+        horizon: next
+        description: Due Q3
+        items:
+          - title: Scope, engine version and upgrade policy
+            notes: ""
+          - title: Base project with plugins, folder layout and naming rules
+            notes: ""
+          - title: Camera system with a sample map
+            notes: ""
+          - title: Layer system with a sample map
+            notes: ""
+          - title: Master materials and the material instance library
+            notes: ""
+          - title: Reusable lighting rigs and presets
+            notes: ""
+          - title: README, changelog and the v1.0 tag
+            notes: ""
+      - id: v1-1
+        name: v1.1 interface and budgets
+        horizon: later
+        description: Due Q4
+        items:
+          - title: CommonUI starter with input handling
+            notes: ""
+          - title: Performance budgets and the profiling checklist
+            notes: ""
+          - title: Full setup guide
+            notes: ""
+          - title: v1.1 tag with a changelog
+            notes: ""
+      - id: pilot
+        name: Pilot project
+        horizon: later
+        description: Due Q4
+        items:
+          - title: Pick a real project to start from the framework
+            notes: ""
+          - title: Start it and log feedback for v1.2
+            notes: ""
+      - id: v1-2
+        name: v1.2 and later
+        horizon: later
+        description: Scope to be agreed after the pilot.
+        items: []
+  - slug: research
+    title: Research
+    description: Time-boxed research pieces, each with a hypothesis and exit criteria, ending in a go or
+      no-go note. Each scheduled piece is a key result under objective 1.2. Backlog items are scored
+      in action 1.2.1.3 and become key results when scheduled.
+    owners:
+      - head.of.dev@company.com
+    stages:
+      - id: r1
+        name: R1 Cesium and Gaussian splatting
+        horizon: now
+        description: |-
+          Hypothesis: Splats in Cesium are fast enough for client twin demos.
+          Exit criteria: Frame rate target met on a mid-range laptop; go or no-go note.
+          Due Q1.
+        items: []
+      - id: r2
+        name: R2 WebGPU and WebGL showcase
+        horizon: next
+        description: |-
+          Hypothesis: WebGPU gives a visible gain over WebGL for our typical scenes.
+          Exit criteria: Benchmark table and a public demo.
+          Due Q2.
+        items: []
+      - id: r3
+        name: R3 Web AR
+        horizon: next
+        description: |-
+          Hypothesis: Browser AR is good enough for pitch-level proofs of concept.
+          Exit criteria: Working prototype on iOS and Android; go or no-go note.
+          Due Q3.
+        items: []
+      - id: r4
+        name: R4 Electron and Capacitor packaging
+        horizon: later
+        description: |-
+          Hypothesis: One web codebase can ship as desktop and mobile apps.
+          Exit criteria: Packaged prototype on two platforms; go or no-go note.
+          Due Q4.
+        items: []
+      - id: backlog
+        name: Backlog
+        horizon: null
+        description: Scored in action 1.2.1.3. Each note says where it would sit once scheduled.
+        items:
+          - title: R5 AI-assisted UX research and synthesis
+            notes: Faster evidence for the UX plan; would sit under 6.2.2, 4.4 (proposed)
+          - title: R6 Unreal Pixel Streaming for client demos
+            notes: Remote demos without a local install; would sit under 1.1
+          - title: R7 Spatial audio in Unity and Unreal
+            notes: Immersion for Igloo and XR work; would sit under 1.3
+          - title: R8 Hand tracking and passthrough in XR
+            notes: Newer headset capabilities; would sit under 2.2.2
+          - title: R9 Procedural content tools for twins
+            notes: Faster scene building; would sit under 2.2.5
+          - title: R10 Web accessibility testing with real assistive tech
+            notes: Supports Pillar 3; would sit under 3.2
+          - title: R11 Local AI inference in the browser
+            notes: Offline and private demos; would sit under 1.1
+          - title: R12 Digital twin data protocols
+            notes: Live data in the twin starter; would sit under 2.2.5
+          - title: R13 Cloud rendering costs
+            notes: Informs pricing for hosted 3D; would sit under 1.1
+          - title: R14 Design token pipelines from Figma
+            notes: Supports the design system; would sit under 2.1.3
+          - title: R15 Performance profiling automation
+            notes: Supports the build server; would sit under 2.4.3
 goals:
-  - slug: delivery-excellence
+  - slug: p1
     kind: pillar
-    title: Delivery excellence
-    owner: head.of.dev@COMPANY.com
-    team: dev
+    code: "1"
+    title: Specialist partner
+    criteria: Dev and UX are in every high-value pitch, with proof ready to show
+    owners:
+      - head.of.dev@company.com
+    teams:
+      - dev
+      - ux
     children:
-      - slug: ship-smaller-safer
+      - slug: o1-1
         kind: objective
-        title: Ship smaller, safer changes more often
-        owner: dev.lead@COMPANY.com
-        targetQuarter: Q2
-        tags: [dora]
+        code: "1.1"
+        title: Win work with proof, not promises
+        owners:
+          - unassigned@company.com
         children:
-          - slug: deploy-frequency
+          - slug: k1-1-1
             kind: key_result
-            title: Deploy to production at least daily
-            owner: dev.lead@COMPANY.com
-            metric: { unit: deploys/week, direction: increase, baseline: 2, target: 5, current: 2 }
-          - slug: change-failure-rate
-            kind: key_result
-            title: Reduce change failure rate
-            owner: dev.lead@COMPANY.com
-            metric: { unit: '%', direction: decrease, baseline: 18, target: 8, current: 18 }
+            code: 1.1.1
+            type: project
+            title: Pitch library v1 live, then refreshed
+            criteria: 10 or more items by Q1 (from 0); 2 more added by Q4
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+            effortDays: 10
+            roadmap:
+              - roadmap: roadmap-2027
+                stage: now
             children:
-              - slug: pr-preview-envs
-                kind: initiative
-                title: PR preview environments for all web projects
-                owner: dev.lead@COMPANY.com
-                links:
-                  - {
-                      type: jira,
-                      url: 'https://COMPANY.atlassian.net/browse/DEV-123',
-                      label: DEV-123,
-                    }
-
-  - slug: inclusive-experiences
-    kind: pillar
-    title: Inclusive, measurable experiences
-    owner: head.of.ux@COMPANY.com
-    team: ux
-    children:
-      - slug: accessibility-baseline
+              - slug: a1-1-1-1
+                kind: action
+                code: 1.1.1.1
+                title: Audit existing demos, reels and case-study clips and list the gaps
+                criteria: Inventory of what we have and what is missing
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+              - slug: a1-1-1-2
+                kind: action
+                code: 1.1.1.2
+                title: Agree the library structure and tagging with business development
+                criteria: Agreed structure
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+              - slug: a1-1-1-3
+                kind: action
+                code: 1.1.1.3
+                title: Publish pitch library v1 with at least 10 items
+                criteria: Library live and shared
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+              - slug: a1-1-1-4
+                kind: action
+                code: 1.1.1.4
+                title: Add two new case studies or demos to the library
+                criteria: Library refreshed
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+              - slug: a1-1-1-5
+                kind: action
+                code: 1.1.1.5
+                title: Review library use with business development and retire stale items
+                criteria: Usage review notes
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+          - slug: k1-1-2
+            kind: key_result
+            code: 1.1.2
+            type: project
+            title: Demo environment live on its own infrastructure
+            criteria: Live in Q1; uptime reported monthly from Q2
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q2
+            effortDays: 4
+            children:
+              - slug: a1-1-2-1
+                kind: action
+                code: 1.1.2.1
+                title: Set up the demo environment on dedicated infrastructure, separate from client staging
+                criteria: Demos run from a stable place
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+              - slug: a1-1-2-2
+                kind: action
+                code: 1.1.2.2
+                title: Add uptime monitoring and alerts to the demo environment
+                criteria: Uptime figure reported monthly
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+          - slug: k1-1-3
+            kind: key_result
+            code: 1.1.3
+            type: project
+            title: Rapid-response pitch kit used on live pursuits
+            criteria: Kit used on 2 live pursuits (from 0)
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q3
+            effortDays: 12
+            roadmap:
+              - roadmap: roadmap-2027
+                stage: next
+            children:
+              - slug: a1-1-3-1
+                kind: action
+                code: 1.1.3.1
+                title: "Write the rapid-response pitch kit playbook: roles and a 5-day proof-of-concept plan"
+                criteria: One-page playbook agreed with business development
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+              - slug: a1-1-3-2
+                kind: action
+                code: 1.1.3.2
+                title: Build a reusable web proof-of-concept scaffold for pitches
+                criteria: Scaffold ready to clone
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+              - slug: a1-1-3-3
+                kind: action
+                code: 1.1.3.3
+                title: Use the kit on a first live pursuit and capture lessons
+                criteria: Pitch demo delivered, lessons note
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+              - slug: a1-1-3-4
+                kind: action
+                code: 1.1.3.4
+                title: Use the kit on a second pursuit and update the playbook
+                criteria: Second demo, playbook v2
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+        criteria: pitch library refreshed every quarter; demo environment at 99% uptime or better from Q2;
+          rapid-response kit used on 2 pursuits by Q3.
+      - slug: o1-2
         kind: objective
-        title: Every product meets WCAG 2.2 AA
-        owner: ux.lead@COMPANY.com
-        team: both
+        code: "1.2"
+        title: R&D that leads to something usable
+        owners:
+          - unassigned@company.com
         children:
-          - slug: a11y-score
+          - slug: k1-2-1
             kind: key_result
-            title: Average Lighthouse accessibility score across products
-            owner: ux.lead@COMPANY.com
-            metric: { unit: score, direction: increase, baseline: 78, target: 95, current: 78 }
-          - slug: usability-sus
+            code: 1.2.1
+            type: quick_wins
+            title: Every research piece starts with a hypothesis and exit criteria
+            criteria: 100% of R&D, from Q1
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q1
+            children:
+              - slug: a1-2-1-1
+                kind: action
+                code: 1.2.1.1
+                title: "Create the one-page R&D template: hypothesis, exit criteria, time-box"
+                criteria: Template in use
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+              - slug: a1-2-1-2
+                kind: action
+                code: 1.2.1.2
+                title: "Set up a shared R&D sandbox: repository template, asset pipeline, benchmark log"
+                criteria: Sandbox ready for new research
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+              - slug: a1-2-1-3
+                kind: action
+                code: 1.2.1.3
+                title: Score the research backlog and agree the top four for 2027
+                criteria: Ranked list signed off
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+          - slug: k1-2-2
             kind: key_result
-            title: Raise SUS score on core journeys
-            owner: ux.lead@COMPANY.com
-            metric: { unit: SUS, direction: increase, baseline: 64, target: 75, current: 64 }
+            code: 1.2.2
+            type: project
+            title: R1 Cesium and Gaussian splatting decided
+            criteria: Go/no-go note signed off
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q1
+            effortDays: 10
+            roadmap:
+              - roadmap: roadmap-2027
+                stage: now
+              - roadmap: research
+                stage: r1
+            children:
+              - slug: a1-2-2-1
+                kind: action
+                code: 1.2.2.1
+                title: Close out R1 with a go/no-go note
+                criteria: Decision and findings summary
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+                tasks:
+                  - title: Write the hypothesis and exit criteria
+                    due: 2027-01
+                  - title: Build the Cesium splat prototype
+                    due: 2027-02
+                  - title: Benchmark on a mid-range laptop
+                    due: 2027-03
+                  - title: Write the go or no-go note
+                    due: 2027-03
+          - slug: k1-2-3
+            kind: key_result
+            code: 1.2.3
+            type: project
+            title: R2 WebGPU and WebGL showcase published
+            criteria: Demo plus benchmark table
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q2
+            effortDays: 10
+            roadmap:
+              - roadmap: research
+                stage: r2
+            children:
+              - slug: a1-2-3-1
+                kind: action
+                code: 1.2.3.1
+                title: Complete R2 and publish benchmarks
+                criteria: Demo plus benchmark table
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+                tasks:
+                  - title: Write the hypothesis and exit criteria
+                    due: 2027-04
+                  - title: Build the showcase scenes in WebGL and WebGPU
+                    due: 2027-05
+                  - title: Run and publish the benchmarks
+                    due: 2027-06
+                  - title: Publish the public demo
+                    due: 2027-06
+          - slug: k1-2-4
+            kind: key_result
+            code: 1.2.4
+            type: project
+            title: R3 Web AR decided
+            criteria: Prototype and go/no-go note
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q3
+            effortDays: 12
+            roadmap:
+              - roadmap: research
+                stage: r3
+            children:
+              - slug: a1-2-4-1
+                kind: action
+                code: 1.2.4.1
+                title: Write the hypothesis and exit criteria for R3
+                criteria: Signed-off research plan
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+                tasks:
+                  - title: Write the hypothesis and exit criteria
+                    due: 2027-05
+                  - title: Get the plan signed off
+                    due: 2027-06
+              - slug: a1-2-4-2
+                kind: action
+                code: 1.2.4.2
+                title: Prototype R3 and write the go/no-go note
+                criteria: Prototype and decision
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+                tasks:
+                  - title: Build the Web AR prototype
+                    due: 2027-07
+                  - title: Test on iOS and Android
+                    due: 2027-08
+                  - title: Write the go or no-go note
+                    due: 2027-09
+          - slug: k1-2-5
+            kind: key_result
+            code: 1.2.5
+            type: project
+            title: R4 Electron and Capacitor packaging decided
+            criteria: Prototype and go/no-go note
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+            effortDays: 8
+            roadmap:
+              - roadmap: research
+                stage: r4
+            children:
+              - slug: a1-2-5-1
+                kind: action
+                code: 1.2.5.1
+                title: Complete R4 with a go/no-go note
+                criteria: Prototype and decision
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+                tasks:
+                  - title: Write the hypothesis and exit criteria
+                    due: 2027-10
+                  - title: Build the Electron package
+                    due: 2027-10
+                  - title: Build the Capacitor package
+                    due: 2027-11
+                  - title: Compare size, performance and effort
+                    due: 2027-11
+                  - title: Write the go or no-go note
+                    due: 2027-12
+          - slug: k1-2-6
+            kind: key_result
+            code: 1.2.6
+            type: quick_wins
+            title: R&D shared with the whole team every quarter
+            criteria: 4 team playbacks held; findings library published
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+            children:
+              - slug: a1-2-6-1
+                kind: action
+                code: 1.2.6.1
+                title: Hold the Q1 team playback of R&D
+                criteria: Team playback
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+              - slug: a1-2-6-2
+                kind: action
+                code: 1.2.6.2
+                title: Hold the Q2 team playback of R&D
+                criteria: Team playback
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+              - slug: a1-2-6-3
+                kind: action
+                code: 1.2.6.3
+                title: Hold the Q3 team playback of R&D
+                criteria: Team playback
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+              - slug: a1-2-6-4
+                kind: action
+                code: 1.2.6.4
+                title: Hold the Q4 team playback of R&D
+                criteria: Team playback
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+              - slug: a1-2-6-5
+                kind: action
+                code: 1.2.6.5
+                title: "Publish the R&D findings library: benchmarks and reusable components"
+                criteria: One searchable library
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+        criteria: 100% of R&D has a hypothesis and exit criteria; at least one team playback of R&D per
+          quarter.
+      - slug: o1-3
+        kind: objective
+        code: "1.3"
+        title: A clear immersive offer (Igloo, VR, AR)
+        owners:
+          - unassigned@company.com
+        children:
+          - slug: k1-3-1
+            kind: key_result
+            code: 1.3.1
+            type: quick_wins
+            title: '"Which platform when" guide in use when scoping'
+            criteria: Guide v1 published and reviewed with Creative, Vis and business development
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q1
+            children:
+              - slug: a1-3-1-1
+                kind: action
+                code: 1.3.1.1
+                title: 'Draft the "which platform when" matrix: Web, Unity, Unreal, Igloo, VR, AR'
+                criteria: Draft for review
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+              - slug: a1-3-1-2
+                kind: action
+                code: 1.3.1.2
+                title: Review the matrix with Creative, Vis and business development; publish v1
+                criteria: Guide used when scoping
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+          - slug: k1-3-2
+            kind: key_result
+            code: 1.3.2
+            type: project
+            title: Igloo guidance pack published and checked on the real rig
+            criteria: 3 documents published; test report with defects logged
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q3
+            effortDays: 10
+            children:
+              - slug: a1-3-2-1
+                kind: action
+                code: 1.3.2.1
+                title: Document Igloo wall setups and calibration steps
+                criteria: Published doc
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+              - slug: a1-3-2-2
+                kind: action
+                code: 1.3.2.2
+                title: Document the Igloo content pipeline and performance targets
+                criteria: Published doc
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+              - slug: a1-3-2-3
+                kind: action
+                code: 1.3.2.3
+                title: Write the Igloo install and test checklist
+                criteria: Published checklist
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+              - slug: a1-3-2-4
+                kind: action
+                code: 1.3.2.4
+                title: Validate the guidance on a real rig and log defects
+                criteria: Test report
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+          - slug: k1-3-3
+            kind: key_result
+            code: 1.3.3
+            type: project
+            title: Igloo showcase demo in the pitch library
+            criteria: Demo built and walked through with business development
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+            effortDays: 15
+            roadmap:
+              - roadmap: roadmap-2027
+                stage: later
+            children:
+              - slug: a1-3-3-1
+                kind: action
+                code: 1.3.3.1
+                title: Storyboard the Igloo showcase demo with Vis and Motion
+                criteria: Agreed storyboard
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+              - slug: a1-3-3-2
+                kind: action
+                code: 1.3.3.2
+                title: Build the Igloo showcase demo
+                criteria: Demo ready to run
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+              - slug: a1-3-3-3
+                kind: action
+                code: 1.3.3.3
+                title: Add the demo to the pitch library and walk business development through it
+                criteria: Demo in the library
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+        criteria: platform guide published in Q1; Igloo showcase demo ready for pitches by Q4.
+    description: "Position Dev and UX as the premium tier: specialist technology that creative and
+      win-work teams cannot get elsewhere, backed by proof the business can show."
+  - slug: p2
+    kind: pillar
+    code: "2"
+    title: Build once, reuse
+    criteria: New web, Unity and Unreal projects start from a maintained framework
+    owners:
+      - head.of.dev@company.com
+    teams:
+      - dev
+      - ux
+    children:
+      - slug: o2-1
+        kind: objective
+        code: "2.1"
+        title: Web starter and design system
+        owners:
+          - unassigned@company.com
+        children:
+          - slug: k2-1-1
+            kind: key_result
+            code: 2.1.1
+            type: quick_wins
+            title: Starter use measured
+            criteria: Baseline recorded in Q1; 80% of new web projects start from the starter by Q4
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q1
+            children:
+              - slug: a2-1-1-1
+                kind: action
+                code: 2.1.1.1
+                title: Add "starter used?" to the kickoff template and record the baseline
+                criteria: Baseline adoption figure
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+          - slug: k2-1-2
+            kind: key_result
+            code: 2.1.2
+            type: project
+            title: Web starter refreshed and released as v1.0
+            criteria: Clean audit, setup guide, changelog and bundle budget in CI
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q2
+            effortDays: 8
+            roadmap:
+              - roadmap: roadmap-2027
+                stage: now
+            children:
+              - slug: a2-1-2-1
+                kind: action
+                code: 2.1.2.1
+                title: Upgrade web starter dependencies and clear audit warnings
+                criteria: Clean audit
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+                tasks:
+                  - title: Fork a clean copy of the template and run the setup script
+                    due: 2027-01
+                  - title: Upgrade dependencies and fix audit warnings
+                    due: 2027-01
+                  - title: Check lint, type and commit hooks still pass
+                    due: 2027-01
+              - slug: a2-1-2-2
+                kind: action
+                code: 2.1.2.2
+                title: Refresh the web starter README and setup guide
+                criteria: Setup guide
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+                tasks:
+                  - title: "Rewrite the README: setup, scripts, conventions"
+                    due: 2027-02
+              - slug: a2-1-2-3
+                kind: action
+                code: 2.1.2.3
+                title: Add a changelog and versioning policy to the web starter
+                criteria: Policy and first changelog
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+                tasks:
+                  - title: Add the changelog and semantic-release versioning policy
+                    due: 2027-03
+              - slug: a2-1-2-4
+                kind: action
+                code: 2.1.2.4
+                title: Add a bundle-size budget check to the web starter CI
+                criteria: Oversized builds fail the check
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+                tasks:
+                  - title: Add the bundle-size budget to CI
+                    due: 2027-04
+                  - title: Tag release 1.0 and tell the team
+                    due: 2027-05
+          - slug: k2-1-3
+            kind: key_result
+            code: 2.1.3
+            type: project
+            title: Design tokens shared with Figma and wired into the web starter
+            criteria: Token file v1; starter themed from tokens
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q3
+            effortDays: 14
+            roadmap:
+              - roadmap: roadmap-2027
+                stage: next
+            children:
+              - slug: a2-1-3-1
+                kind: action
+                code: 2.1.3.1
+                title: "Audit the design system: component inventory and gap list"
+                criteria: Audit report
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+                tasks:
+                  - title: List every component in use across live projects
+                    due: 2027-04
+                  - title: Mark gaps, duplicates and accessibility problems
+                    due: 2027-05
+              - slug: a2-1-3-2
+                kind: action
+                code: 2.1.3.2
+                title: Define design tokens shared with Figma
+                criteria: Token file v1
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+                tasks:
+                  - title: Define colour, type, spacing and radius tokens with UX in Figma
+                    due: 2027-06
+              - slug: a2-1-3-3
+                kind: action
+                code: 2.1.3.3
+                title: Wire the tokens into the web starter
+                criteria: Starter themed from tokens
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+                tasks:
+                  - title: Add the shared token file
+                    due: 2027-08
+                  - title: Theme the starter from the tokens and check contrast
+                    due: 2027-08
+          - slug: k2-1-4
+            kind: key_result
+            code: 2.1.4
+            type: project
+            title: Design system v2 released
+            criteria: 10 components built and tested; docs site live
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+            effortDays: 26
+            roadmap:
+              - roadmap: roadmap-2027
+                stage: next
+            children:
+              - slug: a2-1-4-1
+                kind: action
+                code: 2.1.4.1
+                title: "Design system v2: build and test the first 5 components"
+                criteria: Five released components
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+                tasks:
+                  - title: "Build components 1 to 5: button, input, select, modal, tabs"
+                    due: 2027-09
+                  - title: Test components 1 to 5 with keyboard and screen reader
+                    due: 2027-09
+              - slug: a2-1-4-2
+                kind: action
+                code: 2.1.4.2
+                title: "Design system v2: build and test the next 5 components"
+                criteria: Ten released components
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+                tasks:
+                  - title: "Build components 6 to 10: table, toast, card, navigation, form field"
+                    due: 2027-11
+                  - title: Test components 6 to 10 with keyboard and screen reader
+                    due: 2027-11
+              - slug: a2-1-4-3
+                kind: action
+                code: 2.1.4.3
+                title: Publish the design-system documentation site
+                criteria: Live docs site
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+                tasks:
+                  - title: Publish the documentation site with usage examples
+                    due: 2027-12
+        criteria: at least 80% of new web projects start from the web starter by Q4 (baseline set in Q1);
+          design system v2 released with 10 components by Q4.
+      - slug: o2-2
+        kind: objective
+        code: "2.2"
+        title: Unity starters
+        owners:
+          - unassigned@company.com
+        children:
+          - slug: k2-2-1
+            kind: key_result
+            code: 2.2.1
+            type: project
+            title: Unity base template released
+            criteria: One agreed baseline; template repo with a sample scene
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q1
+            effortDays: 5
+            roadmap:
+              - roadmap: roadmap-2027
+                stage: now
+            children:
+              - slug: a2-2-1-1
+                kind: action
+                code: 2.2.1.1
+                title: "Agree the shared Unity project baseline: version, render pipeline, packages, folder layout"
+                criteria: One-page baseline
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+                tasks:
+                  - title: Agree Unity version, render pipeline and core packages
+                    due: 2027-02
+                  - title: Agree folder layout, naming and assembly definitions
+                    due: 2027-02
+              - slug: a2-2-1-2
+                kind: action
+                code: 2.2.1.2
+                title: Build the Unity base project template from that baseline
+                criteria: Template repo
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+                tasks:
+                  - title: Build the template repo with a sample scene and CI build
+                    due: 2027-03
+          - slug: k2-2-2
+            kind: key_result
+            code: 2.2.2
+            type: project
+            title: XR starter v1 released
+            criteria: Tested on 2 headsets; README
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q2
+            effortDays: 10
+            roadmap:
+              - roadmap: roadmap-2027
+                stage: next
+            children:
+              - slug: a2-2-2-1
+                kind: action
+                code: 2.2.2.1
+                title: "XR starter: set up the project with OpenXR and a rig prefab"
+                criteria: Project opens and runs in headset
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+                tasks:
+                  - title: Set up OpenXR and the XR rig prefab
+                    due: 2027-03
+                  - title: Test in headset and fix tracking issues
+                    due: 2027-03
+              - slug: a2-2-2-2
+                kind: action
+                code: 2.2.2.2
+                title: "XR starter: add locomotion and interaction samples"
+                criteria: Sample scene
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+                tasks:
+                  - title: Add teleport and smooth locomotion samples
+                    due: 2027-04
+                  - title: Add grab and UI-pointer interaction samples
+                    due: 2027-05
+              - slug: a2-2-2-3
+                kind: action
+                code: 2.2.2.3
+                title: "XR starter: write the README and test on two headsets"
+                criteria: Tested build, setup doc
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+                tasks:
+                  - title: Write the README and device setup notes
+                    due: 2027-05
+                  - title: Test on two headsets and log defects
+                    due: 2027-06
+          - slug: k2-2-3
+            kind: key_result
+            code: 2.2.3
+            type: project
+            title: AR starter v1 released
+            criteria: Tested on iOS and Android; README
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q3
+            effortDays: 10
+            roadmap:
+              - roadmap: roadmap-2027
+                stage: next
+            children:
+              - slug: a2-2-3-1
+                kind: action
+                code: 2.2.3.1
+                title: "AR starter: set up the project with AR Foundation"
+                criteria: Project builds to a device
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+                tasks:
+                  - title: Set up AR Foundation for iOS and Android
+                    due: 2027-05
+                  - title: Build to a device and fix permissions and settings
+                    due: 2027-06
+              - slug: a2-2-3-2
+                kind: action
+                code: 2.2.3.2
+                title: "AR starter: add plane detection and placement samples"
+                criteria: Sample scene
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+                tasks:
+                  - title: Add plane detection and tap-to-place samples
+                    due: 2027-06
+                  - title: Add an image-tracking sample
+                    due: 2027-06
+              - slug: a2-2-3-3
+                kind: action
+                code: 2.2.3.3
+                title: "AR starter: write the README and test on iOS and Android"
+                criteria: Tested build, setup doc
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+                tasks:
+                  - title: Write the README
+                    due: 2027-07
+                  - title: Test on one iOS and one Android device
+                    due: 2027-07
+          - slug: k2-2-4
+            kind: key_result
+            code: 2.2.4
+            type: project
+            title: Igloo starter v1 released
+            criteria: Calibration sample and install notes
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q3
+            effortDays: 12
+            roadmap:
+              - roadmap: roadmap-2027
+                stage: next
+            children:
+              - slug: a2-2-4-1
+                kind: action
+                code: 2.2.4.1
+                title: "Igloo starter: set up the multi-display project and camera rig"
+                criteria: Project runs on the Igloo layout
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+                tasks:
+                  - title: Set up multi-display output and the camera rig
+                    due: 2027-05
+              - slug: a2-2-4-2
+                kind: action
+                code: 2.2.4.2
+                title: "Igloo starter: add calibration and warping settings"
+                criteria: Calibration sample
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+                tasks:
+                  - title: Add calibration and warping settings
+                    due: 2027-07
+                  - title: Add the multi-display test scene
+                    due: 2027-08
+              - slug: a2-2-4-3
+                kind: action
+                code: 2.2.4.3
+                title: "Igloo starter: write the README and install notes"
+                criteria: Setup doc
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+                tasks:
+                  - title: Write the README and install notes
+                    due: 2027-08
+          - slug: k2-2-5
+            kind: key_result
+            code: 2.2.5
+            type: project
+            title: Digital twin starter v1 released
+            criteria: Sample data adapter and Cesium sample; README
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+            effortDays: 12
+            roadmap:
+              - roadmap: roadmap-2027
+                stage: later
+            children:
+              - slug: a2-2-5-1
+                kind: action
+                code: 2.2.5.1
+                title: "Twin starter: set up the project with a data adapter interface"
+                criteria: Project with sample data adapter
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+                tasks:
+                  - title: Define the data adapter interface
+                    due: 2027-08
+                  - title: Build a sample adapter with mock data
+                    due: 2027-09
+              - slug: a2-2-5-2
+                kind: action
+                code: 2.2.5.2
+                title: "Twin starter: add the Cesium terrain and map sample"
+                criteria: Sample scene
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+                tasks:
+                  - title: Add the Cesium terrain and map sample
+                    due: 2027-10
+              - slug: a2-2-5-3
+                kind: action
+                code: 2.2.5.3
+                title: "Twin starter: write the README and test"
+                criteria: Tested build, setup doc
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+                tasks:
+                  - title: Write the README
+                    due: 2027-11
+                  - title: Test and tag the release
+                    due: 2027-11
+        criteria: four Unity starters (XR, AR, Igloo, digital twin) each released with a README, sample
+          scene and tested build by Q4.
+      - slug: o2-3
+        kind: objective
+        code: "2.3"
+        title: Unreal framework
+        owners:
+          - unassigned@company.com
+        children:
+          - slug: k2-3-1
+            kind: key_result
+            code: 2.3.1
+            type: project
+            title: Unreal framework v1.0 released (foundation)
+            criteria: Base project, camera system, layer system, master materials and lighting rigs
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q3
+            effortDays: 25
+            roadmap:
+              - roadmap: roadmap-2027
+                stage: next
+              - roadmap: unreal-framework
+                stage: v1-0
+            children:
+              - slug: a2-3-1-1
+                kind: action
+                code: 2.3.1.1
+                title: Agree the Unreal framework scope and engine version policy
+                criteria: One-page scope
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+                tasks:
+                  - title: Agree what the framework covers and what it does not
+                    due: 2027-04
+                  - title: Set the engine version and upgrade policy
+                    due: 2027-04
+              - slug: a2-3-1-2
+                kind: action
+                code: 2.3.1.2
+                title: Create the base Unreal project with plugins, folder layout and naming rules
+                criteria: Template repo
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+                tasks:
+                  - title: Create the base project with plugins
+                    due: 2027-05
+                  - title: Set the folder layout and naming rules
+                    due: 2027-06
+              - slug: a2-3-1-3
+                kind: action
+                code: 2.3.1.3
+                title: Build the camera system
+                criteria: Camera system sample
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+                tasks:
+                  - title: Agree what the camera system must do
+                    due: 2027-07
+                  - title: Build the camera system and a sample map
+                    due: 2027-07
+              - slug: a2-3-1-4
+                kind: action
+                code: 2.3.1.4
+                title: Build the layer system
+                criteria: Layer system sample
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+                tasks:
+                  - title: Agree what the layer system must do
+                    due: 2027-07
+                  - title: Build the layer system and a sample map
+                    due: 2027-07
+              - slug: a2-3-1-5
+                kind: action
+                code: 2.3.1.5
+                title: Add master materials and a material instance library
+                criteria: Material library
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+                tasks:
+                  - title: Build master materials
+                    due: 2027-08
+                  - title: Build the material instance library
+                    due: 2027-08
+              - slug: a2-3-1-6
+                kind: action
+                code: 2.3.1.6
+                title: Add reusable lighting rigs
+                criteria: Lighting presets
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+                tasks:
+                  - title: Build reusable lighting rigs and presets
+                    due: 2027-09
+              - slug: a2-3-1-7
+                kind: action
+                code: 2.3.1.7
+                title: Release framework v1.0 with a README and changelog
+                criteria: v1.0 tag
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+                tasks:
+                  - title: Write the README and changelog
+                    due: 2027-09
+                  - title: Tag and release v1.0
+                    due: 2027-09
+          - slug: k2-3-2
+            kind: key_result
+            code: 2.3.2
+            type: project
+            title: Unreal framework v1.1 released (interface and budgets)
+            criteria: CommonUI starter, performance budgets and setup guide
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+            effortDays: 12
+            roadmap:
+              - roadmap: roadmap-2027
+                stage: later
+              - roadmap: unreal-framework
+                stage: v1-1
+            children:
+              - slug: a2-3-2-1
+                kind: action
+                code: 2.3.2.1
+                title: Add a CommonUI starter with input handling
+                criteria: UI sample
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+                tasks:
+                  - title: Build the CommonUI starter
+                    due: 2027-10
+                  - title: Add input handling
+                    due: 2027-10
+              - slug: a2-3-2-2
+                kind: action
+                code: 2.3.2.2
+                title: Add performance budgets and a profiling checklist
+                criteria: Budget doc
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+                tasks:
+                  - title: Write performance budgets
+                    due: 2027-11
+                  - title: Write the profiling checklist
+                    due: 2027-11
+              - slug: a2-3-2-3
+                kind: action
+                code: 2.3.2.3
+                title: Write the full setup guide
+                criteria: Setup guide
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+                tasks:
+                  - title: Write the full setup guide
+                    due: 2027-11
+              - slug: a2-3-2-4
+                kind: action
+                code: 2.3.2.4
+                title: Release framework v1.1 with a changelog
+                criteria: v1.1 tag
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+                tasks:
+                  - title: Tag and release v1.1 with a changelog
+                    due: 2027-12
+          - slug: k2-3-3
+            kind: key_result
+            code: 2.3.3
+            type: project
+            title: Framework used to start one real project
+            criteria: Pilot project started; feedback logged
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+            effortDays: 5
+            roadmap:
+              - roadmap: roadmap-2027
+                stage: later
+              - roadmap: unreal-framework
+                stage: pilot
+            children:
+              - slug: a2-3-3-1
+                kind: action
+                code: 2.3.3.1
+                title: Start one real project from the framework and log feedback
+                criteria: Pilot project started
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+                tasks:
+                  - title: Pick a real project to start from the framework
+                    due: 2027-11
+                  - title: Start the project and log feedback
+                    due: 2027-12
+        criteria: Unreal framework v1.0 released by Q3, v1.1 by Q4, and used to start one real project by Q4.
+      - slug: o2-4
+        kind: objective
+        code: "2.4"
+        title: Automate the repeat work
+        owners:
+          - unassigned@company.com
+        children:
+          - slug: k2-4-1
+            kind: key_result
+            code: 2.4.1
+            type: quick_wins
+            title: Time saved by automation is measured
+            criteria: Hours saved logged monthly from Q1; year-end report
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+            children:
+              - slug: a2-4-1-1
+                kind: action
+                code: 2.4.1.1
+                title: Log the top 10 repeat tasks and estimate hours spent on each
+                criteria: Ranked list
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+              - slug: a2-4-1-2
+                kind: action
+                code: 2.4.1.2
+                title: Start the monthly hours-saved log
+                criteria: First monthly figure
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+              - slug: a2-4-1-3
+                kind: action
+                code: 2.4.1.3
+                title: Report year-end hours saved and agree what is reinvested
+                criteria: Savings report
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+          - slug: k2-4-2
+            kind: key_result
+            code: 2.4.2
+            type: project
+            title: New projects scaffolded by one command with shared CI templates
+            criteria: Scaffold command and web CI templates in use
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q2
+            effortDays: 8
+            children:
+              - slug: a2-4-2-1
+                kind: action
+                code: 2.4.2.1
+                title: Automate project scaffolding from the starters with a single command
+                criteria: Scaffold command
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+                tasks:
+                  - title: Choose what the scaffold command creates
+                    due: 2027-04
+                  - title: Build the scaffold command
+                    due: 2027-05
+              - slug: a2-4-2-2
+                kind: action
+                code: 2.4.2.2
+                title: Add shared CI templates for web builds and checks
+                criteria: CI template
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+                tasks:
+                  - title: Write the shared CI templates for web builds and checks
+                    due: 2027-06
+          - slug: k2-4-3
+            kind: key_result
+            code: 2.4.3
+            type: project
+            title: Unity and Unreal builds run automatically
+            criteria: First automated Unity build in Q3; Unreal nightly builds in Q4
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+            effortDays: 15
+            roadmap:
+              - roadmap: roadmap-2027
+                stage: next
+            children:
+              - slug: a2-4-3-1
+                kind: action
+                code: 2.4.3.1
+                title: "Plan the Unity and Unreal build server: requirements and cost"
+                criteria: Costed proposal
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+                tasks:
+                  - title: "List requirements: engines, licences, storage, access"
+                    due: 2027-05
+                  - title: Cost options and agree one
+                    due: 2027-06
+              - slug: a2-4-3-2
+                kind: action
+                code: 2.4.3.2
+                title: Stand up the build server and run the first automated Unity build
+                criteria: Build server live
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+                tasks:
+                  - title: Stand up the machine and agents
+                    due: 2027-08
+                  - title: Run the first automated Unity build
+                    due: 2027-09
+              - slug: a2-4-3-3
+                kind: action
+                code: 2.4.3.3
+                title: Add automated Unreal builds and artefact storage
+                criteria: Nightly builds
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+                tasks:
+                  - title: Add Unreal builds and artefact storage
+                    due: 2027-11
+        criteria: "hours saved logged monthly from Q1; scaffold command, CI templates and build server
+          running by Q4. Decision needed: what share is reinvested in R&D and polish (proposal:
+          half)."
+    description: Spend less time on base delivery so budget moves to polish and R&D. Frameworks and
+      automation do the repeat work.
+  - slug: p3
+    kind: pillar
+    code: "3"
+    title: Visible quality
+    criteria: Every project has a quality scorecard the business can read
+    owners:
+      - head.of.ux@company.com
+    teams:
+      - dev
+      - ux
+    children:
+      - slug: o3-1
+        kind: objective
+        code: "3.1"
+        title: A quality scorecard for every project
+        owners:
+          - unassigned@company.com
+        children:
+          - slug: k3-1-1
+            kind: key_result
+            code: 3.1.1
+            type: quick_wins
+            title: Scorecard and gate checklists defined for all three platforms
+            criteria: Scorecard format; checklists for web, Unity and Unreal
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q2
+            children:
+              - slug: a3-1-1-1
+                kind: action
+                code: 3.1.1.1
+                title: "Define the one-page quality scorecard: performance, accessibility, security, code review,
+                  gate results"
+                criteria: Agreed scorecard format
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+              - slug: a3-1-1-2
+                kind: action
+                code: 3.1.1.2
+                title: Name the data source and owner for each scorecard line
+                criteria: Source list
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+              - slug: a3-1-1-3
+                kind: action
+                code: 3.1.1.3
+                title: Write Discovery and Alpha gate checklists for web
+                criteria: Checklists in use
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+              - slug: a3-1-1-4
+                kind: action
+                code: 3.1.1.4
+                title: Write Beta and release-candidate gate checklists for web
+                criteria: Checklists in use
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+              - slug: a3-1-1-5
+                kind: action
+                code: 3.1.1.5
+                title: Write gate checklists for Unity
+                criteria: Unity checklists
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+              - slug: a3-1-1-6
+                kind: action
+                code: 3.1.1.6
+                title: Write gate checklists for Unreal
+                criteria: Unreal checklists
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+          - slug: k3-1-2
+            kind: key_result
+            code: 3.1.2
+            type: project
+            title: Scorecard piloted and revised
+            criteria: 2 live projects scored; scorecard v2
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q3
+            effortDays: 10
+            roadmap:
+              - roadmap: roadmap-2027
+                stage: next
+            children:
+              - slug: a3-1-2-1
+                kind: action
+                code: 3.1.2.1
+                title: Create the scorecard template in the project folder
+                criteria: Template ready to copy
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+              - slug: a3-1-2-2
+                kind: action
+                code: 3.1.2.2
+                title: Pilot the scorecard on a first live project
+                criteria: One completed scorecard
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+              - slug: a3-1-2-3
+                kind: action
+                code: 3.1.2.3
+                title: Pilot the scorecard on a second live project
+                criteria: Second completed scorecard
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+              - slug: a3-1-2-4
+                kind: action
+                code: 3.1.2.4
+                title: Review pilot feedback and revise the scorecard
+                criteria: Scorecard v2
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+          - slug: k3-1-3
+            kind: key_result
+            code: 3.1.3
+            type: quick_wins
+            title: Scorecard on every project reaching Beta
+            criteria: 100% of Beta projects; summary in the monthly team playback
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+            children:
+              - slug: a3-1-3-1
+                kind: action
+                code: 3.1.3.1
+                title: Include a scorecard summary in the monthly team playback
+                criteria: Regular quality report
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+              - slug: a3-1-3-2
+                kind: action
+                code: 3.1.3.2
+                title: Complete a scorecard on every project reaching Beta
+                criteria: 100% coverage figure
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+        criteria: scorecard on 100% of projects reaching Beta by Q4; at least 90% of builds pass the
+          release-candidate gate without a hotfix.
+      - slug: o3-2
+        kind: objective
+        code: "3.2"
+        title: Accessibility and performance by default
+        owners:
+          - unassigned@company.com
+        children:
+          - slug: k3-2-1
+            kind: key_result
+            code: 3.2.1
+            type: project
+            title: Automated accessibility and performance checks on production web builds
+            criteria: 100% of builds checked in CI; failing checks block a pull request
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q1
+            effortDays: 6
+            roadmap:
+              - roadmap: roadmap-2027
+                stage: now
+            children:
+              - slug: a3-2-1-1
+                kind: action
+                code: 3.2.1.1
+                title: Add automated accessibility checks to the web starter CI
+                criteria: Failing checks block a pull request
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+              - slug: a3-2-1-2
+                kind: action
+                code: 3.2.1.2
+                title: Add automated performance checks with a Lighthouse budget
+                criteria: Budget enforced in CI
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+          - slug: k3-2-2
+            kind: key_result
+            code: 3.2.2
+            type: quick_wins
+            title: Spatial accessibility checklist v1 published
+            criteria: Unity and Unreal checklists
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q2
+            children:
+              - slug: a3-2-2-1
+                kind: action
+                code: 3.2.2.1
+                title: Publish the spatial accessibility checklist v1 for Unity
+                criteria: Unity checklist
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+              - slug: a3-2-2-2
+                kind: action
+                code: 3.2.2.2
+                title: Publish the spatial accessibility checklist v1 for Unreal
+                criteria: Unreal checklist
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+          - slug: k3-2-3
+            kind: key_result
+            code: 3.2.3
+            type: project
+            title: Shared accessible components audited and fixed
+            criteria: Audit report; fix list closed
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q3
+            effortDays: 12
+            children:
+              - slug: a3-2-3-1
+                kind: action
+                code: 3.2.3.1
+                title: "Audit shared accessible components: modals, tabs, forms, navigation"
+                criteria: Audit results and fix list
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+              - slug: a3-2-3-2
+                kind: action
+                code: 3.2.3.2
+                title: Fix the issues from the component audit
+                criteria: Fix list closed
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+          - slug: k3-2-4
+            kind: key_result
+            code: 3.2.4
+            type: project
+            title: Unreal keyboard and gamepad navigation prototyped
+            criteria: Working prototype and findings
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q3
+            effortDays: 8
+            children:
+              - slug: a3-2-4-1
+                kind: action
+                code: 3.2.4.1
+                title: Prototype Unreal keyboard and gamepad navigation using CommonUI
+                criteria: Working prototype
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+              - slug: a3-2-4-2
+                kind: action
+                code: 3.2.4.2
+                title: Write up the Unreal navigation findings and add them to the framework
+                criteria: Findings note
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+          - slug: k3-2-5
+            kind: key_result
+            code: 3.2.5
+            type: project
+            title: Assistive-technology session run on a live product
+            criteria: Session report; fixes closed
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+            effortDays: 8
+            children:
+              - slug: a3-2-5-1
+                kind: action
+                code: 3.2.5.1
+                title: Plan an assistive-technology usability session on one live product
+                criteria: Session plan and recruits
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+              - slug: a3-2-5-2
+                kind: action
+                code: 3.2.5.2
+                title: Run the assistive-technology session and report
+                criteria: Session report
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+              - slug: a3-2-5-3
+                kind: action
+                code: 3.2.5.3
+                title: Raise and close the fixes from the session
+                criteria: Fixes closed
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+        criteria: 100% of production web builds pass automated accessibility and performance checks by Q2;
+          zero accessibility regressions past staging; spatial checklist used on every real-time
+          build from Q3.
+    description: Make the hidden quality (stability, accessibility, performance, security) as visible as
+      the visual quality, so it is valued and protected.
+  - slug: p4
+    kind: pillar
+    code: "4"
+    title: One delivery team
+    criteria: Dev, UX, Vis and Creative run one process, from joint discovery to retro
+    owners:
+      - head.of.ux@company.com
+    teams:
+      - dev
+      - ux
+    children:
+      - slug: o4-1
+        kind: objective
+        code: "4.1"
+        title: Joint discovery and clear ownership
+        owners:
+          - unassigned@company.com
+        children:
+          - slug: k4-1-1
+            kind: key_result
+            code: 4.1.1
+            type: quick_wins
+            title: Joint discovery on complex projects
+            criteria: Kickoff template in use; 100% of complex projects from Q2
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q2
+            children:
+              - slug: a4-1-1-1
+                kind: action
+                code: 4.1.1.1
+                title: "Create a joint discovery kickoff template: runtime budgets, pre-mortem, starter used"
+                criteria: Template ready
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+              - slug: a4-1-1-2
+                kind: action
+                code: 4.1.1.2
+                title: Run joint discovery on the first complex project
+                criteria: Discovery held, notes shared
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+          - slug: k4-1-2
+            kind: key_result
+            code: 4.1.2
+            type: quick_wins
+            title: Decision owners and the UX-cut protocol agreed
+            criteria: Responsibility matrix and signed-off protocol
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q2
+            children:
+              - slug: a4-1-2-1
+                kind: action
+                code: 4.1.2.1
+                title: Draft a one-page responsibility matrix with a decision owner per project phase
+                criteria: Draft matrix
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+              - slug: a4-1-2-2
+                kind: action
+                code: 4.1.2.2
+                title: Review and sign off the responsibility matrix
+                criteria: Agreed matrix
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+              - slug: a4-1-2-3
+                kind: action
+                code: 4.1.2.3
+                title: Draft the protocol for when UX or accessibility can be cut, and who decides
+                criteria: Draft protocol
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+              - slug: a4-1-2-4
+                kind: action
+                code: 4.1.2.4
+                title: Sign off the protocol with Dev, UX and Creative leads
+                criteria: Signed-off protocol
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+          - slug: k4-1-3
+            kind: key_result
+            code: 4.1.3
+            type: quick_wins
+            title: A retro after every major launch
+            criteria: Retro template; first retro in Q3; actions reviewed in Q4
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+            children:
+              - slug: a4-1-3-1
+                kind: action
+                code: 4.1.3.1
+                title: Create the post-launch retro template and action log
+                criteria: Template ready
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+              - slug: a4-1-3-2
+                kind: action
+                code: 4.1.3.2
+                title: Hold the first post-launch retro and log the actions
+                criteria: Retro notes and action log
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+              - slug: a4-1-3-3
+                kind: action
+                code: 4.1.3.3
+                title: Review retro actions and report what changed
+                criteria: Retro review
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+          - slug: k4-1-4
+            kind: key_result
+            code: 4.1.4
+            type: quick_wins
+            title: Common lexicon in use
+            criteria: Around 30 shared terms published
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q3
+            children:
+              - slug: a4-1-4-1
+                kind: action
+                code: 4.1.4.1
+                title: "Draft the common lexicon: around 30 shared terms"
+                criteria: Draft glossary
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+              - slug: a4-1-4-2
+                kind: action
+                code: 4.1.4.2
+                title: Publish common lexicon v1
+                criteria: Shared glossary
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+        criteria: joint discovery on 100% of complex projects from Q2; UX lead retained through Beta on 100%
+          of projects.
+      - slug: o4-2
+        kind: objective
+        code: "4.2"
+        title: Leaner scoping and better handoffs
+        owners:
+          - unassigned@company.com
+        children:
+          - slug: k4-2-1
+            kind: key_result
+            code: 4.2.1
+            type: quick_wins
+            title: Scoping and estimate baselines recorded
+            criteria: Scoping time and estimate versus actual for the last 10 projects
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q1
+            children:
+              - slug: a4-2-1-1
+                kind: action
+                code: 4.2.1.1
+                title: Baseline scoping time on the last 10 projects
+                criteria: Scoping baseline
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+              - slug: a4-2-1-2
+                kind: action
+                code: 4.2.1.2
+                title: Baseline estimate versus actual hours on the last 10 projects
+                criteria: Estimate accuracy baseline
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+          - slug: k4-2-2
+            kind: key_result
+            code: 4.2.2
+            type: quick_wins
+            title: Standard briefs scoped within 48 hours
+            criteria: 48 hours by Q3 (baseline set in Q1)
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q3
+            children:
+              - slug: a4-2-2-1
+                kind: action
+                code: 4.2.2.1
+                title: Define the complexity and risk score
+                criteria: Scoring guide
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+              - slug: a4-2-2-2
+                kind: action
+                code: 4.2.2.2
+                title: Create the lean scoping template using the score
+                criteria: Template ready
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+              - slug: a4-2-2-3
+                kind: action
+                code: 4.2.2.3
+                title: Create a standard requirements brief for Dev and UX intake
+                criteria: Brief template
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+              - slug: a4-2-2-4
+                kind: action
+                code: 4.2.2.4
+                title: Pilot the scoping template and brief on three new briefs
+                criteria: Pilot feedback
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+          - slug: k4-2-3
+            kind: key_result
+            code: 4.2.3
+            type: quick_wins
+            title: Handoffs run live and delivered hours tracked against quotes
+            criteria: Delivered hours within 15% of quote by Q4 (baseline set in Q1); 2 live handoffs
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+            children:
+              - slug: a4-2-3-1
+                kind: action
+                code: 4.2.3.1
+                title: Create the Dev and UX handoff checklist
+                criteria: Checklist in use
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+              - slug: a4-2-3-2
+                kind: action
+                code: 4.2.3.2
+                title: Run a live handoff session on the first project
+                criteria: Session held, notes shared
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+              - slug: a4-2-3-3
+                kind: action
+                code: 4.2.3.3
+                title: Run a live handoff session on the second project
+                criteria: Session held, notes shared
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+              - slug: a4-2-3-4
+                kind: action
+                code: 4.2.3.4
+                title: Compare scoping time and estimate accuracy with the baselines and report
+                criteria: Before and after report
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+        criteria: standard-brief scoping within 48 hours by Q3 (baseline set in Q1); delivered hours within
+          15% of quote by Q4 (baseline set in Q1).
+      - slug: o4-3
+        kind: objective
+        code: "4.3"
+        title: Dev, UX and Vis as one connected core
+        owners:
+          - unassigned@company.com
+        children:
+          - slug: k4-3-1
+            kind: key_result
+            code: 4.3.1
+            type: quick_wins
+            title: Vis joins discovery and review
+            criteria: Vis lead in joint discovery on 100% of real-time projects from Q2
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q2
+            children:
+              - slug: a4-3-1-1
+                kind: action
+                code: 4.3.1.1
+                title: "Map today's handoffs between Vis, UX and Dev: where designs, assets and builds change hands"
+                criteria: Handoff map
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+              - slug: a4-3-1-2
+                kind: action
+                code: 4.3.1.2
+                title: Add Vis to the kickoff template and the responsibility matrix
+                criteria: Updated template and matrix
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+              - slug: a4-3-1-3
+                kind: action
+                code: 4.3.1.3
+                title: Have a Vis lead join joint discovery on complex projects
+                criteria: Vis present at discovery
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+              - slug: a4-3-1-4
+                kind: action
+                code: 4.3.1.4
+                title: Set a shared review point where UX, Vis and Dev check designs and assets before build
+                criteria: Review point in the project plan
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+          - slug: k4-3-2
+            kind: key_result
+            code: 4.3.2
+            type: project
+            title: Shared asset spec and library in use
+            criteria: Spec v2 in use on every real-time project by Q4
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+            effortDays: 20
+            children:
+              - slug: a4-3-2-1
+                kind: action
+                code: 4.3.2.1
+                title: "Agree a shared asset spec for Vis output into real-time builds: formats, naming, polygon and
+                  texture budgets"
+                criteria: Asset spec v1
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+              - slug: a4-3-2-2
+                kind: action
+                code: 4.3.2.2
+                title: Set up a shared asset library with versioning
+                criteria: Library live
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+              - slug: a4-3-2-3
+                kind: action
+                code: 4.3.2.3
+                title: Pilot the asset spec on one real-time project
+                criteria: Pilot project and feedback
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+              - slug: a4-3-2-4
+                kind: action
+                code: 4.3.2.4
+                title: Pair a Vis artist with a developer on one asset optimisation pass
+                criteria: Before and after asset sizes
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+              - slug: a4-3-2-5
+                kind: action
+                code: 4.3.2.5
+                title: Review the pilot and publish asset spec v2
+                criteria: Asset spec v2
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+          - slug: k4-3-3
+            kind: key_result
+            code: 4.3.3
+            type: quick_wins
+            title: Asset budgets on the quality scorecard
+            criteria: Scorecard line live for real-time projects
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+            children:
+              - slug: a4-3-3-1
+                kind: action
+                code: 4.3.3.1
+                title: Add asset budget checks to the quality scorecard for real-time projects
+                criteria: Scorecard line added
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+        teams:
+          - dev
+          - ux
+          - vis
+        criteria: a Vis lead joins joint discovery on 100% of real-time projects from Q2; shared asset spec
+          v2 in use on every real-time project by Q4.
+    description: Dev, UX and Vis form the connected core, with Vis the closest link behind UX and UI,
+      and Creative, Motion and Project Management work from the same process, so problems surface
+      early when they are cheap to fix.
+  - slug: p5
+    kind: pillar
+    code: "5"
+    title: Capability and growth
+    criteria: No core stack depends on one person
+    owners:
+      - head.of.dev@company.com
+    teams:
+      - dev
+      - ux
+    children:
+      - slug: o5-1
+        kind: objective
+        code: "5.1"
+        title: Skills coverage with no single points of failure
+        owners:
+          - unassigned@company.com
+        children:
+          - slug: k5-1-1
+            kind: key_result
+            code: 5.1.1
+            type: quick_wins
+            title: Skills matrix baselined and re-run
+            criteria: Baseline in Q1; before and after report in Q4
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+            children:
+              - slug: a5-1-1-1
+                kind: action
+                code: 5.1.1.1
+                title: Build the skills matrix across the core stacks and accessibility
+                criteria: Matrix with a clear baseline
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+              - slug: a5-1-1-2
+                kind: action
+                code: 5.1.1.2
+                title: Re-run the skills matrix
+                criteria: New matrix
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+              - slug: a5-1-1-3
+                kind: action
+                code: 5.1.1.3
+                title: Report the movement since the baseline
+                criteria: Before and after comparison
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+          - slug: k5-1-2
+            kind: key_result
+            code: 5.1.2
+            type: quick_wins
+            title: No single points of failure in the core stacks
+            criteria: Every core stack has 2 or more people able to deliver it by Q4
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+            children:
+              - slug: a5-1-2-1
+                kind: action
+                code: 5.1.2.1
+                title: List every single-person dependency
+                criteria: Dependency list
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+              - slug: a5-1-2-2
+                kind: action
+                code: 5.1.2.2
+                title: Agree a cover plan for each dependency
+                criteria: One-page plan
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+              - slug: a5-1-2-3
+                kind: action
+                code: 5.1.2.3
+                title: Start a monthly cross-stack pairing rota
+                criteria: Rota running
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+              - slug: a5-1-2-4
+                kind: action
+                code: 5.1.2.4
+                title: Check mid-year progress against the cover plan
+                criteria: Progress note
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+          - slug: k5-1-3
+            kind: key_result
+            code: 5.1.3
+            type: project
+            title: Internal Unreal guide published
+            criteria: Guide v1
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q2
+            effortDays: 6
+            children:
+              - slug: a5-1-3-1
+                kind: action
+                code: 5.1.3.1
+                title: Write the internal Unreal guide v1
+                criteria: Guide published
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+          - slug: k5-1-4
+            kind: key_result
+            code: 5.1.4
+            type: quick_wins
+            title: Three lunch-and-learns delivered
+            criteria: Unreal basics; cloud and GIS; Unity for web developers
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q3
+            children:
+              - slug: a5-1-4-1
+                kind: action
+                code: 5.1.4.1
+                title: "Run lunch-and-learn 1: Unreal basics"
+                criteria: Session held
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+              - slug: a5-1-4-2
+                kind: action
+                code: 5.1.4.2
+                title: "Run lunch-and-learn 2: cloud and GIS basics"
+                criteria: Session held
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+              - slug: a5-1-4-3
+                kind: action
+                code: 5.1.4.3
+                title: "Run lunch-and-learn 3: Unity for web developers"
+                criteria: Session held
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+        criteria: every core stack (Vue, Unity, Unreal, cloud and GIS) has at least two people able to
+          deliver it by Q4.
+      - slug: o5-2
+        kind: objective
+        code: "5.2"
+        title: Shared knowledge across disciplines
+        owners:
+          - unassigned@company.com
+        children:
+          - slug: k5-2-1
+            kind: key_result
+            code: 5.2.1
+            type: quick_wins
+            title: Knowledge hub live
+            criteria: Live in Q1 with the first 10 entries
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q1
+            children:
+              - slug: a5-2-1-1
+                kind: action
+                code: 5.2.1.1
+                title: Agree the knowledge hub structure
+                criteria: Agreed structure
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+              - slug: a5-2-1-2
+                kind: action
+                code: 5.2.1.2
+                title: Add the first 10 entries to the hub
+                criteria: Hub live
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+          - slug: k5-2-2
+            kind: key_result
+            code: 5.2.2
+            type: quick_wins
+            title: Cross-team sessions each quarter
+            criteria: One session each quarter from Q2
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+            children:
+              - slug: a5-2-2-1
+                kind: action
+                code: 5.2.2.1
+                title: Run a "how dev works" session for Creative, Vis, Motion and PM
+                criteria: Session held, slides shared
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+              - slug: a5-2-2-2
+                kind: action
+                code: 5.2.2.2
+                title: Write a one-page guide on why estimates take the time they do
+                criteria: Shared guide
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+              - slug: a5-2-2-3
+                kind: action
+                code: 5.2.2.3
+                title: Run a "how Vis and Motion work" session for Dev
+                criteria: Session held, slides shared
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+              - slug: a5-2-2-4
+                kind: action
+                code: 5.2.2.4
+                title: Run the Q4 cross-team session
+                criteria: Session held
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+          - slug: k5-2-3
+            kind: key_result
+            code: 5.2.3
+            type: quick_wins
+            title: Standards and onboarding built on the starters
+            criteria: Blueprint standard published; onboarding checklist tested
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+            children:
+              - slug: a5-2-3-1
+                kind: action
+                code: 5.2.3.1
+                title: "Draft standards for logic built by non-developers: Blueprint naming and review"
+                criteria: Draft standard
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+              - slug: a5-2-3-2
+                kind: action
+                code: 5.2.3.2
+                title: Publish the Blueprint standard
+                criteria: One-page standard
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+              - slug: a5-2-3-3
+                kind: action
+                code: 5.2.3.3
+                title: Draft the new-joiner onboarding checklist built on the starters
+                criteria: Draft checklist
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+              - slug: a5-2-3-4
+                kind: action
+                code: 5.2.3.4
+                title: Test the checklist by setting up each starter from scratch
+                criteria: Checklist ready for the next hire
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+        criteria: knowledge hub live in Q1; one cross-team session each quarter from Q2.
+    description: A small team with distinct specialisms cannot depend on any one person. Build cover,
+      share knowledge and shrink the "magic box" effect.
+  - slug: p6
+    kind: pillar
+    code: "6"
+    title: AI-enabled development
+    criteria: AI is a safe, measured part of how we build, cutting the time spent writing code by hand
+    owners:
+      - head.of.dev@company.com
+    teams:
+      - dev
+      - ux
+    children:
+      - slug: o6-1
+        kind: objective
+        code: "6.1"
+        title: Skills for building with AI
+        owners:
+          - unassigned@company.com
+        children:
+          - slug: k6-1-1
+            kind: key_result
+            code: 6.1.1
+            type: quick_wins
+            title: AI skills baseline and approved tools agreed
+            criteria: Survey done; approved tool list; skills target per person
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q2
+            children:
+              - slug: a6-1-1-1
+                kind: action
+                code: 6.1.1.1
+                title: Survey the team on current AI tool use, confidence and blockers
+                criteria: Survey results
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+              - slug: a6-1-1-2
+                kind: action
+                code: 6.1.1.2
+                title: Agree the approved tools and what each is for
+                criteria: Approved tool list
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+              - slug: a6-1-1-3
+                kind: action
+                code: 6.1.1.3
+                title: Set a skills target per person and a training plan
+                criteria: Training plan
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+          - slug: k6-1-2
+            kind: key_result
+            code: 6.1.2
+            type: quick_wins
+            title: Every developer trained on a hands-on AI workflow
+            criteria: 4 workshops delivered; each developer attends at least 3
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q3
+            roadmap:
+              - roadmap: roadmap-2027
+                stage: next
+            children:
+              - slug: a6-1-2-1
+                kind: action
+                code: 6.1.2.1
+                title: "Run workshop 1: prompting and context for code"
+                criteria: Session held, notes shared
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+              - slug: a6-1-2-2
+                kind: action
+                code: 6.1.2.2
+                title: "Run workshop 2: agentic coding, reviewing AI output and debugging with AI"
+                criteria: Session held, notes shared
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+              - slug: a6-1-2-3
+                kind: action
+                code: 6.1.2.3
+                title: "Run workshop 3: AI for Unity and Unreal projects"
+                criteria: Session held, notes shared
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+              - slug: a6-1-2-4
+                kind: action
+                code: 6.1.2.4
+                title: "Run workshop 4: AI for UX research, handoff and accessibility checks"
+                criteria: Session held, notes shared
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+          - slug: k6-1-3
+            kind: key_result
+            code: 6.1.3
+            type: project
+            title: Shared prompt and skills library in use
+            criteria: First 10 proven prompts and skills; pruned each quarter
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+            effortDays: 6
+            roadmap:
+              - roadmap: roadmap-2027
+                stage: next
+            children:
+              - slug: a6-1-3-1
+                kind: action
+                code: 6.1.3.1
+                title: Set up a shared library for prompts, project instructions and agent skills
+                criteria: Library live
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+              - slug: a6-1-3-2
+                kind: action
+                code: 6.1.3.2
+                title: Add the first 10 proven prompts and skills for Vue, Unity and Unreal
+                criteria: Ten entries
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+              - slug: a6-1-3-3
+                kind: action
+                code: 6.1.3.3
+                title: Name an owner and prune the library each quarter
+                criteria: Review routine in place
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+          - slug: k6-1-4
+            kind: key_result
+            code: 6.1.4
+            type: quick_wins
+            title: AI practice shared every month
+            criteria: Monthly show-and-tell; skills reassessed in Q4
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+            children:
+              - slug: a6-1-4-1
+                kind: action
+                code: 6.1.4.1
+                title: Start a monthly AI show-and-tell that covers failures as well as wins
+                criteria: First session held
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+              - slug: a6-1-4-2
+                kind: action
+                code: 6.1.4.2
+                title: Publish a "what worked and what failed" digest
+                criteria: Shared digest
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+              - slug: a6-1-4-3
+                kind: action
+                code: 6.1.4.3
+                title: Reassess skills against the Q2 targets
+                criteria: Before and after comparison
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+              - slug: a6-1-4-4
+                kind: action
+                code: 6.1.4.4
+                title: Set AI skills targets for next year
+                criteria: Targets agreed
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+        criteria: every developer and UX specialist trained by Q3; self-rated confidence up from the Q1
+          survey baseline by Q4.
+      - slug: o6-2
+        kind: objective
+        code: "6.2"
+        title: Rapid prototyping and better decisions
+        owners:
+          - unassigned@company.com
+        children:
+          - slug: k6-2-1
+            kind: key_result
+            code: 6.2.1
+            type: project
+            title: Rapid prototype method used on pitches and discovery
+            criteria: Playbook and kit ready; used on live work; time saved measured
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+            effortDays: 12
+            roadmap:
+              - roadmap: roadmap-2027
+                stage: next
+            children:
+              - slug: a6-2-1-1
+                kind: action
+                code: 6.2.1.1
+                title: "Write the one-day and one-week AI prototype playbook: scope, tools, throwaway rules"
+                criteria: Playbook agreed
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+              - slug: a6-2-1-2
+                kind: action
+                code: 6.2.1.2
+                title: Add AI agent setup and starter prompts to the pitch proof-of-concept scaffold (1.1.3.2)
+                criteria: Scaffold ready to clone
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+              - slug: a6-2-1-3
+                kind: action
+                code: 6.2.1.3
+                title: Run a rapid prototype sprint on a live pursuit or discovery phase
+                criteria: Prototype shown to the client or team
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+              - slug: a6-2-1-4
+                kind: action
+                code: 6.2.1.4
+                title: Review the sprint and measure time saved against the usual route
+                criteria: Review note
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+              - slug: a6-2-1-5
+                kind: action
+                code: 6.2.1.5
+                title: Add the prototyping method to the joint discovery kickoff template
+                criteria: Updated template
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+          - slug: k6-2-2
+            kind: key_result
+            code: 6.2.2
+            type: quick_wins
+            title: AI-assisted research and decisions recorded on projects
+            criteria: Decision log and research routine used on 2 live projects
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+            children:
+              - slug: a6-2-2-1
+                kind: action
+                code: 6.2.2.1
+                title: "Create a decision log template: options, AI input, human decision, reason"
+                criteria: Template ready
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+              - slug: a6-2-2-2
+                kind: action
+                code: 6.2.2.2
+                title: "Set up an AI-assisted research routine: sources, citation check, summary"
+                criteria: Routine documented
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+              - slug: a6-2-2-3
+                kind: action
+                code: 6.2.2.3
+                title: Agree how AI is used in user research and synthesis, including consent and data rules
+                criteria: Agreed approach with UX
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+              - slug: a6-2-2-4
+                kind: action
+                code: 6.2.2.4
+                title: Use the routine and the decision log on two live projects and record time saved
+                criteria: Two projects, time saved
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+        criteria: the rapid prototype method used on at least 2 live pursuits or discovery phases by Q4,
+          with time to first prototype measured against the usual route.
+      - slug: o6-3
+        kind: objective
+        code: "6.3"
+        title: Guidelines, gotchas and human in the loop
+        owners:
+          - unassigned@company.com
+        children:
+          - slug: k6-3-1
+            kind: key_result
+            code: 6.3.1
+            type: quick_wins
+            title: AI use guidelines v1 published
+            criteria: Approved tools, data rules and allowed tasks signed off and briefed to the whole team
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q1
+            roadmap:
+              - roadmap: roadmap-2027
+                stage: now
+            children:
+              - slug: a6-3-1-1
+                kind: action
+                code: 6.3.1.1
+                title: "Draft the AI use guidelines: approved tools, allowed tasks, tasks that need approval"
+                criteria: Draft guidelines
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+              - slug: a6-3-1-2
+                kind: action
+                code: 6.3.1.2
+                title: Agree what client and project data may go into which AI tools, checking client contracts
+                criteria: Data rules
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+              - slug: a6-3-1-3
+                kind: action
+                code: 6.3.1.3
+                title: Review the draft with leadership and IT
+                criteria: Review notes
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+              - slug: a6-3-1-4
+                kind: action
+                code: 6.3.1.4
+                title: Publish guidelines v1 and brief the whole team
+                criteria: Guidelines live
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+          - slug: k6-3-2
+            kind: key_result
+            code: 6.3.2
+            type: project
+            title: Human-in-the-loop review rules applied
+            criteria: Rules in the pull request template and gate checklists; piloted on 2 projects; v2
+              published
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+            effortDays: 10
+            roadmap:
+              - roadmap: roadmap-2027
+                stage: now
+            children:
+              - slug: a6-3-2-1
+                kind: action
+                code: 6.3.2.1
+                title: "Define the review rules: what AI can do alone, what needs a person's review, what needs
+                  senior sign-off"
+                criteria: Rules v1
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+              - slug: a6-3-2-2
+                kind: action
+                code: 6.3.2.2
+                title: Add an AI-assisted marker and checklist to the pull request template
+                criteria: Template updated
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+              - slug: a6-3-2-3
+                kind: action
+                code: 6.3.2.3
+                title: "Add AI checks to the gate checklists: licences, secrets, tests, accessibility"
+                criteria: Gate checklists updated
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+              - slug: a6-3-2-4
+                kind: action
+                code: 6.3.2.4
+                title: Pilot the review rules on two live projects and adjust
+                criteria: Pilot feedback
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+              - slug: a6-3-2-5
+                kind: action
+                code: 6.3.2.5
+                title: Publish review rules v2
+                criteria: Rules v2
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+          - slug: k6-3-3
+            kind: key_result
+            code: 6.3.3
+            type: quick_wins
+            title: Gotchas library maintained
+            criteria: Log covers web, Unity, Unreal, UX and accessibility
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+            children:
+              - slug: a6-3-3-1
+                kind: action
+                code: 6.3.3.1
+                title: "Start the gotchas log: invented APIs, outdated patterns, licence and secrets risks"
+                criteria: Log live
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+              - slug: a6-3-3-2
+                kind: action
+                code: 6.3.3.2
+                title: Add Unity and Unreal gotchas
+                criteria: Log updated
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+              - slug: a6-3-3-3
+                kind: action
+                code: 6.3.3.3
+                title: Add UX and accessibility gotchas
+                criteria: Log updated
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+          - slug: k6-3-4
+            kind: key_result
+            code: 6.3.4
+            type: project
+            title: Security checks on AI-generated code run automatically
+            criteria: Secret, dependency and static checks in the starter CI; one security review closed
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+            effortDays: 10
+            roadmap:
+              - roadmap: roadmap-2027
+                stage: next
+            children:
+              - slug: a6-3-4-1
+                kind: action
+                code: 6.3.4.1
+                title: Add secret scanning and dependency checks to the starter CI
+                criteria: Checks in CI
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+              - slug: a6-3-4-2
+                kind: action
+                code: 6.3.4.2
+                title: Add static security analysis to the starter CI
+                criteria: Checks in CI
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+              - slug: a6-3-4-3
+                kind: action
+                code: 6.3.4.3
+                title: Run a security review of one AI-assisted project and record the findings
+                criteria: Review report
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+              - slug: a6-3-4-4
+                kind: action
+                code: 6.3.4.4
+                title: Fix the findings and update the guidelines
+                criteria: Findings closed
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+        criteria: guidelines published in Q1; from Q2, 100% of AI-assisted pull requests marked and reviewed
+          by a person; no secrets or licence problems found in release candidates.
+      - slug: o6-4
+        kind: objective
+        code: "6.4"
+        title: Faster, more polished delivery, measured
+        owners:
+          - unassigned@company.com
+        children:
+          - slug: k6-4-1
+            kind: key_result
+            code: 6.4.1
+            type: quick_wins
+            title: Efficiency measured every quarter
+            criteria: Baseline in Q1; reports in Q2, Q3 and Q4
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+            children:
+              - slug: a6-4-1-1
+                kind: action
+                code: 6.4.1.1
+                title: "Agree the measures: lead time, time to first prototype, review time, defects after release"
+                criteria: Measures agreed
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+              - slug: a6-4-1-2
+                kind: action
+                code: 6.4.1.2
+                title: Record the baseline for each measure from the last 10 projects
+                criteria: Baseline report
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+              - slug: a6-4-1-3
+                kind: action
+                code: 6.4.1.3
+                title: Publish the Q2 efficiency report
+                criteria: Report
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+              - slug: a6-4-1-4
+                kind: action
+                code: 6.4.1.4
+                title: Publish the Q3 efficiency report
+                criteria: Report
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+              - slug: a6-4-1-5
+                kind: action
+                code: 6.4.1.5
+                title: Publish the year-end efficiency report and set next year's targets
+                criteria: Report and targets
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+          - slug: k6-4-2
+            kind: key_result
+            code: 6.4.2
+            type: project
+            title: AI tooling built into the starters and CI
+            criteria: Agent context files, AI test generation and first-pass review in place
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+            effortDays: 15
+            roadmap:
+              - roadmap: roadmap-2027
+                stage: later
+            children:
+              - slug: a6-4-2-1
+                kind: action
+                code: 6.4.2.1
+                title: Add agent instructions and project context files to the web starter
+                criteria: Starter updated
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+                tasks:
+                  - title: Write the agent instructions and project context file for the web starter
+                    due: 2027-04
+                  - title: Test them by building one sample feature
+                    due: 2027-05
+              - slug: a6-4-2-2
+                kind: action
+                code: 6.4.2.2
+                title: Add the same context files to the Unity base template and the Unreal framework
+                criteria: Templates updated
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+                tasks:
+                  - title: Add context files to the Unity base template
+                    due: 2027-07
+                  - title: Add context files to the Unreal framework
+                    due: 2027-08
+              - slug: a6-4-2-3
+                kind: action
+                code: 6.4.2.3
+                title: Add AI-assisted test generation to the web starter CI
+                criteria: Tests drafted automatically
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+                tasks:
+                  - title: Add AI-assisted test generation to the web starter CI
+                    due: 2027-08
+              - slug: a6-4-2-4
+                kind: action
+                code: 6.4.2.4
+                title: Set up first-pass AI code review on pull requests, with human approval still required
+                criteria: Review comments on pull requests
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q3
+                tasks:
+                  - title: Set up first-pass AI review on pull requests
+                    due: 2027-09
+                  - title: Keep human approval as a required check
+                    due: 2027-09
+              - slug: a6-4-2-5
+                kind: action
+                code: 6.4.2.5
+                title: Add AI-drafted release notes to the CI templates
+                criteria: Release notes drafted automatically
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q4
+                tasks:
+                  - title: Add AI-drafted release notes to the CI templates
+                    due: 2027-11
+          - slug: k6-4-3
+            kind: key_result
+            code: 6.4.3
+            type: quick_wins
+            title: AI spend tracked against time saved
+            criteria: Budget agreed in Q1; tracked monthly from Q2
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q2
+            children:
+              - slug: a6-4-3-1
+                kind: action
+                code: 6.4.3.1
+                title: Agree the AI tool budget and who owns the licences
+                criteria: Budget and owner
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q1
+              - slug: a6-4-3-2
+                kind: action
+                code: 6.4.3.2
+                title: Track spend and usage monthly against hours saved
+                criteria: Monthly figure
+                owners:
+                  - unassigned@company.com
+                targetQuarter: Q2
+        criteria: lead time, time to first prototype, review time and defects after release reported every
+          quarter from Q2. The target for time saved is set after the Q1 baselines (decision 13).
+    description: Use AI to write less code by hand and ship more polished, secure work faster, with the
+      skills, guardrails and human review that make it safe. This pillar turns the practical-AI
+      theme from 2026 into measured work.

@@ -1,6 +1,16 @@
-import { ref } from 'vue';
-import type { Cadence, GoalEditable, GoalKind, GoalLink, Quarter, Team } from '@/types/goal';
-import { TEAMS } from '@/utils/goalKinds';
+import { computed, ref, watch } from 'vue';
+import type {
+  Cadence,
+  GoalEditable,
+  GoalKind,
+  GoalLink,
+  GoalTask,
+  GoalType,
+  Quarter,
+  RoadmapLink,
+  Team,
+} from '@/types/goal';
+import { defaultCadence, LEVEL, TEAMS } from '@/utils/hierarchy';
 
 const isWebUrl = (value: string) => {
   try {
@@ -12,17 +22,25 @@ const isWebUrl = (value: string) => {
 
 const toNumber = (value: string) => (value.trim() === '' ? NaN : Number(value));
 
-/** Form state, validation and output for GoalForm (GOAL-2, GOAL-3, GOAL-5, GOAL-6). */
+/** Form state, validation and output for GoalForm; which fields apply comes from the level config. */
 export function useGoalForm(kind: GoalKind, initial: GoalEditable) {
+  const level = LEVEL[kind];
   const title = ref(initial.title);
+  const code = ref(initial.code);
+  const type = ref<GoalType | null>(initial.type);
   const description = ref(initial.description);
+  const criteria = ref(initial.criteria);
   const ownerIds = ref([...initial.ownerIds]);
   const contributorIds = ref([...initial.contributorIds]);
   const teams = ref<Team[]>([...initial.teams]);
   const cadence = ref<Cadence>(initial.cadence);
   const targetQuarter = ref<Quarter | ''>(initial.targetQuarter ?? '');
+  const effortDays = ref(initial.effortDays?.toString() ?? '');
   const tagsText = ref(initial.tags.join(', '));
   const links = ref<GoalLink[]>(initial.links.map((l) => ({ ...l })));
+  const tasks = ref<GoalTask[]>(initial.tasks.map((t) => ({ ...t })));
+  const roadmapLinks = ref<RoadmapLink[]>(initial.roadmapLinks.map((l) => ({ ...l })));
+  const tracksMetric = ref(initial.metric !== null);
   const metric = ref({
     unit: initial.metric?.unit ?? '',
     direction: initial.metric?.direction ?? 'increase',
@@ -32,17 +50,32 @@ export function useGoalForm(kind: GoalKind, initial: GoalEditable) {
   });
   const errors = ref<Record<string, string>>({});
 
+  // Switching a key result between project and quick wins moves it to that type's usual cadence.
+  watch(type, (next, prev) => {
+    if (cadence.value === defaultCadence(kind, prev)) cadence.value = defaultCadence(kind, next);
+  });
+
+  const showEffort = computed(() => level.effort && type.value === 'project');
+
   /** Checks required fields; errors are keyed by field id for inline messages. */
   function validate(): boolean {
     const e: Record<string, string> = {};
     if (!title.value.trim()) e.title = 'Enter a title.';
     else if (title.value.trim().length > 200) e.title = 'Keep the title under 200 characters.';
-    if (description.value.length > 5000)
-      e.description = 'Keep the description under 5,000 characters.';
+    if (code.value.trim().length > 20) e.code = 'Keep the code under 20 characters.';
+    if (level.types.length && !type.value) {
+      e.type = `Choose what kind of ${level.label.toLowerCase()} this is.`;
+    }
+    if (criteria.value.length > 1000) e.criteria = 'Keep it under 1,000 characters.';
+    if (description.value.length > 5000) e.description = 'Keep the notes under 5,000 characters.';
     if (!ownerIds.value.length) e.owners = 'Choose at least one owner.';
     else if (ownerIds.value.length > 5) e.owners = 'Choose at most five owners.';
     if (!teams.value.length) e.teams = 'Choose at least one team.';
-    if (kind === 'key_result') {
+    if (showEffort.value && effortDays.value.trim() !== '') {
+      const d = Number(effortDays.value);
+      if (!Number.isFinite(d) || d < 0 || d > 1000) e.effort = 'Enter days between 0 and 1,000.';
+    }
+    if (level.metric && tracksMetric.value) {
       if (!metric.value.unit.trim()) e['metric-unit'] = 'Enter a unit, e.g. %, ms or score.';
       for (const field of ['baseline', 'target', 'current'] as const) {
         if (!Number.isFinite(toNumber(metric.value[field])))
@@ -54,6 +87,15 @@ export function useGoalForm(kind: GoalKind, initial: GoalEditable) {
       if (!link.label.trim()) e[`link-label-${i}`] = 'Enter a label.';
       if (!isWebUrl(link.url.trim())) e[`link-url-${i}`] = 'Enter a full http(s) URL.';
     });
+    if (tasks.value.length > 30) e.tasks = 'Add at most 30 tasks.';
+    tasks.value.forEach((task, i) => {
+      if (!task.title.trim()) e[`task-title-${i}`] = 'Enter the task.';
+    });
+    roadmapLinks.value.forEach((link, i) => {
+      if (!link.roadmapId || !link.stageId) {
+        e[`roadmap-${i}`] = 'Choose a roadmap and a stage, or remove the link.';
+      }
+    });
     errors.value = e;
     return Object.keys(e).length === 0;
   }
@@ -62,12 +104,17 @@ export function useGoalForm(kind: GoalKind, initial: GoalEditable) {
   function toValue(): GoalEditable {
     return {
       title: title.value.trim(),
+      code: code.value.trim(),
+      type: level.types.length ? type.value : null,
       description: description.value.trim(),
+      criteria: criteria.value.trim(),
       ownerIds: ownerIds.value,
       contributorIds: contributorIds.value.filter((id) => !ownerIds.value.includes(id)),
       teams: TEAMS.filter((t) => teams.value.includes(t)),
       cadence: cadence.value,
       targetQuarter: targetQuarter.value || null,
+      effortDays:
+        showEffort.value && effortDays.value.trim() !== '' ? Number(effortDays.value) : null,
       tags: [
         ...new Set(
           tagsText.value
@@ -78,7 +125,7 @@ export function useGoalForm(kind: GoalKind, initial: GoalEditable) {
       ],
       links: links.value.map((l) => ({ type: l.type, label: l.label.trim(), url: l.url.trim() })),
       metric:
-        kind === 'key_result'
+        level.metric && tracksMetric.value
           ? {
               unit: metric.value.unit.trim(),
               direction: metric.value.direction,
@@ -87,19 +134,32 @@ export function useGoalForm(kind: GoalKind, initial: GoalEditable) {
               current: toNumber(metric.value.current),
             }
           : null,
+      tasks: level.tasks
+        ? tasks.value.map((t) => ({ title: t.title.trim(), due: t.due || null, done: t.done }))
+        : [],
+      roadmapLinks: roadmapLinks.value.filter((l) => l.roadmapId && l.stageId),
     };
   }
 
   return {
+    level,
     title,
+    code,
+    type,
     description,
+    criteria,
     ownerIds,
     contributorIds,
     teams,
     cadence,
     targetQuarter,
+    effortDays,
+    showEffort,
     tagsText,
     links,
+    tasks,
+    roadmapLinks,
+    tracksMetric,
     metric,
     errors,
     validate,

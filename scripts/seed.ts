@@ -1,35 +1,72 @@
 /**
  * Upserts a strategy cycle from YAML (GOAL-8): `npm run seed -- seed/strategy-2027.yaml`.
- * Idempotent by `slug`; owners and contributors are matched by email. Accepts `owners: [..]` or a
- * single `owner`, and `teams: [..]` or a single `team` (`both` = dev + ux). Targets the emulators
- * (creating fake Google accounts for unknown emails) unless FIREBASE_PROJECT is set, where
- * every person must already exist in Firebase Auth.
+ * Idempotent by `slug` (goals and roadmaps); people are matched by email. Accepts `owners: [..]`
+ * or a single `owner`, and `teams: [..]` or a single `team` (`both` = dev + ux). Goals point at
+ * roadmap stages with `roadmap: [{ roadmap: <roadmap slug>, stage: <stage id> }]`. Targets the
+ * emulators (creating fake Google accounts for unknown emails) unless FIREBASE_PROJECT is set,
+ * where every person must already exist in Firebase Auth.
  */
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { FieldValue, type WriteBatch } from 'firebase-admin/firestore';
 import { parse } from 'yaml';
-import type { Cadence, GoalKind, GoalLink, Metric, Quarter, Team } from '../src/types/goal';
-import { CHILD_KINDS, DEFAULT_CADENCE, TEAMS } from '../src/utils/goalKinds';
+import type {
+  Cadence,
+  GoalKind,
+  GoalLink,
+  GoalType,
+  Horizon,
+  Metric,
+  Quarter,
+  RoadmapItem,
+  Team,
+} from '../src/types/goal';
+import { CHILD_KINDS, defaultCadence, LEVEL, TEAMS } from '../src/utils/hierarchy';
 import { logger } from '../src/utils/logger';
 import { initAdmin } from './lib/admin';
+
+interface SeedTask {
+  title: string;
+  due?: string;
+  done?: boolean;
+}
 
 interface SeedGoal {
   slug: string;
   kind: GoalKind;
+  code?: string;
+  type?: GoalType;
   title: string;
   owner?: string;
   owners?: string[];
   description?: string;
+  criteria?: string;
   team?: string;
   teams?: string[];
   targetQuarter?: Quarter;
+  effortDays?: number;
   tags?: string[];
   links?: GoalLink[];
   contributors?: string[];
   cadence?: Cadence;
   metric?: Metric;
+  tasks?: SeedTask[];
+  roadmap?: { roadmap: string; stage: string }[];
   children?: SeedGoal[];
+}
+
+interface SeedRoadmap {
+  slug: string;
+  title: string;
+  description?: string;
+  owners: string[];
+  stages: {
+    id: string;
+    name: string;
+    horizon?: Horizon | null;
+    description?: string;
+    items?: RoadmapItem[];
+  }[];
 }
 
 const fail = (message: string): never => {
@@ -39,9 +76,15 @@ const fail = (message: string): never => {
 
 // ── read and validate ──
 const file = process.argv[2] ?? fail('usage: npm run seed -- <file.yaml>');
-const data = parse(readFileSync(file, 'utf8')) as { cycle?: unknown; goals?: unknown };
+const data = parse(readFileSync(file, 'utf8')) as {
+  cycle?: unknown;
+  goals?: unknown;
+  roadmaps?: unknown;
+};
 const cycle = typeof data.cycle === 'string' ? data.cycle : fail('`cycle` must be a quoted string');
 if (!Array.isArray(data.goals)) fail('`goals` must be a list');
+const seedRoadmaps = (data.roadmaps ?? []) as SeedRoadmap[];
+if (!Array.isArray(seedRoadmaps)) fail('`roadmaps` must be a list');
 
 /** Owners as a list, from `owners` or a single `owner`. */
 const ownersOf = (g: SeedGoal): string[] => g.owners ?? (g.owner ? [g.owner] : []);
@@ -55,13 +98,41 @@ const teamsOf = (g: SeedGoal): Team[] | undefined => {
 const problems: string[] = [];
 const slugs = new Set<string>();
 const emails = new Set<string>();
+const stageIds = new Map<string, Set<string>>();
+
+for (const [i, r] of seedRoadmaps.entries()) {
+  const at = `roadmaps[${i}] (${r.slug ?? '?'})`;
+  if (!r.slug || !r.title) problems.push(`${at}: needs slug and title`);
+  if (!r.owners?.length) problems.push(`${at}: needs owners`);
+  if (!Array.isArray(r.stages) || r.stages.length > 20) problems.push(`${at}: 0 to 20 stages`);
+  const ids = new Set<string>();
+  for (const s of r.stages ?? []) {
+    if (!s.id || !s.name) problems.push(`${at}: every stage needs an id and a name`);
+    if (ids.has(s.id)) problems.push(`${at}: duplicate stage id ${s.id}`);
+    ids.add(s.id);
+  }
+  stageIds.set(r.slug, ids);
+  (r.owners ?? []).forEach((e) => emails.add(e.toLowerCase()));
+}
+
+/** e.g. "key results", for messages about level-only fields. */
+const LEVELS_WITH = (flag: 'effort' | 'tasks') =>
+  Object.values(LEVEL)
+    .filter((l) => l[flag])
+    .map((l) => l.plural.toLowerCase())
+    .join(' and ');
 
 function check(goal: SeedGoal, parent: SeedGoal | null, path: string): void {
   const at = `${path} (${goal.slug ?? '?'})`;
+  const level = LEVEL[goal.kind];
   if (!goal.slug) problems.push(`${at}: missing slug`);
   else if (slugs.has(goal.slug)) problems.push(`${at}: duplicate slug`);
   slugs.add(goal.slug);
   if (!goal.title) problems.push(`${at}: missing title`);
+  if (!level) {
+    problems.push(`${at}: unknown kind ${goal.kind}`);
+    return;
+  }
   if (!ownersOf(goal).length) problems.push(`${at}: needs owners (or owner)`);
   const teams = teamsOf(goal);
   if (teams?.some((t) => !TEAMS.includes(t))) {
@@ -72,19 +143,35 @@ function check(goal: SeedGoal, parent: SeedGoal | null, path: string): void {
     problems.push(`${at}: a ${goal.kind} can't sit under ${parent?.kind ?? 'the root'}`);
   }
   if (!parent && !teams?.length) problems.push(`${at}: pillars need teams (or team)`);
-  if (goal.kind === 'key_result') {
+  if (level.types.length && !level.types.includes(goal.type as GoalType)) {
+    problems.push(`${at}: type must be one of ${level.types.join(', ')}`);
+  } else if (!level.types.length && goal.type) {
+    problems.push(`${at}: a ${goal.kind} has no type`);
+  }
+  if (goal.metric) {
     const m = goal.metric;
     const ok =
-      m &&
+      level.metric &&
       typeof m.unit === 'string' &&
       ['increase', 'decrease'].includes(m.direction) &&
       [m.baseline, m.target, m.current].every((n) => typeof n === 'number');
-    if (!ok)
-      problems.push(
-        `${at}: key results need metric { unit, direction, baseline, target, current }`,
-      );
-  } else if (goal.metric) {
-    problems.push(`${at}: only key results have a metric`);
+    if (!ok) problems.push(`${at}: metric needs { unit, direction, baseline, target, current }`);
+  }
+  if (goal.effortDays !== undefined && !level.effort) {
+    problems.push(`${at}: only ${LEVELS_WITH('effort')} carry effort`);
+  }
+  if (goal.tasks?.length && !level.tasks)
+    problems.push(`${at}: only ${LEVELS_WITH('tasks')} have tasks`);
+  if ((goal.tasks?.length ?? 0) > 30) problems.push(`${at}: at most 30 tasks`);
+  for (const t of goal.tasks ?? []) {
+    if (!t.title) problems.push(`${at}: every task needs a title`);
+    if (t.due && !/^\d{4}-\d{2}$/.test(t.due)) problems.push(`${at}: task due must be YYYY-MM`);
+  }
+  if ((goal.roadmap?.length ?? 0) > 3) problems.push(`${at}: at most 3 roadmap links`);
+  for (const l of goal.roadmap ?? []) {
+    if (!stageIds.get(l.roadmap)?.has(l.stage)) {
+      problems.push(`${at}: no stage ${l.stage} on roadmap ${l.roadmap}`);
+    }
   }
   for (const link of goal.links ?? []) {
     if (!/^https?:\/\//.test(link.url))
@@ -132,6 +219,7 @@ for (const email of emails) {
 const missing = [...emails].filter((e) => !uidByEmail.has(e));
 if (missing.length)
   fail(`not in Firebase Auth yet (they must sign in once):\n  ${missing.join('\n  ')}`);
+const uidOf = (email: string) => uidByEmail.get(email.toLowerCase())!;
 
 // Profiles in the shape the app creates on first sign-in (AUTH-3).
 for (const [email, uid] of uidByEmail) {
@@ -145,6 +233,36 @@ for (const [email, uid] of uidByEmail) {
       teams: [],
     });
   }
+}
+
+// ── upsert roadmaps (goals link to them, so they go first) ──
+const existingRoadmaps = new Map(
+  (await db.collection('roadmaps').where('cycle', '==', cycle).get()).docs.map((d) => [
+    d.get('slug') as string,
+    d.id,
+  ]),
+);
+const roadmapIdBySlug = new Map<string, string>();
+for (const r of seedRoadmaps) {
+  const id = existingRoadmaps.get(r.slug) ?? db.collection('roadmaps').doc().id;
+  roadmapIdBySlug.set(r.slug, id);
+  await db
+    .collection('roadmaps')
+    .doc(id)
+    .set({
+      slug: r.slug,
+      cycle,
+      title: r.title,
+      description: r.description ?? '',
+      ownerIds: [...new Set(r.owners.map(uidOf))],
+      stages: r.stages.map((s) => ({
+        id: s.id,
+        name: s.name,
+        horizon: s.horizon ?? null,
+        description: s.description ?? '',
+        items: (s.items ?? []).map((item) => ({ title: item.title, notes: item.notes ?? '' })),
+      })),
+    });
 }
 
 // ── upsert goals ──
@@ -167,22 +285,36 @@ function upsert(
   const id = existingId ?? db.collection('goals').doc().id;
   const teams = teamsOf(goal) ?? parent?.teams ?? ['dev'];
   const ancestorIds = parent ? [...parent.ancestorIds, parent.id] : [];
+  const type = goal.type ?? null;
   const fields = {
     slug: goal.slug,
     cycle,
     kind: goal.kind,
+    type,
+    code: goal.code ?? '',
     parentId: parent?.id ?? null,
     ancestorIds,
     title: goal.title,
     description: goal.description ?? '',
-    ownerIds: [...new Set(ownersOf(goal).map((e) => uidByEmail.get(e.toLowerCase())!))],
-    contributorIds: (goal.contributors ?? []).map((e) => uidByEmail.get(e.toLowerCase())!),
+    criteria: goal.criteria ?? '',
+    ownerIds: [...new Set(ownersOf(goal).map(uidOf))],
+    contributorIds: (goal.contributors ?? []).map(uidOf),
     teams: TEAMS.filter((t) => teams.includes(t)),
     targetQuarter: goal.targetQuarter ?? null,
+    effortDays: goal.effortDays ?? null,
     tags: goal.tags ?? [],
     links: goal.links ?? [],
-    cadence: goal.cadence ?? DEFAULT_CADENCE[goal.kind],
+    cadence: goal.cadence ?? defaultCadence(goal.kind, type),
     metric: goal.metric ?? null,
+    tasks: (goal.tasks ?? []).map((t) => ({
+      title: t.title,
+      due: t.due ?? null,
+      done: t.done ?? false,
+    })),
+    roadmapLinks: (goal.roadmap ?? []).map((l) => ({
+      roadmapId: roadmapIdBySlug.get(l.roadmap)!,
+      stageId: l.stage,
+    })),
   };
   if (writes === 500) {
     batches.push(db.batch());
@@ -213,5 +345,6 @@ for (const batch of batches) await batch.commit();
 
 logger.info(
   `seed: ${cycle} on ${projectId}${emulator ? ' (emulators)' : ''}: ` +
-    `${created} goals created, ${updated} updated, ${createdUsers} accounts created.`,
+    `${seedRoadmaps.length} roadmaps, ${created} goals created, ${updated} updated, ` +
+    `${createdUsers} accounts created.`,
 );

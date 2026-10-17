@@ -33,7 +33,7 @@
   import GoalForm from '@/components/goal/GoalForm.vue';
   import { useGoalEditor } from '@/composables/useGoalEditor';
   import { useUsersStore } from '@/stores/users.store';
-  import { KIND_LABELS } from '@/utils/goalKinds';
+  import { KIND_LABELS } from '@/utils/hierarchy';
 
   const router = useRouter();
   const { sorted: users } = storeToRefs(useUsersStore());

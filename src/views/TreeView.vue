@@ -46,6 +46,7 @@
       <GoalFilters
         :filters="filters"
         :show-cancelled="showCancelled"
+        :on-roadmap="onRoadmap"
         :active="active"
         :tags="tags"
         :owners="owners"
@@ -128,7 +129,7 @@
   import { useGoalPermissions } from '@/composables/useGoalPermissions';
   import { useStrategyTree } from '@/composables/useStrategyTree';
   import { useAuthStore } from '@/stores/auth.store';
-  import { KIND_LABELS } from '@/utils/goalKinds';
+  import { KIND_LABELS } from '@/utils/hierarchy';
 
   const { isAdmin } = storeToRefs(useAuthStore());
   const { canEdit, creatableKinds } = useGoalPermissions();
@@ -145,6 +146,7 @@
     activeGoal,
     filters,
     showCancelled,
+    onRoadmap,
     active,
     setFilter,
     clear,

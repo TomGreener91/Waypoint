@@ -10,7 +10,7 @@ import {
   type Unsubscribe,
 } from 'firebase/firestore';
 import { db } from '@/services/firebase';
-import type { Goal, GoalEditable, GoalKind } from '@/types/goal';
+import type { Goal, GoalEditable, GoalKind, GoalTask } from '@/types/goal';
 
 const goals = collection(db, 'goals');
 
@@ -62,6 +62,11 @@ export async function createGoal(
 /** Saves edits to a goal's editable fields (never status or other server fields). */
 export function updateGoal(id: string, fields: GoalEditable): Promise<void> {
   return updateDoc(doc(goals, id), { ...fields });
+}
+
+/** Saves the task checklist (ticking a task off). */
+export function saveTasks(id: string, tasks: GoalTask[]): Promise<void> {
+  return updateDoc(doc(goals, id), { tasks });
 }
 
 /** Re-parents a goal (GOAL-7); a Function then fixes its descendants' ancestorIds. */

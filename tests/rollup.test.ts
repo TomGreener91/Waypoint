@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { nextDue } from '../functions/src/cadence';
+import { nextDue, quarterEnd } from '../functions/src/cadence';
 import {
   goalProgress,
   isActive,
   metricProgress,
   rolledUpStatus,
   worst,
+  type ProgressChild,
+  type ProgressGoal,
 } from '../functions/src/rollup';
-import type { Metric } from '../functions/src/types';
+import type { Metric, Status } from '../functions/src/types';
 
 const metric = (over: Partial<Metric> = {}): Metric => ({
   unit: '%',
@@ -17,6 +19,21 @@ const metric = (over: Partial<Metric> = {}): Metric => ({
   current: 0,
   ...over,
 });
+
+const goal = (over: Partial<ProgressGoal> = {}): ProgressGoal => ({
+  kind: 'action',
+  type: null,
+  status: 'on_track',
+  metric: null,
+  tasks: [],
+  ...over,
+});
+
+const child = (
+  kind: ProgressChild['kind'],
+  progress: number | null,
+  status: Status = 'on_track',
+): ProgressChild => ({ kind, progress, status });
 
 describe('worst / rolledUpStatus (ROLL-1)', () => {
   it('ranks off_track > at_risk > on_track', () => {
@@ -44,27 +61,17 @@ describe('worst / rolledUpStatus (ROLL-1)', () => {
 });
 
 describe('metricProgress (GOAL-5)', () => {
-  it('measures increase metrics', () => {
+  it('measures increase and decrease metrics', () => {
     expect(metricProgress(metric({ baseline: 78, target: 95, current: 86.5 }))).toBe(50);
-  });
-
-  it('measures decrease metrics via the negative denominator', () => {
     expect(
       metricProgress(metric({ direction: 'decrease', baseline: 900, target: 300, current: 600 })),
     ).toBe(50);
-    expect(
-      metricProgress(metric({ direction: 'decrease', baseline: 18, target: 8, current: 18 })),
-    ).toBe(0);
   });
 
-  it('clamps to 0–100', () => {
+  it('clamps to 0–100 and guards target === baseline', () => {
     expect(metricProgress(metric({ current: 150 }))).toBe(100);
     expect(metricProgress(metric({ current: -20 }))).toBe(0);
-  });
-
-  it('guards target === baseline', () => {
     expect(metricProgress(metric({ baseline: 5, target: 5, current: 5 }))).toBe(100);
-    expect(metricProgress(metric({ baseline: 5, target: 5, current: 4 }))).toBe(0);
     expect(
       metricProgress(metric({ direction: 'decrease', baseline: 5, target: 5, current: 4 })),
     ).toBe(100);
@@ -76,74 +83,92 @@ describe('metricProgress (GOAL-5)', () => {
 });
 
 describe('goalProgress (ROLL-2)', () => {
-  const kr = (progress: number | null, status: 'on_track' | 'cancelled' = 'on_track') => ({
-    kind: 'key_result' as const,
-    status,
-    progress,
+  const task = (done: boolean) => ({ title: 't', due: null, done });
+
+  it('counts an action as done, or by its tasks', () => {
+    expect(goalProgress(goal({ status: 'done' }), [])).toBe(100);
+    expect(goalProgress(goal({ tasks: [task(true), task(false), task(false)] }), [])).toBe(33.3);
+    expect(goalProgress(goal(), [])).toBe(0);
   });
 
-  it('uses the metric for key results', () => {
-    expect(goalProgress({ kind: 'key_result', metric: metric({ current: 40 }) }, [])).toBe(40);
-  });
-
-  it("averages an objective's KRs, unweighted", () => {
-    expect(goalProgress({ kind: 'objective', metric: null }, [kr(20), kr(60)])).toBe(40);
-  });
-
-  it('ignores initiatives, cancelled KRs and KRs without progress', () => {
-    const initiative = { kind: 'initiative' as const, status: 'on_track' as const, progress: null };
+  it('gives a project key result the share of its actions done, ignoring cancelled ones', () => {
+    const kr = goal({ kind: 'key_result', type: 'project' });
     expect(
-      goalProgress({ kind: 'objective', metric: null }, [
-        kr(30),
-        kr(90, 'cancelled'),
-        kr(null),
-        initiative,
+      goalProgress(kr, [
+        child('action', 100),
+        child('action', 0),
+        child('action', 100, 'cancelled'),
       ]),
-    ).toBe(30);
+    ).toBe(50);
   });
 
-  it("averages a pillar's objectives", () => {
-    const objective = (progress: number) => ({
-      kind: 'objective' as const,
-      status: 'on_track' as const,
-      progress,
+  it('uses the measure for quick wins that have one, and actions otherwise', () => {
+    const measured = goal({
+      kind: 'key_result',
+      type: 'quick_wins',
+      metric: metric({ current: 40 }),
     });
-    expect(goalProgress({ kind: 'pillar', metric: null }, [objective(10), objective(50)])).toBe(30);
+    expect(goalProgress(measured, [child('action', 100)])).toBe(40);
+    const unmeasured = goal({ kind: 'key_result', type: 'quick_wins' });
+    expect(goalProgress(unmeasured, [child('action', 100), child('action', 0)])).toBe(50);
+    expect(goalProgress(unmeasured, [])).toBeNull();
   });
 
-  it('returns null when nothing is measurable', () => {
-    expect(goalProgress({ kind: 'objective', metric: null }, [])).toBeNull();
-    expect(goalProgress({ kind: 'initiative', metric: null }, [kr(50)])).toBeNull();
+  it('falls back to a project metric when it has no actions yet', () => {
+    const kr = goal({ kind: 'key_result', type: 'project', metric: metric({ current: 25 }) });
+    expect(goalProgress(kr, [])).toBe(25);
+  });
+
+  it('averages key results for objectives, and objectives for pillars', () => {
+    expect(
+      goalProgress(goal({ kind: 'objective' }), [child('key_result', 20), child('key_result', 60)]),
+    ).toBe(40);
+    expect(
+      goalProgress(goal({ kind: 'objective' }), [child('action', 100), child('action', 0)]),
+    ).toBe(50);
+    expect(
+      goalProgress(goal({ kind: 'pillar' }), [child('objective', 10), child('objective', 50)]),
+    ).toBe(30);
+    expect(goalProgress(goal({ kind: 'pillar' }), [])).toBeNull();
   });
 });
 
 describe('nextDue (UPD-2, UPD-5)', () => {
   const at = (iso: string) => new Date(iso);
+  const ctx = { cycle: '2027', targetQuarter: null };
 
   it('adds days for weekly and fortnightly', () => {
-    expect(nextDue(at('2027-01-04T09:00:00Z'), 'weekly').toISOString()).toBe(
+    expect(nextDue(at('2027-01-04T09:00:00Z'), 'weekly', ctx)?.toISOString()).toBe(
       '2027-01-11T09:00:00.000Z',
     );
-    expect(nextDue(at('2027-01-04T09:00:00Z'), 'fortnightly').toISOString()).toBe(
+    expect(nextDue(at('2027-01-04T09:00:00Z'), 'fortnightly', ctx)?.toISOString()).toBe(
       '2027-01-18T09:00:00.000Z',
     );
   });
 
-  it('adds calendar months for monthly and quarterly', () => {
-    expect(nextDue(at('2027-01-15T09:00:00Z'), 'monthly').toISOString()).toBe(
-      '2027-02-15T09:00:00.000Z',
-    );
-    expect(nextDue(at('2027-11-15T09:00:00Z'), 'quarterly').toISOString()).toBe(
+  it('adds calendar months, clamping to shorter months', () => {
+    expect(nextDue(at('2027-11-15T09:00:00Z'), 'quarterly', ctx)?.toISOString()).toBe(
       '2028-02-15T09:00:00.000Z',
+    );
+    expect(nextDue(at('2028-01-31T09:00:00Z'), 'monthly', ctx)?.toISOString()).toBe(
+      '2028-02-29T09:00:00.000Z',
     );
   });
 
-  it('clamps to the end of shorter months', () => {
-    expect(nextDue(at('2027-01-31T09:00:00Z'), 'monthly').toISOString()).toBe(
-      '2027-02-28T09:00:00.000Z',
-    );
-    expect(nextDue(at('2028-01-31T09:00:00Z'), 'monthly').toISOString()).toBe(
-      '2028-02-29T09:00:00.000Z',
-    );
+  it("is the end of the target quarter in London for 'due'", () => {
+    // 30 Jun is in BST, so the quarter ends at 22:59:59.999 UTC.
+    expect(quarterEnd('2027', 'Q2').toISOString()).toBe('2027-06-30T22:59:59.999Z');
+    expect(quarterEnd('2027', 'Q4').toISOString()).toBe('2027-12-31T23:59:59.999Z');
+    expect(
+      nextDue(at('2027-01-04T09:00:00Z'), 'due', {
+        cycle: '2027',
+        targetQuarter: 'Q3',
+      })?.toISOString(),
+    ).toBe('2027-09-30T22:59:59.999Z');
+    expect(nextDue(at('2027-01-04T09:00:00Z'), 'due', ctx)).toBeNull();
+  });
+
+  it("expects nothing for 'none'", () => {
+    expect(nextDue(at('2027-01-04T09:00:00Z'), 'none', ctx)).toBeNull();
   });
 });

@@ -9,10 +9,10 @@ import type { Goal } from './types.js';
 type GoalDoc = Omit<Goal, 'id'>;
 
 /**
- * Recomputes a goal's rolled-up status, progress and (when unset or reset) next due date from
- * its own fields and its children. Writes only when something changed: that is the loop guard.
+ * Recomputes a goal's rolled-up status, progress and next due date from its own fields and its
+ * children. All three are deterministic, so writing only when something changed is the loop guard.
  */
-async function recompute(goalId: string, resetDue = false): Promise<void> {
+async function recompute(goalId: string): Promise<void> {
   const ref = db.doc(`goals/${goalId}`);
   await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
@@ -28,11 +28,16 @@ async function recompute(goalId: string, resetDue = false): Promise<void> {
       children.map((c) => c.rolledUpStatus),
     );
     if (rolled !== goal.rolledUpStatus) patch.rolledUpStatus = rolled;
-    const progress = goalProgress(goal, children);
+
+    const progress = goalProgress({ ...goal, tasks: goal.tasks ?? [] }, children);
     if (progress !== goal.progress) patch.progress = progress;
-    if ((resetDue || !goal.nextUpdateDue) && goal.createdAt) {
+
+    if (goal.createdAt) {
       const from = (goal.lastUpdateAt ?? goal.createdAt).toDate();
-      patch.nextUpdateDue = Timestamp.fromDate(nextDue(from, goal.cadence));
+      const due = nextDue(from, goal.cadence, goal);
+      if ((due?.getTime() ?? null) !== (goal.nextUpdateDue?.toMillis() ?? null)) {
+        patch.nextUpdateDue = due ? Timestamp.fromDate(due) : null;
+      }
     }
     if (Object.keys(patch).length) tx.update(ref, patch);
   });
@@ -58,7 +63,7 @@ export const onGoalWritten = onDocumentWritten('goals/{goalId}', async (event) =
   if (!after) return; // goals are cancelled, never deleted
   const goalId = event.params.goalId;
 
-  await recompute(goalId, !!before && before.cadence !== after.cadence);
+  await recompute(goalId);
 
   // Changes to this goal's roll-up inputs ripple up: the parent's write re-triggers this
   // function for the parent, and so on to the root.

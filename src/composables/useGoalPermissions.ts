@@ -1,7 +1,7 @@
 import { storeToRefs } from 'pinia';
 import { useAuthStore } from '@/stores/auth.store';
 import type { Goal, GoalKind } from '@/types/goal';
-import { CHILD_KINDS } from '@/utils/goalKinds';
+import { CHILD_KINDS } from '@/utils/hierarchy';
 
 /** UI mirror of the goal rules (GOAL-2) so we only offer actions that will succeed; rules still decide. */
 export function useGoalPermissions() {

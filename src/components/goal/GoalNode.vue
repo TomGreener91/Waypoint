@@ -32,8 +32,18 @@
       />
     </span>
     <span class="muted hidden w-24 shrink-0 sm:inline">{{ KIND_LABELS[goal.kind] }}</span>
-    <span class="text-text-main min-w-0 flex-1 truncate" :class="{ 'font-semibold': level === 1 }">
-      {{ goal.title }}
+    <span
+      class="text-text-main flex min-w-0 flex-1 items-center gap-1.5"
+      :class="{ 'font-semibold': level === 1 }"
+    >
+      <span class="truncate">{{ goal.title }}</span>
+      <span
+        v-if="goal.roadmapLinks.length"
+        class="text-primary border-primary/40 bg-primary/10 inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-0.5 text-[11px] font-medium not-italic"
+        title="Delivers a roadmap stage"
+      >
+        <AppIcon name="map" :size="12" /> Roadmap
+      </span>
     </span>
     <!-- Fixed-width columns keep avatars, status and progress lined up on every row. -->
     <span class="flex w-16 shrink-0 justify-end -space-x-1.5">
@@ -65,7 +75,7 @@
   import ProgressBar from '@/components/goal/ProgressBar.vue';
   import StatusChip from '@/components/goal/StatusChip.vue';
   import type { Goal, UserProfile } from '@/types/goal';
-  import { KIND_LABELS, STATUS_LABELS } from '@/utils/goalKinds';
+  import { KIND_LABELS, STATUS_LABELS } from '@/utils/hierarchy';
 
   const props = defineProps<{
     goal: Goal;
@@ -93,7 +103,7 @@
     const progress = g.progress === null ? '' : `, ${Math.round(g.progress)}% progress`;
     const names = props.owners.map((o) => o?.name ?? 'unknown').join(' and ');
     const owners = names ? `, ${props.owners.length > 1 ? 'owners' : 'owner'} ${names}` : '';
-    const context = props.dimmed ? ', shown for context' : '';
+    const context = `${g.roadmapLinks.length ? ', on a roadmap' : ''}${props.dimmed ? ', shown for context' : ''}`;
     return `${KIND_LABELS[g.kind]}: ${g.title}, ${STATUS_LABELS[g.rolledUpStatus]}${progress}${owners}${context}`;
   });
 </script>

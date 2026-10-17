@@ -2,7 +2,7 @@ import { computed, type Ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import type { Goal, Team } from '@/types/goal';
 
-export const FILTER_KEYS = ['team', 'quarter', 'owner', 'status', 'tag'] as const;
+export const FILTER_KEYS = ['team', 'quarter', 'owner', 'status', 'type', 'tag'] as const;
 export type FilterKey = (typeof FILTER_KEYS)[number];
 
 /** VIEW-2: filters live in the URL query so filtered views can be shared; cancelled goals are hidden by default (GOAL-7). */
@@ -19,10 +19,12 @@ export function useGoalFilters(goals: Ref<Goal[]>) {
     return out;
   });
   const showCancelled = computed(() => route.query.cancelled === '1');
-  const active = computed(() => Object.keys(filters.value).length > 0);
+  /** Roadmap focus: only items that deliver a roadmap stage (plus their ancestors). */
+  const onRoadmap = computed(() => route.query.roadmap === '1');
+  const active = computed(() => Object.keys(filters.value).length > 0 || onRoadmap.value);
 
   /** Sets one filter (empty clears it); replaces history so Back leaves the page. */
-  function setFilter(key: FilterKey | 'cancelled', value: string): void {
+  function setFilter(key: FilterKey | 'cancelled' | 'roadmap', value: string): void {
     void router.replace({ query: { ...route.query, [key]: value || undefined, focus: undefined } });
   }
 
@@ -37,7 +39,9 @@ export function useGoalFilters(goals: Ref<Goal[]>) {
       (!f.quarter || g.targetQuarter === f.quarter) &&
       (!f.owner || g.ownerIds.includes(f.owner)) &&
       (!f.status || g.rolledUpStatus === f.status) &&
-      (!f.tag || g.tags.includes(f.tag))
+      (!f.tag || g.tags.includes(f.tag)) &&
+      (!f.type || g.type === f.type) &&
+      (!onRoadmap.value || g.roadmapLinks.length > 0)
     );
   };
 
@@ -62,6 +66,7 @@ export function useGoalFilters(goals: Ref<Goal[]>) {
   return {
     filters,
     showCancelled,
+    onRoadmap,
     active,
     setFilter,
     clear,

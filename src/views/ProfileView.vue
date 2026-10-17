@@ -47,7 +47,7 @@
   import { useAuthStore } from '@/stores/auth.store';
   import type { Team } from '@/types/goal';
   import { errorMessage } from '@/utils/errors';
-  import { TEAM_LABELS, TEAMS } from '@/utils/goalKinds';
+  import { TEAM_LABELS, TEAMS } from '@/utils/hierarchy';
 
   const authStore = useAuthStore();
   const { profile, isAdmin } = storeToRefs(authStore);
