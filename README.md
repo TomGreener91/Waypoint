@@ -1,6 +1,6 @@
 # Waypoint
 
-Strategy, goals and progress tracking for the Dev and UX teams: a goal tree (pillar → objective → key result → initiative), regular updates with comments, and automatic status roll-up. Vue 3 + TypeScript + Vite + Pinia + Tailwind 4 on Firebase.
+Strategy, goals and progress tracking for the Dev and UX teams: a goal tree (pillar → objective → key result → action, with tasks on actions), staged roadmaps the strategy links into, regular updates with comments, and automatic status and progress roll-up. Vue 3 + TypeScript + Vite + Pinia + Tailwind 4 on Firebase.
 
 - Product and scope: [docs/PRD.md](docs/PRD.md)
 - Requirements: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md)
@@ -76,14 +76,14 @@ The Auth emulator accepts made-up Google accounts. No real Google sign-in happen
 
 Quickest: in development mode the login page has **Development only: sign in as** buttons for the seeded accounts and an outsider (to see Access denied). One click, no popup. They use the Auth emulator and are left out of production builds.
 
-Or click **Sign in with Google**. The emulator's popup lists existing fake accounts: the seed creates `head.of.dev`, `dev.lead`, `head.of.ux` and `ux.lead` `@company.com`. Pick one, or choose **Add new account** and enter an email on the allowed domain (currently the placeholder `company.com`).
+Or click **Sign in with Google**. The emulator's popup lists existing fake accounts: the seed creates `head.of.dev` and `head.of.ux` `@company.com` (pillar owners) and an `unassigned@company.com` placeholder that owns everything else until the review assigns owners. The dev-only buttons on the sign-in page also create `dev.lead` and `ux.lead`. Pick one, or choose **Add new account** and enter an email on the allowed domain (currently the placeholder `company.com`).
 
 Security Rules only let in verified emails on the company domain. Anyone else sees **Access denied** (AUTH-2): try **Add new account** with a `@gmail.com` address.
 
 What each account can do:
 
 - **Admin**: create pillars and objectives, and edit anything.
-- **Owner or contributor of a goal**: edit it, and add key results or initiatives under it.
+- **Owner or contributor of a goal**: edit it, tick its tasks, and add key results or actions under it.
 - **Everyone else on the domain**: read everything.
 
 ### Making a user an admin

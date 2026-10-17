@@ -10,49 +10,58 @@ IDs are referenced from `BACKLOG.md` and commit messages. **M** = MVP milestone 
 | ------ | -------------------------- | ---------------------------------------------------------------------------------------------------------------------- | --- |
 | AUTH-1 | Sign in with Google        | Unauthenticated users are redirected to `/login`; Google popup sign-in returns them to the page they requested         | M1  |
 | AUTH-2 | Restrict to company domain | Users outside the allowed domain(s) see "Access denied" and can read nothing (enforced in Security Rules, not only UI) | M1  |
-| AUTH-3 | User profile               | On first sign-in a `users/{uid}` doc is created with name, email, photo, `team: null`; user can set their team         | M1  |
+| AUTH-3 | User profile               | On first sign-in a `users/{uid}` doc is created with name, email, photo and `teams: []`; users pick any of their teams | M1  |
 | AUTH-4 | Roles                      | `admin` is a custom claim, set via an admin-only script or callable; everyone else is `member`                         | M1  |
 
 ### Goals (GOAL)
 
-| ID     | Requirement    | Acceptance criteria                                                                                                                                                                                | M/L |
-| ------ | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
-| GOAL-1 | Goal kinds     | `pillar`, `objective`, `key_result`, `initiative`. Allowed parents: pillar → none; objective → pillar; key_result → objective; initiative → objective or key_result                                | M1  |
-| GOAL-2 | Create/edit    | Admins create pillars and objectives. Owners and admins create children under goals they own. Required fields: title, kind, owner, team, cycle                                                     | M1  |
-| GOAL-3 | Fields         | title, description (plain text in MVP; Markdown later), owner, contributors, team (`dev`/`ux`/`both`), cycle (e.g. `2027`), target quarter, tags, links                                            | M1  |
-| GOAL-4 | Status         | One of `on_track`, `at_risk`, `off_track`, `done`, `paused`, `cancelled`; default `on_track`. After creation, status changes **only** via an update (UPD-1), so every change has a reason attached | M1  |
-| GOAL-5 | Measurable KRs | `key_result` requires a metric: unit, direction (`increase`/`decrease`), baseline, target, current. Progress % = (current − baseline)/(target − baseline), clamped 0–100                           | M1  |
-| GOAL-6 | Links          | Add/remove links of type `jira`, `github`, `doc`, `other` with a label; open in a new tab                                                                                                          | M1  |
-| GOAL-7 | Move/archive   | Re-parent a goal (respecting GOAL-1). Cancelled goals are hidden from the default views but never deleted                                                                                          | M2  |
-| GOAL-8 | Bulk seed      | `npm run seed -- seed/strategy-2027.yaml` creates the full tree; it is idempotent via a `slug` per goal                                                                                            | M2  |
+| ID     | Requirement  | Acceptance criteria                                                                                                                                                                                                                                                                                                                                                             | M/L |
+| ------ | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| GOAL-1 | Levels       | `pillar` → `objective` → `key_result` → `action`, defined once in `src/utils/hierarchy.ts` (mirrored in the rules). Parents: objective → pillar; key_result → objective; action → key_result or objective. Tasks are a checklist on an action, not a level                                                                                                                      | M1  |
+| GOAL-2 | Create/edit  | Admins create pillars and objectives. Owners, contributors and admins create key results and actions under goals they edit. Required: title, kind, 1 to 5 owners, at least one team, cycle                                                                                                                                                                                      | M1  |
+| GOAL-3 | Fields       | title, outline `code` (e.g. 2.3.1.4), `type` (key results: `project` or `quick_wins`), `criteria` (named per level: Outcome by December, Measure, How we know, What the business sees), notes, owners, contributors, teams (any of Dev, UX, UI, Visualisation, PM, AM, Motion), cycle, target quarter, `effortDays` (projects; Small < 8, Medium 8–20, Major > 20), tags, links | M1  |
+| GOAL-4 | Status       | One of `on_track`, `at_risk`, `off_track`, `done`, `paused`, `cancelled`; default `on_track`. After creation, status changes **only** via an update (UPD-1), so every change has a reason attached                                                                                                                                                                              | M1  |
+| GOAL-5 | Measures     | A key result may track a metric: unit, direction (`increase`/`decrease`), baseline, target, current. Metric progress = (current − baseline)/(target − baseline), clamped 0–100. Optional, because many baselines are only set in Q1                                                                                                                                             | M1  |
+| GOAL-6 | Links        | Add/remove links of type `jira`, `github`, `doc`, `other` with a label; open in a new tab                                                                                                                                                                                                                                                                                       | M1  |
+| GOAL-7 | Move/archive | Re-parent a goal (respecting GOAL-1). Cancelled goals are hidden from the default views but never deleted                                                                                                                                                                                                                                                                       | M2  |
+| GOAL-8 | Bulk seed    | `npm run seed -- seed/strategy-2027.yaml` creates the full tree and roadmaps; it is idempotent via a `slug` per goal and roadmap, and keeps ticked tasks                                                                                                                                                                                                                        | M2  |
+| GOAL-9 | Tasks        | An action holds up to 30 tasks (title, due month, done). Editors tick them on the goal page; the action's progress is the share done                                                                                                                                                                                                                                            | M2  |
 
 ### Updates (UPD)
 
-| ID    | Requirement  | Acceptance criteria                                                                                                                                   | M/L |
-| ----- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
-| UPD-1 | Post update  | Owner/contributor/admin posts: status (required), metric value (KRs), summary (required, ≤ 500 chars), risks, decisions, learnings                    | M2  |
-| UPD-2 | Side effects | A Function, on update create, sets the goal's `status`, `metric.current` (if given), `lastUpdateAt`, and moves `nextUpdateDue` forward by the cadence | M2  |
-| UPD-3 | Timeline     | Goal page shows updates newest first, with a status chip, value delta and author                                                                      | M2  |
-| UPD-4 | Immutability | Updates cannot be edited after 24h or deleted (Security Rules)                                                                                        | M2  |
-| UPD-5 | Cadence      | Per goal: `weekly`, `fortnightly`, `monthly`, `quarterly`. Defaults: objective = monthly; KR and initiative = fortnightly                             | M2  |
+| ID    | Requirement  | Acceptance criteria                                                                                                                                                                                                          | M/L |
+| ----- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| UPD-1 | Post update  | Owner/contributor/admin posts: status (required), metric value (goals with a metric), summary (required, ≤ 500 chars), risks, decisions, learnings                                                                           | M2  |
+| UPD-2 | Side effects | A Function, on update create, sets the goal's `status`, `metric.current` (if given), `lastUpdateAt`, and moves `nextUpdateDue` forward by the cadence                                                                        | M2  |
+| UPD-3 | Timeline     | Goal page shows updates newest first, with a status chip, value delta and author                                                                                                                                             | M2  |
+| UPD-4 | Immutability | Updates cannot be edited after 24h or deleted (Security Rules)                                                                                                                                                               | M2  |
+| UPD-5 | Cadence      | Per goal: `weekly`, `fortnightly`, `monthly`, `quarterly`, `due` (once, by the end of its target quarter) or `none` (rolls up). Defaults: action = due; project KR = fortnightly; quick-wins KR, objective and pillar = none | M2  |
 
 ### Roll-up (ROLL)
 
 | ID     | Requirement        | Acceptance criteria                                                                                                                                                                                                                                                                                            | M/L |
 | ------ | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
 | ROLL-1 | Status roll-up     | `rolledUpStatus` = the worst of its own status and its active children's rolled-up statuses (`off_track` > `at_risk` > `on_track`; `done`, `paused` and `cancelled` are ignored). A goal that is itself `done`, `paused` or `cancelled` keeps that status. Recomputed server-side up to the root on any change | M2  |
-| ROLL-2 | Progress roll-up   | An objective's `progress` = mean of its KRs' progress (unweighted); a pillar's = mean of its objectives'. Cancelled children are excluded                                                                                                                                                                      | M2  |
+| ROLL-2 | Progress roll-up   | Action: 100 when done, else the share of tasks done. Key result: its metric for quick wins with a metric, otherwise the mean of its actions (falling back to the metric). Objective: mean of its key results (else its actions). Pillar: mean of its objectives. Unweighted; cancelled children are excluded   | M2  |
 | ROLL-3 | Client can't write | Roll-up fields are only writable by Functions                                                                                                                                                                                                                                                                  | M2  |
 
 ### Views (VIEW)
 
-| ID     | Requirement    | Acceptance criteria                                                                                                     | M/L |
-| ------ | -------------- | ----------------------------------------------------------------------------------------------------------------------- | --- |
-| VIEW-1 | Strategy tree  | Collapsible tree for the selected cycle, each node showing kind, title, owner avatar, rolled-up status and progress bar | M1  |
-| VIEW-2 | Filters        | Team, quarter, owner, status, tag. Filter state is kept in the URL query so views are shareable                         | M2  |
-| VIEW-3 | Goal page      | Details, metric chart (value over time from updates), links, children, update timeline                                  | M2  |
-| VIEW-4 | Attention view | Goals that are `at_risk`/`off_track` or have an overdue update, grouped by owner                                        | M2  |
-| VIEW-5 | My goals       | Goals I own or contribute to, with due update dates                                                                     | M2  |
+| ID     | Requirement    | Acceptance criteria                                                                                                                                                                          | M/L |
+| ------ | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| VIEW-1 | Strategy tree  | Collapsible outline for the cycle, sorted by code: code, title, type and effort, roadmap mark, owners, rolled-up status and progress. Opens to pillars and objectives; pillar overview above | M1  |
+| VIEW-2 | Filters        | Team, quarter, owner, status, type, tag, and "on a roadmap" focus. Filter state is kept in the URL query so views are shareable                                                              | M2  |
+| VIEW-3 | Goal page      | Criteria, notes, roadmap stages it delivers, tasks, metric chart, children, links, details and the update timeline                                                                           | M2  |
+| VIEW-4 | Attention view | Goals that are `at_risk`/`off_track` or have an overdue update, grouped as projects, quick wins, actions, then objectives and pillars                                                        | M2  |
+| VIEW-6 | Roadmaps       | Each roadmap shows its stages in order along a route, with stage items and the strategy items that deliver each stage                                                                        | M3  |
+| VIEW-5 | My goals       | Goals I own or contribute to, with due update dates                                                                                                                                          | M2  |
+
+### Roadmaps (ROAD)
+
+| ID     | Requirement | Acceptance criteria                                                                                                                                          | M/L |
+| ------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --- |
+| ROAD-1 | Roadmaps    | The team's own roadmaps (title, description, owners, up to 20 stages with a horizon of now, next or later, and items). Admins create; admins and owners edit | M3  |
+| ROAD-2 | Links       | A strategy item links to up to three roadmap stages, e.g. "complete stage 1 of the Unreal framework roadmap"; the stage shows what that means                | M3  |
 
 ### Comments (COM)
 

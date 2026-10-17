@@ -27,7 +27,7 @@ Outcome: sign in and browse the 2027 tree seeded from YAML.
 | `set-admin.ts` script                                                              | AUTH-4                 | ✓    |
 | Types + `goals.service` cycle listener + `goals.store`                             | GOAL-3                 | ✓    |
 | `useGoalTree` + `TreeView` with `GoalNode`, `StatusChip`, `ProgressBar`            | VIEW-1                 | ✓    |
-| Admin: create/edit pillar and objective (`GoalForm`); owner: create KR/initiative  | GOAL-1, GOAL-2, GOAL-5 | ✓    |
+| Admin: create/edit pillar and objective (`GoalForm`); owner: create KR/action      | GOAL-1, GOAL-2, GOAL-5 | ✓    |
 | Links editor on `GoalForm`                                                         | GOAL-6                 | ✓    |
 | `firestore.rules` v1 + `tests/rules.test.ts` (read, create, server-key protection) | NFR-1                  | ✓    |
 | Keyboard navigation for the tree (arrow keys, `aria-expanded`)                     | NFR-3                  | ✓    |
@@ -62,7 +62,11 @@ Outcome: the team uses Waypoint as the source of truth for the 2027 strategy. No
 | CI: run rules and roll-up tests against the emulators                      | NFR-1, NFR-8    | ✓                         |
 | CI: deploy rules, indexes and Functions on releases from `main` (gated)    | NFR-8           | ✓ (unverified until live) |
 | Create the real Firebase project, secrets and Blaze plan (see M0)          | NFR-8           | deferred (local-only)     |
-| Seed the real 2027 strategy; onboard Dev and UX leads                      | Success metrics | needs the team            |
+| Hierarchy rethink: `LEVELS` config, actions, types, codes, tasks, effort   | GOAL-1, 3, 9    | ✓                         |
+| Roadmaps with stages; strategy items link to stages                        | ROAD-1, ROAD-2  | ✓                         |
+| Seed the 2027 strategy document (6 pillars to 204 actions, 3 roadmaps)     | GOAL-8          | ✓                         |
+| Visual redesign: survey-chart look, roadmap route, pillar overview         | NFR-3, VIEW-6   | ✓                         |
+| Assign owners in review; onboard Dev and UX leads                          | Success metrics | needs the team            |
 
 ## M4+: Later
 

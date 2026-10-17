@@ -26,12 +26,26 @@ No notifications or email: Waypoint is the source of truth, and overdue updates 
 
 One `goals` collection holds every node of the tree, so a whole cycle loads in **one query** (`where('cycle','==','2027')`) and the tree is built client-side.
 
+### The hierarchy
+
+The levels are defined once, in `src/utils/hierarchy.ts` (`LEVELS`), and everything else (forms, labels, child kinds, the seed checks, sorting) derives from that config. `firestore.rules` mirrors the parents and types in `parentKindOk` and `typeOk`.
+
+| Level      | Sits under            | Type                    | Criteria label         | Extras                    |
+| ---------- | --------------------- | ----------------------- | ---------------------- | ------------------------- |
+| Pillar     | (top)                 |                         | Outcome by December    |                           |
+| Objective  | pillar                |                         | Measure                |                           |
+| Key result | objective             | `project`, `quick_wins` | How we know            | optional metric; effort   |
+| Action     | key result, objective |                         | What the business sees | task checklist (up to 30) |
+
+Every node carries an outline `code` (2.3.1.4 = pillar 2, objective 3, key result 1, action 4); siblings sort by it. Projects carry rough `effortDays` (size: Small < 8, Medium 8–20, Major > 20). Adding a level or a type is a change to `LEVELS`, the rules and the types, not to the views.
+
 ```ts
 // src/types/goal.ts (functions/src/types.ts mirrors this; keep in sync)
-export type GoalKind = 'pillar' | 'objective' | 'key_result' | 'initiative';
-export type Team = 'dev' | 'ux' | 'both';
+export type GoalKind = 'pillar' | 'objective' | 'key_result' | 'action';
+export type GoalType = 'project' | 'quick_wins';
+export type Team = 'dev' | 'ux' | 'ui' | 'vis' | 'pm' | 'am' | 'motion';
 export type Status = 'on_track' | 'at_risk' | 'off_track' | 'done' | 'paused' | 'cancelled';
-export type Cadence = 'weekly' | 'fortnightly' | 'monthly' | 'quarterly';
+export type Cadence = 'weekly' | 'fortnightly' | 'monthly' | 'quarterly' | 'due' | 'none';
 
 export interface Metric {
   unit: string; // '%', 'ms', 'count', 'score'
@@ -47,23 +61,40 @@ export interface GoalLink {
   label: string;
 }
 
+export interface GoalTask {
+  title: string;
+  due: string | null; // 'YYYY-MM'
+  done: boolean;
+}
+
+export interface RoadmapLink {
+  roadmapId: string;
+  stageId: string;
+}
+
 export interface Goal {
   id: string;
   slug: string; // stable key for seeding/export
   cycle: string; // '2027'
   kind: GoalKind;
+  type: GoalType | null; // key results only
+  code: string; // outline id, e.g. '2.3.1'
   parentId: string | null;
   ancestorIds: string[]; // root → parent; for subtree queries
   title: string;
-  description: string;
-  ownerId: string;
+  description: string; // notes
+  criteria: string; // success criteria; label depends on the level
+  ownerIds: string[]; // 1–5
   contributorIds: string[];
-  team: Team;
+  teams: Team[];
   targetQuarter: 'Q1' | 'Q2' | 'Q3' | 'Q4' | null;
+  effortDays: number | null; // projects
   tags: string[];
   links: GoalLink[];
   cadence: Cadence;
-  metric: Metric | null; // required for key_result
+  metric: Metric | null; // optional, key results only
+  tasks: GoalTask[]; // actions only
+  roadmapLinks: RoadmapLink[]; // up to 3
   // ── server-written only ──
   status: Status; // set by updates after create
   rolledUpStatus: Status;
@@ -75,8 +106,11 @@ export interface Goal {
 ```
 
 ```text
-users/{uid}                       name, email, photoURL, team
+users/{uid}                       name, email, photoURL, teams
 goals/{goalId}                    Goal
+roadmaps/{roadmapId}              slug, cycle, title, description, ownerIds,
+                                  stages[{ id, name, horizon: now|next|later|null, description,
+                                           items[{ title, notes }] }]   (ROAD-1; one query per cycle)
 goals/{goalId}/updates/{id}       authorId, status, value?, summary, risks, decisions, learnings, createdAt
 goals/{goalId}/comments/{id}      updateId, authorId, body, createdAt   (COM-1; one listener per goal page)
 ```
@@ -100,8 +134,8 @@ In a transaction:
 
 On every write, `recompute(goal)` in a transaction (goal + one query for its children):
 
-1. `rolledUpStatus = worst(own status, active children's rolledUpStatus)`, or the own status if that is `done`/`paused`/`cancelled`; `progress` = metric progress (KR), mean of KRs (objective) or of objectives (pillar), ignoring cancelled children.
-2. Fill `nextUpdateDue` (from `lastUpdateAt ?? createdAt` + cadence) when it's missing or the cadence changed.
+1. `rolledUpStatus = worst(own status, active children's rolledUpStatus)`, or the own status if that is `done`/`paused`/`cancelled`; `progress` from `goalProgress` (ROLL-2): an action's tasks, a key result's actions or metric, the mean of an objective's key results and of a pillar's objectives, ignoring cancelled children.
+2. Set `nextUpdateDue` from `lastUpdateAt ?? createdAt` and the cadence: `due` means the end of the target quarter (London time), `none` means no date.
 3. Write only if something changed: this is the loop guard.
 
 When `status`, `rolledUpStatus`, `progress` or `parentId` changed (or the goal is new), also recompute the parent (and the old parent after a move). The parent's write re-triggers the function for the parent, so changes ripple up to the root. After a move, the function rewrites the descendants' `ancestorIds` (GOAL-7).
@@ -121,21 +155,22 @@ export const metricProgress = (m: Metric): number =>
 
 ### Scripts (`scripts/`, run with `tsx` and `firebase-admin`)
 
-| Script                 | Purpose                                                              |
-| ---------------------- | -------------------------------------------------------------------- |
-| `seed.ts <file.yaml>`  | Upsert a cycle from YAML, keyed by `slug`, resolving owners by email |
-| `export.ts <cycle>`    | Write the cycle back out to YAML (round-trips with seed)             |
-| `set-admin.ts <email>` | Set the `admin: true` custom claim                                   |
+| Script                 | Purpose                                                                                                                   |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `seed.ts <file.yaml>`  | Upsert a cycle's roadmaps and goals from YAML, keyed by `slug`, resolving people by email; ticked tasks survive a re-seed |
+| `export.ts <cycle>`    | Write the cycle back out to YAML (round-trips with seed)                                                                  |
+| `set-admin.ts <email>` | Set the `admin: true` custom claim                                                                                        |
 
 ## Security rules
 
 `firestore.rules` is the source of truth; every rule has a test in `tests/rules.test.ts` (NFR-1). In short:
 
 - **Members** (verified email on the company domain) read everything; nobody else reads anything (AUTH-2).
-- **Users** create and edit only their own profile; only `name`, `photoURL` and `team` change after creation (AUTH-3).
-- **Goals**: admins create pillars and objectives; owners and contributors add KRs and initiatives under goals they edit (GOAL-2). Shape, parent kinds and ancestors are validated (GOAL-1, GOAL-3, GOAL-5). Server fields start at fixed defaults and are never client-written afterwards (ROLL-3). `slug`, `cycle` and `kind` are fixed; moves follow the create rules under the new parent (GOAL-7). Never deleted.
+- **Users** create and edit only their own profile; only `name`, `photoURL` and `teams` change after creation (AUTH-3).
+- **Goals**: admins create pillars and objectives; owners and contributors add key results and actions under goals they edit (GOAL-2). Shape, parent kinds, types, owners (who must exist), teams, tasks and roadmap links (to roadmaps that exist) are validated (GOAL-1, GOAL-3, GOAL-5, GOAL-9, ROAD-2). Server fields start at fixed defaults and are never client-written afterwards (ROLL-3). `slug`, `cycle` and `kind` are fixed; moves follow the create rules under the new parent (GOAL-7). Never deleted.
 - **Updates**: editors post; status and value are fixed once posted; the author can reword for 24h; never deleted (UPD-1, UPD-4).
 - **Comments**: any member comments on an existing update; authors can delete their own within 24h; no edits (COM-1).
+- **Roadmaps**: admins create; admins and the roadmap's owners edit; never deleted, because goals link to their stages (ROAD-1).
 - Everything else is denied.
 
 ## Frontend structure
@@ -148,10 +183,13 @@ src/
     firebase.ts              init app/auth/db; emulators in development mode
     auth.service.ts          Google popup sign-in, admin claim
     users.service.ts         profiles
-    goals.service.ts         cycle listener, create/edit/move
+    goals.service.ts         cycle listener, create/edit/move, task ticks
     updates.service.ts       post/reword updates, timeline and comment listeners
+    roadmaps.service.ts      roadmap listener, create/edit
   stores/
-    auth.store.ts  users.store.ts  goals.store.ts
+    auth.store.ts  users.store.ts  goals.store.ts  roadmaps.store.ts
+  utils/
+    hierarchy.ts             LEVELS config, labels, sorting, outline codes
   composables/
     useGoalTree.ts           flat list → tree
     useGoalFilters.ts        filters synced to the route query (VIEW-2)
@@ -159,10 +197,11 @@ src/
     …                        one composable per view/form with more than ~50 lines of logic
   types/goal.ts
   views/
-    LoginView.vue  TreeView.vue  GoalView.vue  GoalEditView.vue
-    AttentionView.vue  MyGoalsView.vue  ProfileView.vue
+    LoginView.vue  TreeView.vue  GoalView.vue  GoalEditView.vue  RoadmapsView.vue
+    RoadmapEditView.vue  AttentionView.vue  MyGoalsView.vue  ProfileView.vue
   components/goal/
-    GoalNode.vue  StatusChip.vue  ProgressBar.vue  GoalForm.vue  GoalLinksEditor.vue
+    GoalNode.vue  PillarOverview.vue  StatusChip.vue  ProgressBar.vue  GoalForm.vue
+    GoalTasksEditor.vue  GoalRoadmapLinksEditor.vue  GoalRoadmapPanel.vue
     UpdateForm.vue  UpdateTimeline.vue  CommentThread.vue  MetricSparkline.vue  …
 functions/src/
   index.ts  admin.ts  rollup.ts  cadence.ts  updates.ts  goals.ts  types.ts
@@ -197,6 +236,13 @@ The template's CSP blocks Firebase. Add:
 | 5   | Comments live per goal, keyed by `updateId` | One listener per goal page instead of one per update        | Comments need to exist without an update           |
 | 6   | No chart, Markdown or UI-kit libs in MVP    | Inline-SVG sparkline and plain text are enough              | Descriptions need rich formatting                  |
 | 7   | Types duplicated between app and functions  | Avoids a shared package and build tooling for ~40 lines     | Shared logic grows beyond types                    |
+| 8   | Levels defined in one config (`LEVELS`)     | Deeper or differently classified levels are a config change | Levels need per-team or per-cycle variations       |
+| 9   | Tasks are a checklist, not a level          | Steps inside an action don't need owners, status or updates | Tasks need their own owners or history             |
+| 10  | Self-hosted fonts (`@fontsource`)           | A crafted look without a CDN; the CSP allows only `'self'`  | Bundle size matters more than the type             |
+
+## Visual language
+
+A survey chart on a drafting table: warm paper (`paper`, `sheet`), ink (`ink`, `ink-2`), hairline `rule`s, and outline codes in IBM Plex Mono. One vermilion `accent` marks the route: roadmap links, the roadmap view and focus rings; buttons and progress stay ink so status colours stand out. Headings use Bricolage Grotesque, UI text Instrument Sans. Tokens live in `src/assets/main.css` (`@theme`, with a `.dark` "night chart" variant); shared classes are `page`, `page-head`, `card`, `tag`, `tag-route`, `code`, `btn-action`, `btn-quiet`, `btn-icon`, `field-*`, `form-section`, `choice-card`, `toggle-chip`. Status always pairs colour with an icon and text (NFR-3).
 
 ## Environments and deploy
 

@@ -32,15 +32,16 @@ A lightweight internal web app that turns the yearly strategy into **structured,
 ### MVP (Milestone 1–3)
 
 - Google sign-in restricted to the company domain
-- Goal tree: **Pillar → Objective → Key Result → Initiative**
-- Owners, contributors, team (Dev / UX / Both), target quarter, tags
-- Measurable KRs: unit, baseline, target, current value, progress %
+- Goal tree: **Pillar → Objective → Key result → Action**, with tasks as a checklist on each action. Key results are typed as projects (several weeks, named owner, protected days, rough effort) or quick wins. Every node has an outline code (2.3.1.4) and success criteria named for its level
+- Owners (up to five), contributors, teams (Dev, UX, UI, Visualisation, PM, AM, Motion), target quarter, tags
+- Optional measures on key results: unit, baseline, target, current value, progress %
+- Roadmaps: the team's own staged roadmaps (now, next, later); strategy items link to the stage they deliver
 - Status: On track / At risk / Off track / Done / Paused / Cancelled
 - Updates on a cadence (status, value, summary, risks, decisions, learnings), stored as an append-only timeline
 - Automatic status roll-up from children to parents (worst-case)
 - Links to Jira epics, GitHub repos/PRs and docs
 - Comments on updates
-- Views: strategy tree with filters (team, quarter, owner, status, tag), "needs attention" (at risk / overdue) and "my goals"
+- Views: strategy outline with filters (team, quarter, owner, status, type, tag, on a roadmap), roadmaps, "needs attention" (at risk / overdue, projects first) and "my goals"
 - Bulk seed of the 2027 strategy from a YAML file
 
 ### Later (Milestone 4+)
@@ -52,7 +53,7 @@ A lightweight internal web app that turns the yearly strategy into **structured,
 
 ### Non-goals
 
-- Task or sprint management (Jira/GitHub own this)
+- Task or sprint management beyond a short checklist per action (Jira/GitHub own this)
 - Notifications of any kind (email reminders, digests, Slack/Teams, following goals): Waypoint is the source of truth and the team checks it
 - Performance reviews or individual objectives
 - Multi-organisation / SaaS distribution
@@ -64,7 +65,7 @@ A lightweight internal web app that turns the yearly strategy into **structured,
 | --------------------------------------- | ------------------------------ |
 | 2027 strategy fully entered in Waypoint | 100% by end of Jan 2027        |
 | Updates posted on time                  | ≥ 80% of due updates per month |
-| Objectives with ≥ 1 measurable KR       | 100%                           |
+| Key results with a named owner          | 100% by end of Jan 2027        |
 | Google Doc retired as source of truth   | By end of Q1 2027              |
 
 ## 6. Assumptions and constraints
@@ -87,4 +88,5 @@ A lightweight internal web app that turns the yearly strategy into **structured,
 
 - Company email domain(s) to allow?
 - Who besides the Heads of Dev/UX should be admin?
-- Default update cadence: monthly for objectives, fortnightly for KRs and initiatives?
+- Default update cadence: actions once by their due quarter, project key results fortnightly, the rest roll up. Right for the team?
+- Owners for every action and key result (seeded as "Unassigned" until the review, decision 1).
