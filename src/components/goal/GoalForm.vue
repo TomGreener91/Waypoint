@@ -135,7 +135,7 @@
 
     <section class="form-section" aria-labelledby="sec-when">
       <h2 id="sec-when" class="form-section-title">When and how it's tracked</h2>
-      <div class="grid gap-4 sm:grid-cols-3">
+      <div class="grid gap-4 sm:grid-cols-[9rem_16rem_9rem]">
         <div>
           <label for="quarter" class="field-label">Due</label>
           <select id="quarter" v-model="form.targetQuarter.value" class="field-input">
@@ -182,7 +182,8 @@
       </div>
     </section>
 
-    <section v-if="form.level.tasks" class="form-section" aria-label="Tasks">
+    <section v-if="form.level.tasks" class="form-section" aria-labelledby="sec-tasks">
+      <h2 id="sec-tasks" class="form-section-title">Tasks</h2>
       <GoalTasksEditor v-model="form.tasks.value" :errors="errors" />
     </section>
 

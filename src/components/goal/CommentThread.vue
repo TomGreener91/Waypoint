@@ -1,23 +1,23 @@
 <template>
-  <div class="mt-3 border-s-2 border-black/10 ps-4 dark:border-white/10">
-    <ul v-if="comments.length" class="space-y-2" :aria-label="`${comments.length} comments`">
+  <div class="border-rule mt-4 max-w-prose border-t pt-3">
+    <ul v-if="comments.length" class="space-y-3" :aria-label="`${comments.length} comments`">
       <li v-for="c in comments" :key="c.id" class="text-sm">
         <div class="flex flex-wrap items-center gap-2">
           <UserAvatar :user="usersById.get(c.authorId)" decorative />
-          <span class="text-text-main font-medium">{{
+          <span class="text-ink font-medium">{{
             usersById.get(c.authorId)?.name ?? 'Someone'
           }}</span>
-          <span class="muted">{{ formatDateTime(c.createdAt) }}</span>
+          <span class="code text-xs">{{ formatDateTime(c.createdAt) }}</span>
           <button
             v-if="c.authorId === uid && within(c.createdAt, 24)"
             type="button"
-            class="text-status-bad text-xs underline"
+            class="text-status-bad text-xs underline underline-offset-2"
             @click="remove(c.id)"
           >
             Delete<span class="sr-only"> your comment</span>
           </button>
         </div>
-        <p class="text-text-main mt-1 whitespace-pre-line">{{ c.body }}</p>
+        <p class="text-ink mt-1 ps-8 whitespace-pre-line">{{ c.body }}</p>
       </li>
     </ul>
 

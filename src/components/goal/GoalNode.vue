@@ -9,62 +9,82 @@
     :aria-selected="active"
     :aria-label="label"
     :tabindex="active ? 0 : -1"
-    class="group focus-visible:ring-primary flex cursor-pointer items-center gap-2 rounded-lg py-2 pe-2 select-none focus-visible:ring-2 focus-visible:outline-none"
-    :class="[
-      active ? 'bg-primary/10' : 'hover:bg-black/5 dark:hover:bg-white/5',
-      { italic: dimmed },
-    ]"
-    :style="{ paddingInlineStart: `${(level - 1) * 1.5 + 0.5}rem` }"
+    class="group border-rule flex cursor-pointer items-stretch gap-3 border-b pe-2 select-none focus-visible:-outline-offset-2"
+    :class="[ROW[goal.kind], rowState]"
     @click="emit('select')"
     @dblclick="emit('open')"
   >
-    <span
-      class="text-text-muted flex h-5 w-5 shrink-0 items-center justify-center"
-      aria-hidden="true"
-      @click.stop="hasChildren && emit('toggle')"
-      @dblclick.stop
-    >
-      <AppIcon
-        v-if="hasChildren"
-        name="chevron-right"
-        class="motion-safe:transition-transform rtl:-scale-x-100"
-        :class="{ 'rotate-90': expanded }"
-      />
-    </span>
-    <span class="muted hidden w-24 shrink-0 sm:inline">{{ KIND_LABELS[goal.kind] }}</span>
-    <span
-      class="text-text-main flex min-w-0 flex-1 items-center gap-1.5"
-      :class="{ 'font-semibold': level === 1 }"
-    >
-      <span class="truncate">{{ goal.title }}</span>
+    <!-- Indent guides: one ruled column per ancestor, so depth reads like an outline. -->
+    <span class="flex shrink-0 items-stretch" aria-hidden="true">
       <span
-        v-if="goal.roadmapLinks.length"
-        class="text-primary border-primary/40 bg-primary/10 inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-0.5 text-[11px] font-medium not-italic"
-        title="Delivers a roadmap stage"
+        v-for="n in level - 1"
+        :key="n"
+        class="before:border-rule relative w-3 before:absolute before:inset-y-0 before:start-1.5 before:border-s sm:w-5 sm:before:start-2.5"
+      ></span>
+      <span
+        class="text-ink-2 hover:text-ink flex w-5 items-center justify-center"
+        @click.stop="hasChildren && emit('toggle')"
+        @dblclick.stop
       >
-        <AppIcon name="map" :size="12" /> Roadmap
+        <AppIcon
+          v-if="hasChildren"
+          name="chevron-right"
+          :size="14"
+          class="motion-safe:transition-transform rtl:-scale-x-100"
+          :class="{ 'rotate-90': expanded }"
+        />
       </span>
     </span>
-    <!-- Fixed-width columns keep avatars, status and progress lined up on every row. -->
-    <span class="flex w-16 shrink-0 justify-end -space-x-1.5">
+
+    <span class="flex min-w-0 flex-1 items-center gap-2.5">
+      <span
+        v-if="goal.kind === 'pillar'"
+        class="bg-ink text-paper inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-[4px] px-1 font-mono text-xs font-medium"
+        aria-hidden="true"
+        >{{ goal.code || '·' }}</span
+      >
+      <span v-else-if="goal.code" class="code shrink-0" aria-hidden="true">{{ goal.code }}</span>
+      <span class="truncate" :class="[TITLE[goal.kind], dimmed ? 'text-ink-2' : 'text-ink']">
+        {{ goal.title }}
+      </span>
+      <span v-if="goal.type" class="tag hidden lg:inline-flex" aria-hidden="true">
+        {{ TYPE_LABELS[goal.type]
+        }}<span v-if="goal.effortDays !== null" class="normal-case">· {{ goal.effortDays }}d</span>
+      </span>
+      <span
+        v-if="goal.tasks.length"
+        class="code hidden text-xs lg:inline"
+        aria-hidden="true"
+        :title="`${doneTasks} of ${goal.tasks.length} tasks done`"
+        >{{ doneTasks }}/{{ goal.tasks.length }}</span
+      >
+      <span v-if="goal.roadmapLinks.length" class="tag-route" aria-hidden="true">
+        <AppIcon name="route" :size="11" /><span class="hidden sm:inline">Roadmap</span>
+      </span>
+    </span>
+
+    <!-- Fixed-width columns keep owners, status and progress lined up on every row. -->
+    <span class="hidden w-16 shrink-0 items-center justify-end -space-x-1.5 sm:flex">
       <UserAvatar
         v-for="(owner, i) in shownOwners"
         :key="i"
         :user="owner"
         decorative
-        class="ring-bg-surface ring-2"
+        class="ring-paper ring-2"
       />
       <span
         v-if="extraOwners"
-        class="bg-primary/15 text-primary ring-bg-surface inline-flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-semibold ring-2"
+        class="bg-sheet border-rule-strong text-ink-2 ring-paper inline-flex h-6 w-6 items-center justify-center rounded-full border font-mono text-[0.625rem] ring-2"
         aria-hidden="true"
         >+{{ extraOwners }}</span
       >
     </span>
-    <span class="w-28 shrink-0">
-      <StatusChip :status="goal.rolledUpStatus" />
+    <span class="flex w-5 shrink-0 items-center sm:w-28">
+      <StatusChip :status="goal.rolledUpStatus" compact />
     </span>
-    <ProgressBar class="hidden md:flex" :value="goal.progress" :label="`${goal.title} progress`" />
+    <span class="hidden shrink-0 items-center md:flex">
+      <ProgressBar :value="goal.progress" :label="`${goal.title} progress`" />
+    </span>
   </div>
 </template>
 
@@ -74,8 +94,8 @@
   import UserAvatar from '@/components/UserAvatar.vue';
   import ProgressBar from '@/components/goal/ProgressBar.vue';
   import StatusChip from '@/components/goal/StatusChip.vue';
-  import type { Goal, UserProfile } from '@/types/goal';
-  import { KIND_LABELS, STATUS_LABELS } from '@/utils/hierarchy';
+  import type { Goal, GoalKind, UserProfile } from '@/types/goal';
+  import { KIND_LABELS, sizeOf, STATUS_LABELS, TYPE_LABELS } from '@/utils/hierarchy';
 
   const props = defineProps<{
     goal: Goal;
@@ -88,8 +108,33 @@
     active: boolean;
     /** Shown only as context for a filter match below it. */
     dimmed?: boolean;
+    /** Roadmap focus is on: rows on a roadmap are marked along the route. */
+    routeFocus?: boolean;
   }>();
   const emit = defineEmits<{ select: []; toggle: []; open: [] }>();
+
+  // Row rhythm by level: pillars open a new band, actions sit tight under their key result.
+  const ROW: Record<GoalKind, string> = {
+    pillar: 'min-h-14 border-t-2 border-t-ink first:border-t-0',
+    objective: 'min-h-11',
+    key_result: 'min-h-10',
+    action: 'min-h-9',
+  };
+  const TITLE: Record<GoalKind, string> = {
+    pillar: 'font-display text-[1.0625rem] font-semibold tracking-tight',
+    objective: 'font-semibold',
+    key_result: '',
+    action: 'text-[0.875rem]',
+  };
+
+  const onRoute = computed(() => props.routeFocus && props.goal.roadmapLinks.length > 0);
+  const rowState = computed(() => {
+    if (props.active) return 'bg-sheet shadow-[inset_3px_0_0_var(--color-ink)]';
+    if (onRoute.value) return 'bg-accent-wash/50 shadow-[inset_3px_0_0_var(--color-accent)]';
+    return 'hover:bg-ink/[0.03]';
+  });
+
+  const doneTasks = computed(() => props.goal.tasks.filter((t) => t.done).length);
 
   const MAX_AVATARS = 2;
   const shownOwners = computed(() =>
@@ -100,10 +145,15 @@
   // One concise spoken summary instead of reading every cell.
   const label = computed(() => {
     const g = props.goal;
+    const code = g.code ? `${g.code} ` : '';
+    const type = g.type
+      ? `, ${TYPE_LABELS[g.type].toLowerCase()}${g.effortDays !== null ? `, ${sizeOf(g.effortDays)?.toLowerCase()} (${g.effortDays} days)` : ''}`
+      : '';
     const progress = g.progress === null ? '' : `, ${Math.round(g.progress)}% progress`;
+    const tasks = g.tasks.length ? `, ${doneTasks.value} of ${g.tasks.length} tasks done` : '';
     const names = props.owners.map((o) => o?.name ?? 'unknown').join(' and ');
     const owners = names ? `, ${props.owners.length > 1 ? 'owners' : 'owner'} ${names}` : '';
     const context = `${g.roadmapLinks.length ? ', on a roadmap' : ''}${props.dimmed ? ', shown for context' : ''}`;
-    return `${KIND_LABELS[g.kind]}: ${g.title}, ${STATUS_LABELS[g.rolledUpStatus]}${progress}${owners}${context}`;
+    return `${KIND_LABELS[g.kind]} ${code}${g.title}${type}, ${STATUS_LABELS[g.rolledUpStatus]}${progress}${tasks}${owners}${context}`;
   });
 </script>

@@ -36,12 +36,11 @@ export function daysOverdue(goal: Goal): number {
   return late > 0 ? Math.max(1, Math.floor(late / DAY_MS)) : 0;
 }
 
-/** "Due 30 Oct 2026", "Overdue by 3 days" or "No updates expected". */
+/** "Due 30 Oct 2026", "Overdue by 3 days", "Rolls up" or "No updates expected". */
 export function dueText(goal: Goal): string {
   if (QUIET.has(goal.status)) return 'No updates expected';
+  if (goal.cadence === 'none') return 'Rolls up from below';
   const late = daysOverdue(goal);
-  if (late) return `Update overdue by ${late} day${late === 1 ? '' : 's'}`;
-  return goal.nextUpdateDue
-    ? `Next update due ${formatDate(goal.nextUpdateDue)}`
-    : 'Update due soon';
+  if (late) return `Overdue by ${late} day${late === 1 ? '' : 's'}`;
+  return goal.nextUpdateDue ? `Due ${formatDate(goal.nextUpdateDue)}` : 'Due soon';
 }

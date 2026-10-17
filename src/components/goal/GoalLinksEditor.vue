@@ -1,13 +1,13 @@
 <template>
   <fieldset>
     <legend class="field-label">Links</legend>
-    <p class="muted mb-2">Jira epics, GitHub repos or PRs, and docs.</p>
+    <p class="field-hint mt-0 mb-2">Jira epics, GitHub repos or PRs, and docs.</p>
     <p v-if="errors.links" class="field-error mb-2">{{ errors.links }}</p>
     <ul class="space-y-3">
       <li
         v-for="(link, i) in links"
         :key="i"
-        class="grid grid-cols-1 gap-2 rounded-lg border border-black/10 p-3 sm:grid-cols-[8rem_1fr_2fr_auto] dark:border-white/10"
+        class="grid grid-cols-1 gap-2 sm:grid-cols-[7rem_1fr_2fr_auto]"
       >
         <div>
           <label :for="`link-type-${i}`" class="sr-only">Link {{ i + 1 }} type</label>

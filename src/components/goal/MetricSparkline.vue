@@ -13,7 +13,7 @@
         :x2="W"
         :y1="y(metric.target)"
         :y2="y(metric.target)"
-        class="stroke-status-good"
+        class="stroke-ink-3"
         stroke-dasharray="4 3"
         stroke-width="1"
         vector-effect="non-scaling-stroke"
@@ -21,7 +21,7 @@
       <polyline
         :points="points.map((p, i) => `${x(i)},${y(p)}`).join(' ')"
         fill="none"
-        class="stroke-primary"
+        class="stroke-ink"
         stroke-width="2"
         vector-effect="non-scaling-stroke"
       />

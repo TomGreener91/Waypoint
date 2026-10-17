@@ -18,6 +18,25 @@ export default {
     // add any team preferences here
     'block-no-empty': null,
     'no-empty-source': null,
+    // Tailwind 4 directives the shared config doesn't know yet (@reference in SFC <style>).
+    'at-rule-no-unknown': [
+      true,
+      {
+        ignoreAtRules: [
+          'tailwind',
+          'apply',
+          'layer',
+          'config',
+          'theme',
+          'plugin',
+          'custom-variant',
+          'reference',
+          'utility',
+          'variant',
+          'source',
+        ],
+      },
+    ],
   },
   ignoreFiles: ['**/dist/**/*', 'node_modules/**/*'],
 };

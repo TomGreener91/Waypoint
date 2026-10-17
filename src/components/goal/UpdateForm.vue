@@ -10,7 +10,7 @@
         <label
           v-for="s in STATUSES"
           :key="s"
-          class="has-[:checked]:ring-primary has-[:focus-visible]:outline-primary cursor-pointer rounded-full p-0.5 opacity-60 has-[:checked]:opacity-100 has-[:checked]:ring-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2"
+          class="border-rule-strong bg-sheet hover:border-ink-2 has-[:checked]:border-ink has-[:checked]:ring-ink has-[:focus-visible]:outline-accent cursor-pointer rounded-[5px] border px-2.5 py-1.5 has-[:checked]:ring-1 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2"
         >
           <input
             v-model="form.status.value"
@@ -23,7 +23,7 @@
         </label>
       </div>
     </fieldset>
-    <p v-else class="muted">
+    <p v-else class="field-hint">
       Status and value stay as posted; you can reword the text for 24 hours.
     </p>
 
@@ -42,7 +42,7 @@
       <p v-if="errors['update-value']" id="update-value-error" class="field-error">
         {{ errors['update-value'] }}
       </p>
-      <p v-else id="update-value-hint" class="muted mt-1">
+      <p v-else id="update-value-hint" class="field-hint">
         Target {{ goal.metric?.target }}; leave blank if it hasn't changed.
       </p>
     </div>
@@ -62,7 +62,7 @@
       ></textarea>
       <p :id="`update-${field.key}-meta`" class="mt-1 flex justify-between gap-2 text-sm">
         <span class="text-status-bad">{{ errors[`update-${field.key}`] }}</span>
-        <span v-if="field.required" class="muted tabular-nums">
+        <span v-if="field.required" class="code text-xs">
           {{ form.summary.value.length }} / {{ SUMMARY_MAX }}
         </span>
       </p>

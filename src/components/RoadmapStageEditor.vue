@@ -1,10 +1,10 @@
 <template>
-  <div class="rounded-lg border border-black/10 p-4 dark:border-white/10">
-    <div class="flex items-start justify-between gap-2">
-      <p class="muted text-xs">Stage {{ index + 1 }} · id {{ stage.id }}</p>
+  <div class="border-rule bg-sheet border-s-ink-2 rounded-md border border-s-[3px] p-4">
+    <div class="flex items-center justify-between gap-2">
+      <p class="code text-xs">{{ String(index + 1).padStart(2, '0') }} · id {{ stage.id }}</p>
       <button
         type="button"
-        class="btn-quiet"
+        class="btn-icon"
         :aria-label="`Remove stage ${index + 1}`"
         @click="emit('remove')"
       >

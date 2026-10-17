@@ -1,10 +1,11 @@
 <template>
   <span
-    class="inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap"
-    :class="STYLE[status].classes"
+    class="inline-flex shrink-0 items-center gap-1 font-mono text-[0.6875rem] leading-4 font-medium tracking-wide whitespace-nowrap uppercase"
+    :class="STYLE[status].text"
   >
-    <AppIcon :name="STYLE[status].icon" :size="14" />
-    {{ STATUS_LABELS[status] }}
+    <AppIcon :name="STYLE[status].icon" :size="13" />
+    <!-- Compact: icon only on small screens (each status has its own shape); text from sm up. -->
+    <span :class="compact ? 'sr-only sm:not-sr-only' : ''">{{ STATUS_LABELS[status] }}</span>
   </span>
 </template>
 
@@ -13,27 +14,15 @@
   import type { Status } from '@/types/goal';
   import { STATUS_LABELS } from '@/utils/hierarchy';
 
-  defineProps<{ status: Status }>();
+  defineProps<{ status: Status; compact?: boolean }>();
 
   // Text and icon carry the meaning; colour only reinforces it (NFR-3).
-  const STYLE: Record<Status, { icon: IconName; classes: string }> = {
-    on_track: {
-      icon: 'circle-check',
-      classes: 'text-status-good border-status-good/40 bg-status-good/10',
-    },
-    at_risk: {
-      icon: 'triangle-alert',
-      classes: 'text-status-warn border-status-warn/40 bg-status-warn/10',
-    },
-    off_track: {
-      icon: 'circle-x',
-      classes: 'text-status-bad border-status-bad/40 bg-status-bad/10',
-    },
-    done: { icon: 'flag', classes: 'text-status-done border-status-done/40 bg-status-done/10' },
-    paused: {
-      icon: 'circle-pause',
-      classes: 'text-status-idle border-status-idle/40 bg-status-idle/10',
-    },
-    cancelled: { icon: 'ban', classes: 'text-status-idle border-status-idle/40 bg-status-idle/10' },
+  const STYLE: Record<Status, { icon: IconName; text: string }> = {
+    on_track: { icon: 'circle-check', text: 'text-status-good' },
+    at_risk: { icon: 'triangle-alert', text: 'text-status-warn' },
+    off_track: { icon: 'circle-x', text: 'text-status-bad' },
+    done: { icon: 'flag', text: 'text-status-done' },
+    paused: { icon: 'circle-pause', text: 'text-status-idle' },
+    cancelled: { icon: 'ban', text: 'text-status-idle' },
   };
 </script>

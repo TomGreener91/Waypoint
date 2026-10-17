@@ -1,7 +1,7 @@
 <template>
   <fieldset>
     <legend class="field-label">Roadmap stages</legend>
-    <p class="muted mb-2">
+    <p class="field-hint mt-0 mb-2">
       Link this to the roadmap stage it delivers, e.g. "complete stage 1 of the Unreal framework
       roadmap". Up to three.
     </p>
@@ -56,9 +56,9 @@
       :disabled="links.length >= 3"
       @click="links.push({ roadmapId: '', stageId: '' })"
     >
-      <AppIcon name="plus" /> Link a roadmap stage
+      <AppIcon name="route" /> Link a roadmap stage
     </button>
-    <p v-else class="muted">No roadmaps yet.</p>
+    <p v-else class="field-hint">No roadmaps yet.</p>
   </fieldset>
 </template>
 

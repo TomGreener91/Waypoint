@@ -1,30 +1,37 @@
 <template>
-  <section class="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6">
-    <h1 class="text-2xl md:text-3xl">Needs attention</h1>
-    <p class="muted mt-1">
-      Goals that are at risk, off track or overdue an update, grouped by owner.
-    </p>
+  <section class="page max-w-4xl">
+    <header class="page-head">
+      <div>
+        <h1>Needs attention</h1>
+        <p class="page-lede">
+          Anything at risk, off track or overdue an update. Slipping projects come first: they hold
+          protected days and the roadmap depends on them.
+        </p>
+      </div>
+      <p v-if="loaded && flagged.length" class="text-ink-2 font-mono text-xs tracking-wide">
+        {{ summary }}
+      </p>
+    </header>
 
-    <p v-if="error" class="alert-error mt-4" role="alert">Couldn't load goals: {{ error }}</p>
-    <div v-if="!loaded" class="card mt-6" aria-busy="true">Loading…</div>
-    <p v-else-if="groups.length === 0" class="card mt-6 text-center">
+    <p v-if="error" class="alert-error mb-4" role="alert">Couldn't load goals: {{ error }}</p>
+    <div v-if="!loaded" class="text-ink-2" aria-busy="true">Loading…</div>
+    <p v-else-if="flagged.length === 0" class="empty-state">
       Nothing needs attention. Everything active is on track and up to date.
     </p>
 
-    <div v-else class="mt-6 space-y-6">
-      <section
-        v-for="group in groups"
-        :key="group.ownerId"
-        class="card"
-        :aria-labelledby="`owner-${group.ownerId}`"
-      >
-        <h2 :id="`owner-${group.ownerId}`" class="flex items-center gap-2 text-lg md:text-xl">
-          <UserAvatar :user="usersById.get(group.ownerId)" size="md" decorative />
-          {{ usersById.get(group.ownerId)?.name ?? 'Unknown owner' }}
-          <span class="muted text-sm font-normal">({{ group.goals.length }})</span>
+    <div v-else class="space-y-10">
+      <section v-for="group in groups" :key="group.key" :aria-labelledby="`group-${group.key}`">
+        <h2 :id="`group-${group.key}`" class="section-title">
+          {{ group.label }} <span class="code">{{ group.goals.length }}</span>
         </h2>
-        <ul class="mt-2 divide-y divide-black/10 dark:divide-white/10">
-          <GoalListItem v-for="g in group.goals" :key="g.id" :goal="g" />
+        <p class="text-ink-2 -mt-2 mb-3 text-sm">{{ group.hint }}</p>
+        <ul class="border-rule border-t">
+          <GoalListItem
+            v-for="g in group.goals"
+            :key="g.id"
+            :goal="g"
+            :owner-names="g.ownerIds.map((id) => usersById.get(id)?.name ?? 'Unknown').join(', ')"
+          />
         </ul>
       </section>
     </div>
@@ -34,7 +41,6 @@
 <script setup lang="ts">
   import { computed, onMounted } from 'vue';
   import { storeToRefs } from 'pinia';
-  import UserAvatar from '@/components/UserAvatar.vue';
   import GoalListItem from '@/components/goal/GoalListItem.vue';
   import { useGoalsStore } from '@/stores/goals.store';
   import { useUsersStore } from '@/stores/users.store';
@@ -48,27 +54,61 @@
 
   const SEVERITY: Partial<Record<Goal['status'], number>> = { off_track: 2, at_risk: 1 };
 
-  // VIEW-4: own status at risk / off track, or an overdue update; worst first within each owner.
-  const groups = computed(() => {
-    const flagged = goals.value.filter((g) => g.status in SEVERITY || daysOverdue(g) > 0);
-    const byOwner = new Map<string, Goal[]>();
-    // A co-owned goal appears under each of its owners.
-    for (const g of flagged) {
-      for (const id of g.ownerIds) byOwner.set(id, [...(byOwner.get(id) ?? []), g]);
-    }
-    return [...byOwner]
-      .map(([ownerId, list]) => ({
-        ownerId,
-        goals: list.sort(
+  // VIEW-4: own status at risk / off track, or an overdue update.
+  const flagged = computed(() =>
+    goals.value.filter((g) => g.status in SEVERITY || daysOverdue(g) > 0),
+  );
+
+  const GROUPS = [
+    {
+      key: 'projects',
+      label: 'Projects',
+      hint: 'Key results with a named owner and protected days.',
+      test: (g: Goal) => g.kind === 'key_result' && g.type === 'project',
+    },
+    {
+      key: 'quick-wins',
+      label: 'Quick wins',
+      hint: 'Small key results picked up in any gap; they can slide within their quarter.',
+      test: (g: Goal) => g.kind === 'key_result' && g.type !== 'project',
+    },
+    {
+      key: 'actions',
+      label: 'Actions',
+      hint: 'The deliverables the team updates.',
+      test: (g: Goal) => g.kind === 'action',
+    },
+    {
+      key: 'direction',
+      label: 'Objectives and pillars',
+      hint: 'Set by hand, rather than rolled up from below.',
+      test: (g: Goal) => g.kind === 'objective' || g.kind === 'pillar',
+    },
+  ];
+
+  // Worst first within each group.
+  const groups = computed(() =>
+    GROUPS.map((group) => ({
+      ...group,
+      goals: flagged.value
+        .filter(group.test)
+        .sort(
           (a, b) =>
             (SEVERITY[b.status] ?? 0) - (SEVERITY[a.status] ?? 0) ||
             daysOverdue(b) - daysOverdue(a),
         ),
-      }))
-      .sort((a, b) =>
-        (usersById.value.get(a.ownerId)?.name ?? '').localeCompare(
-          usersById.value.get(b.ownerId)?.name ?? '',
-        ),
-      );
+    })).filter((group) => group.goals.length),
+  );
+
+  const summary = computed(() => {
+    const count = (s: Goal['status']) => flagged.value.filter((g) => g.status === s).length;
+    const overdue = flagged.value.filter((g) => daysOverdue(g) > 0).length;
+    return [
+      count('off_track') && `${count('off_track')} off track`,
+      count('at_risk') && `${count('at_risk')} at risk`,
+      overdue && `${overdue} overdue`,
+    ]
+      .filter(Boolean)
+      .join(' · ');
   });
 </script>

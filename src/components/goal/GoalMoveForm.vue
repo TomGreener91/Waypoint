@@ -5,10 +5,13 @@
       <select id="move-target" v-model="targetId" class="field-input max-w-lg">
         <option value="" disabled>Choose a {{ allowedParents }}…</option>
         <option v-for="t in targets" :key="t.id" :value="t.id">
-          {{ KIND_LABELS[t.kind] }}: {{ t.title }}
+          {{ KIND_LABELS[t.kind] }} {{ t.code }} {{ t.title }}
         </option>
       </select>
-      <p class="muted mt-1">Everything under this goal moves with it.</p>
+      <p class="field-hint">
+        Everything under it moves too. Outline codes stay as they are; edit them afterwards if the
+        numbering should change.
+      </p>
     </div>
     <p v-if="error" class="alert-error" role="alert">Couldn't move: {{ error }}</p>
     <div class="flex gap-3">
@@ -23,9 +26,9 @@
 <script setup lang="ts">
   import { computed, ref } from 'vue';
   import { moveGoal } from '@/services/goals.service';
-  import type { Goal } from '@/types/goal';
+  import type { Goal, GoalKind } from '@/types/goal';
   import { errorMessage } from '@/utils/errors';
-  import { KIND_LABELS } from '@/utils/hierarchy';
+  import { KIND_LABELS, LEVEL } from '@/utils/hierarchy';
 
   const props = defineProps<{ goal: Goal; targets: Goal[] }>();
   const emit = defineEmits<{ done: [] }>();
@@ -33,12 +36,12 @@
   const targetId = ref('');
   const saving = ref(false);
   const error = ref<string | null>(null);
+  // e.g. "key result or objective" for an action.
   const allowedParents = computed(() =>
-    props.goal.kind === 'objective'
-      ? 'pillar'
-      : props.goal.kind === 'key_result'
-        ? 'objective'
-        : 'goal',
+    LEVEL[props.goal.kind].parents
+      .filter((k): k is GoalKind => k !== null)
+      .map((k) => KIND_LABELS[k].toLowerCase())
+      .join(' or '),
   );
 
   async function save(): Promise<void> {

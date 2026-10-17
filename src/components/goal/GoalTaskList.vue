@@ -1,36 +1,34 @@
 <template>
-  <div class="card">
-    <div class="mb-2 flex items-baseline justify-between gap-2">
-      <h2 class="text-lg md:text-xl">Tasks</h2>
-      <span class="muted text-sm tabular-nums">{{ doneCount }} of {{ tasks.length }} done</span>
-    </div>
-    <ul class="space-y-1">
-      <li v-for="(task, i) in tasks" :key="i">
+  <section aria-labelledby="tasks-heading">
+    <h2 id="tasks-heading" class="section-title">
+      Tasks
+      <span class="code">{{ doneCount }}/{{ tasks.length }}</span>
+    </h2>
+    <ul class="border-rule border-t">
+      <li v-for="(task, i) in tasks" :key="i" class="border-rule border-b">
         <label
-          class="flex items-start gap-3 rounded px-1 py-1 text-sm"
-          :class="editable ? 'cursor-pointer hover:bg-black/5 dark:hover:bg-white/5' : ''"
+          class="flex items-start gap-3 px-1 py-2.5 text-sm"
+          :class="editable ? 'hover:bg-ink/[0.03] cursor-pointer' : ''"
         >
           <input
             type="checkbox"
-            class="mt-0.5 rounded"
+            class="checkbox-input mt-0.5"
             :checked="task.done"
             :disabled="!editable || saving"
             @change="toggle(i)"
           />
-          <span
-            class="flex-1"
-            :class="task.done ? 'text-text-muted line-through' : 'text-text-main'"
-          >
+          <span class="flex-1" :class="task.done ? 'text-ink-2 line-through' : 'text-ink'">
             {{ task.title }}
           </span>
-          <span v-if="task.due" class="muted shrink-0 tabular-nums">{{
-            formatMonth(task.due)
-          }}</span>
+          <span v-if="task.due" class="code shrink-0 text-xs">{{ formatMonth(task.due) }}</span>
         </label>
       </li>
     </ul>
+    <p v-if="!editable" class="field-hint mt-2">
+      Owners and contributors tick tasks off; progress follows.
+    </p>
     <p v-if="error" class="field-error" role="alert">Couldn't save: {{ error }}</p>
-  </div>
+  </section>
 </template>
 
 <script setup lang="ts">

@@ -1,7 +1,9 @@
 <template>
   <fieldset>
-    <legend class="field-label">Tasks</legend>
-    <p class="muted mb-2">Steps inside this item, ticked off as they're done.</p>
+    <legend class="sr-only">Tasks</legend>
+    <p class="field-hint mt-0 mb-3">
+      Steps inside this action, ticked off as they're done. Progress is the share ticked.
+    </p>
     <p v-if="errors.tasks" class="field-error mb-2">{{ errors.tasks }}</p>
     <ul class="space-y-2">
       <li
@@ -13,7 +15,7 @@
           :id="`task-done-${i}`"
           v-model="task.done"
           type="checkbox"
-          class="mt-2.5 rounded"
+          class="checkbox-input mt-2.5"
           :aria-label="`Task ${i + 1} done`"
         />
         <div>

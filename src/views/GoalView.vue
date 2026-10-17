@@ -1,45 +1,62 @@
 <template>
-  <section class="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
-    <RouterLink
-      :to="{ name: 'tree', query: goal ? { focus: goal.id } : {} }"
-      class="text-primary text-sm hover:underline"
-    >
-      ← Back to strategy
+  <section class="page">
+    <RouterLink :to="{ name: 'tree', query: goal ? { focus: goal.id } : {} }" class="back-link">
+      <AppIcon name="arrow-left" :size="14" /> Strategy
     </RouterLink>
 
-    <div v-if="!loaded" class="card mt-4" aria-busy="true">Loading…</div>
+    <div v-if="!loaded" class="text-ink-2 mt-6" aria-busy="true">Loading…</div>
     <p v-else-if="!goal" class="alert-error mt-4" role="alert">That goal doesn’t exist.</p>
 
     <template v-else>
-      <nav v-if="ancestors.length" aria-label="Breadcrumb" class="muted mt-4 text-sm">
-        <ol class="flex flex-wrap gap-1">
+      <nav v-if="ancestors.length" aria-label="Breadcrumb" class="mt-4 text-sm">
+        <ol class="flex flex-wrap items-center gap-x-2 gap-y-1">
           <li
             v-for="a in ancestors"
             :key="a.id"
-            class="after:ms-1 after:content-['/'] last:after:content-none"
+            class="after:text-ink-3 flex items-center gap-2 after:content-['/'] last:after:content-none"
           >
-            <RouterLink
-              :to="{ name: 'goal', params: { id: a.id } }"
-              class="hover:text-primary hover:underline"
-            >
-              {{ a.title }}
+            <RouterLink :to="{ name: 'goal', params: { id: a.id } }" class="group text-ink-2">
+              <span v-if="a.code" class="code me-1.5">{{ a.code }}</span>
+              <span class="group-hover:text-ink group-hover:underline">{{ a.title }}</span>
             </RouterLink>
           </li>
         </ol>
       </nav>
 
-      <header class="mt-3 flex flex-wrap items-start justify-between gap-4">
-        <div class="min-w-0">
-          <p class="muted">{{ KIND_LABELS[goal.kind] }}</p>
-          <h1 class="text-2xl md:text-3xl">{{ goal.title }}</h1>
-          <div class="mt-2 flex flex-wrap items-center gap-2 text-sm">
+      <header
+        class="border-rule mt-5 flex flex-col gap-x-8 gap-y-5 border-b pb-6 lg:flex-row lg:items-start lg:justify-between"
+      >
+        <div class="max-w-3xl min-w-0 flex-1">
+          <p class="flex flex-wrap items-center gap-2">
+            <span class="tag">{{ KIND_LABELS[goal.kind] }}</span>
+            <span v-if="goal.type" class="tag">
+              {{ TYPE_LABELS[goal.type]
+              }}<span v-if="goal.effortDays !== null" class="normal-case">
+                · {{ goal.effortDays }} days, {{ sizeOf(goal.effortDays)?.toLowerCase() }}</span
+              >
+            </span>
+            <span v-if="roadmapStages.length" class="tag-route">
+              <AppIcon name="route" :size="11" /> On a roadmap
+            </span>
+          </p>
+          <h1 class="mt-3">
+            <span
+              v-if="goal.code"
+              class="text-ink-2 me-3 align-[0.12em] font-mono text-[0.55em] font-normal tracking-normal"
+              >{{ goal.code }}</span
+            >{{ goal.title }}
+          </h1>
+          <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
             <StatusChip :status="goal.rolledUpStatus" />
+            <span class="w-56">
+              <ProgressBar :value="goal.progress" :label="`${goal.title} progress`" wide />
+            </span>
             <span v-if="goal.status !== goal.rolledUpStatus" class="muted">
-              Own status: {{ STATUS_LABELS[goal.status] }}; rolled up from what's below.
+              Own status {{ STATUS_LABELS[goal.status].toLowerCase() }}; rolled up from below.
             </span>
           </div>
         </div>
-        <div v-if="editable" class="flex flex-wrap gap-2">
+        <div v-if="editable" class="flex shrink-0 flex-wrap gap-2 lg:max-w-sm lg:justify-end">
           <button type="button" class="btn-action" @click="panel = { type: 'update' }">
             <AppIcon name="plus" /> Post update
           </button>
@@ -52,7 +69,7 @@
             class="btn-quiet"
             @click="panel = { type: 'move' }"
           >
-            Move
+            <AppIcon name="corner-down-right" /> Move
           </button>
           <button
             v-if="goal.status !== 'cancelled'"
@@ -60,24 +77,24 @@
             class="btn-quiet"
             @click="panel = { type: 'update', preset: 'cancelled' }"
           >
-            <AppIcon name="ban" /> Cancel goal
+            <AppIcon name="ban" /> Cancel
           </button>
         </div>
       </header>
 
-      <p v-if="goal.status === 'cancelled'" class="alert-info mt-4">
-        This goal is cancelled. It's hidden from the default views but kept for the record. Post an
+      <p v-if="goal.status === 'cancelled'" class="alert-info mt-6">
+        This is cancelled. It's hidden from the default views but kept for the record. Post an
         update with another status to bring it back.
       </p>
 
       <div v-if="panel" class="card mt-6">
-        <h2 class="mb-4 text-lg md:text-xl">
+        <h2 class="mb-4">
           {{
             panel.type === 'move'
-              ? 'Move goal'
+              ? 'Move'
               : panel.preset === 'cancelled'
-                ? 'Cancel goal'
-                : 'Post update'
+                ? `Cancel this ${KIND_LABELS[goal.kind].toLowerCase()}`
+                : 'Post an update'
           }}
         </h2>
         <GoalMoveForm
@@ -95,42 +112,97 @@
         />
       </div>
 
-      <div class="mt-6 grid gap-6 lg:grid-cols-[1fr_20rem]">
-        <div class="min-w-0 space-y-6">
-          <p v-if="goal.description" class="text-text-main whitespace-pre-line">
-            {{ goal.description }}
-          </p>
+      <div class="mt-8 grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
+        <div class="min-w-0 space-y-10">
+          <section
+            v-if="goal.criteria"
+            class="border-ink bg-sheet border-s-[3px] px-5 py-4"
+            aria-labelledby="criteria-heading"
+          >
+            <h2
+              id="criteria-heading"
+              class="text-ink-2 font-mono text-[0.6875rem] font-medium tracking-wide uppercase"
+            >
+              {{ LEVEL[goal.kind].criteriaLabel }}
+            </h2>
+            <p class="text-ink mt-1.5 text-lg leading-snug text-pretty">{{ goal.criteria }}</p>
+          </section>
 
-          <GoalRoadmapPanel
-            v-for="r in roadmapStages"
-            :key="`${r.roadmap.id}/${r.stage.id}`"
-            :roadmap="r.roadmap"
-            :stage="r.stage"
-          />
+          <section v-if="goal.description" aria-labelledby="notes-heading">
+            <h2 id="notes-heading" class="section-title">Notes</h2>
+            <p class="text-ink max-w-prose whitespace-pre-line">{{ goal.description }}</p>
+          </section>
+
+          <section v-if="roadmapStages.length" aria-labelledby="roadmap-heading">
+            <h2 id="roadmap-heading" class="section-title">
+              Delivers on the roadmap
+              <span class="code">{{ roadmapStages.length }}</span>
+            </h2>
+            <div class="grid gap-4 md:grid-cols-2">
+              <GoalRoadmapPanel
+                v-for="r in roadmapStages"
+                :key="`${r.roadmap.id}/${r.stage.id}`"
+                :roadmap="r.roadmap"
+                :stage="r.stage"
+              />
+            </div>
+          </section>
 
           <GoalTaskList v-if="goal.tasks.length" :goal="goal" :editable="editable" />
 
-          <div v-if="goal.metric" class="card space-y-3">
-            <h2 class="text-lg md:text-xl">Metric</h2>
-            <p class="text-text-main">
-              <span class="text-2xl font-semibold tabular-nums">{{ goal.metric.current }}</span>
-              {{ goal.metric.unit }}
-              <span class="muted">
-                · baseline {{ goal.metric.baseline }} · target {{ goal.metric.target }} ({{
-                  goal.metric.direction === 'increase' ? 'higher is better' : 'lower is better'
-                }})
-              </span>
-            </p>
-            <ProgressBar
-              class="!w-full max-w-sm"
-              :value="goal.progress"
-              :label="`${goal.title} progress`"
-            />
-            <MetricSparkline :metric="goal.metric" :updates="updates" />
-          </div>
+          <section v-if="goal.metric" aria-labelledby="metric-heading">
+            <h2 id="metric-heading" class="section-title">Measure</h2>
+            <div class="card space-y-3">
+              <p class="text-ink flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span class="font-display text-4xl font-semibold tabular-nums">{{
+                  goal.metric.current
+                }}</span>
+                <span class="text-ink-2">{{ goal.metric.unit }}</span>
+                <span class="muted">
+                  from {{ goal.metric.baseline }} toward {{ goal.metric.target }} ({{
+                    goal.metric.direction === 'increase' ? 'higher is better' : 'lower is better'
+                  }})
+                </span>
+              </p>
+              <MetricSparkline :metric="goal.metric" :updates="updates" />
+            </div>
+          </section>
+
+          <section v-if="children.length" aria-labelledby="children-heading">
+            <h2 id="children-heading" class="section-title">
+              {{ childHeading }} <span class="code">{{ children.length }}</span>
+            </h2>
+            <ul class="border-rule border-t">
+              <li v-for="c in children" :key="c.id" class="border-rule border-b">
+                <RouterLink
+                  :to="{ name: 'goal', params: { id: c.id } }"
+                  class="group hover:bg-ink/[0.03] flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 pe-1"
+                >
+                  <span v-if="c.code" class="code w-16 shrink-0">{{ c.code }}</span>
+                  <span class="text-ink min-w-0 flex-1 group-hover:underline">{{ c.title }}</span>
+                  <span v-if="c.type" class="tag hidden sm:inline-flex">{{
+                    TYPE_LABELS[c.type]
+                  }}</span>
+                  <span
+                    v-if="c.roadmapLinks.length"
+                    class="text-accent-ink"
+                    title="On a roadmap"
+                    aria-label="On a roadmap"
+                    ><AppIcon name="route" :size="13"
+                  /></span>
+                  <span class="w-24 shrink-0"><StatusChip :status="c.rolledUpStatus" /></span>
+                  <span class="hidden sm:inline">
+                    <ProgressBar :value="c.progress" :label="`${c.title} progress`" />
+                  </span>
+                </RouterLink>
+              </li>
+            </ul>
+          </section>
 
           <section aria-labelledby="updates-heading">
-            <h2 id="updates-heading" class="mb-3 text-lg md:text-xl">Updates</h2>
+            <h2 id="updates-heading" class="section-title">
+              Updates <span v-if="updates.length" class="code">{{ updates.length }}</span>
+            </h2>
             <p v-if="error" class="alert-error mb-3" role="alert">{{ error }}</p>
             <UpdateTimeline
               :goal="goal"
@@ -142,40 +214,25 @@
           </section>
         </div>
 
-        <aside class="space-y-6">
+        <aside class="space-y-8">
           <GoalDetails :goal="goal" :owners="owners" :contributors="contributors" />
 
-          <div v-if="links.length" class="card">
-            <h2 class="mb-2 text-lg md:text-xl">Links</h2>
-            <ul class="space-y-1 text-sm">
-              <li v-for="link in links" :key="link.url">
-                <a
-                  :href="link.url"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="text-primary hover:underline"
-                >
+          <section v-if="links.length" aria-labelledby="links-heading">
+            <h2
+              id="links-heading"
+              class="text-ink-2 mb-2 font-mono text-[0.6875rem] tracking-wide uppercase"
+            >
+              Links
+            </h2>
+            <ul class="space-y-1.5 text-sm">
+              <li v-for="link in links" :key="link.url" class="flex items-baseline gap-2">
+                <span class="tag">{{ link.type }}</span>
+                <a :href="link.url" target="_blank" rel="noopener noreferrer" class="link">
                   {{ link.label }}<span class="sr-only"> (opens in a new tab)</span>
                 </a>
-                <span class="muted"> · {{ link.type }}</span>
               </li>
             </ul>
-          </div>
-
-          <div v-if="children.length" class="card">
-            <h2 class="mb-2 text-lg md:text-xl">Below this goal</h2>
-            <ul class="space-y-2 text-sm">
-              <li v-for="c in children" :key="c.id" class="flex items-center justify-between gap-2">
-                <RouterLink
-                  :to="{ name: 'goal', params: { id: c.id } }"
-                  class="text-primary min-w-0 truncate hover:underline"
-                >
-                  {{ c.title }}
-                </RouterLink>
-                <StatusChip :status="c.rolledUpStatus" />
-              </li>
-            </ul>
-          </div>
+          </section>
         </aside>
       </div>
     </template>
@@ -183,7 +240,7 @@
 </template>
 
 <script setup lang="ts">
-  import { watch } from 'vue';
+  import { computed, watch } from 'vue';
   import AppIcon from '@/components/AppIcon.vue';
   import GoalDetails from '@/components/goal/GoalDetails.vue';
   import GoalMoveForm from '@/components/goal/GoalMoveForm.vue';
@@ -195,7 +252,14 @@
   import UpdateForm from '@/components/goal/UpdateForm.vue';
   import UpdateTimeline from '@/components/goal/UpdateTimeline.vue';
   import { useGoalPage } from '@/composables/useGoalPage';
-  import { KIND_LABELS, STATUS_LABELS } from '@/utils/hierarchy';
+  import {
+    KIND_LABELS,
+    KIND_ORDER,
+    LEVEL,
+    sizeOf,
+    STATUS_LABELS,
+    TYPE_LABELS,
+  } from '@/utils/hierarchy';
 
   const {
     loaded,
@@ -214,6 +278,15 @@
     deltas,
     error,
   } = useGoalPage();
+
+  // "Key results", or "Key results and actions" when an objective holds both.
+  const childHeading = computed(() => {
+    const kinds = [...new Set(children.value.map((c) => c.kind))].sort(
+      (a, b) => KIND_ORDER[a] - KIND_ORDER[b],
+    );
+    const names = kinds.map((k) => LEVEL[k].plural.toLowerCase()).join(' and ');
+    return names.charAt(0).toUpperCase() + names.slice(1);
+  });
 
   // Close any open panel when navigating between goals.
   watch(

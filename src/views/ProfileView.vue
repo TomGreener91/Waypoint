@@ -1,42 +1,42 @@
 <template>
-  <section class="mx-auto w-full max-w-2xl px-4 py-8 sm:px-6">
-    <h1 class="text-2xl md:text-3xl">Profile</h1>
-    <div v-if="profile" class="card mt-6 space-y-6">
+  <section class="page max-w-3xl">
+    <header class="page-head">
       <div class="flex items-center gap-4">
         <UserAvatar :user="profile" size="md" decorative />
         <div>
-          <p class="text-text-main font-medium">
-            {{ profile.name }}
-            <span
-              v-if="isAdmin"
-              class="border-primary/40 text-primary ms-2 rounded-full border px-2 py-0.5 text-xs"
-              >Admin</span
-            >
+          <h1 class="text-2xl md:text-3xl">{{ profile?.name ?? 'Profile' }}</h1>
+          <p class="text-ink-2 mt-1 flex items-center gap-2 text-sm">
+            {{ profile?.email }}
+            <span v-if="isAdmin" class="tag">Admin</span>
           </p>
-          <p class="muted">{{ profile.email }}</p>
         </div>
       </div>
+    </header>
 
-      <form class="space-y-4" @submit.prevent="save">
+    <form v-if="profile" class="form-stack" @submit.prevent="save">
+      <section class="form-section" aria-labelledby="sec-teams">
+        <h2 id="sec-teams" class="form-section-title">Your teams</h2>
         <fieldset>
-          <legend class="field-label">Your teams</legend>
-          <p class="muted mb-2">Pick every team you work in.</p>
-          <div class="flex flex-wrap gap-x-4 gap-y-2">
-            <label v-for="t in TEAMS" :key="t" class="flex items-center gap-2 text-sm">
-              <input v-model="teams" type="checkbox" class="rounded" :value="t" />
+          <legend class="sr-only">Your teams</legend>
+          <p class="field-hint mt-0 mb-3">
+            Pick every team you work in. New pillars you add start with these teams.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <label v-for="t in TEAMS" :key="t" class="toggle-chip">
+              <input v-model="teams" type="checkbox" class="sr-only" :value="t" />
               {{ TEAM_LABELS[t] }}
             </label>
           </div>
         </fieldset>
-        <div class="flex flex-wrap items-center gap-3">
-          <button type="submit" class="btn-action" :disabled="saving || !changed">
-            {{ saving ? 'Saving…' : 'Save' }}
-          </button>
-          <p v-if="saved" class="muted" role="status">Saved.</p>
-        </div>
-        <p v-if="saveError" class="alert-error" role="alert">Couldn't save: {{ saveError }}</p>
-      </form>
-    </div>
+      </section>
+      <div class="form-actions items-center">
+        <button type="submit" class="btn-action" :disabled="saving || !changed">
+          {{ saving ? 'Saving…' : 'Save' }}
+        </button>
+        <p v-if="saved" class="muted" role="status">Saved.</p>
+      </div>
+      <p v-if="saveError" class="alert-error mt-4" role="alert">Couldn't save: {{ saveError }}</p>
+    </form>
   </section>
 </template>
 

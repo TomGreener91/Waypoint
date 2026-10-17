@@ -1,11 +1,11 @@
 <template>
-  <section class="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
-    <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+  <section class="page">
+    <header class="page-head">
       <div>
-        <h1 class="text-2xl md:text-3xl">Strategy {{ cycle }}</h1>
-        <p class="muted mt-1">
-          Pillars, objectives, key results and initiatives with rolled-up status.
-        </p>
+        <h1>
+          Strategy <span class="text-ink-2 font-normal">{{ cycle }}</span>
+        </h1>
+        <p v-if="counts" class="text-ink-2 mt-2 font-mono text-xs tracking-wide">{{ counts }}</p>
       </div>
       <RouterLink
         v-if="creatableKinds(null).length"
@@ -14,85 +14,105 @@
       >
         <AppIcon name="plus" /> New pillar
       </RouterLink>
-    </div>
+    </header>
 
     <p v-if="error" class="alert-error mb-4" role="alert">Couldn't load goals: {{ error }}</p>
 
-    <div
-      v-if="loading && !loaded"
-      class="card space-y-3"
-      aria-busy="true"
-      aria-label="Loading goals"
-    >
+    <div v-if="loading && !loaded" class="space-y-px" aria-busy="true" aria-label="Loading goals">
       <div
-        v-for="n in 6"
+        v-for="n in 8"
         :key="n"
-        class="h-6 rounded bg-black/5 motion-safe:animate-pulse dark:bg-white/10"
+        class="bg-ink/5 h-10 motion-safe:animate-pulse"
+        :style="{ marginInlineStart: `${(n % 3) * 1.25}rem` }"
       ></div>
     </div>
 
-    <div v-else-if="loaded && goals.length === 0" class="card text-center">
-      <h2 class="text-lg md:text-xl">No goals for {{ cycle }} yet</h2>
-      <p class="muted mt-2">
+    <div v-else-if="loaded && goals.length === 0" class="empty-state">
+      <h2 class="text-ink">No strategy for {{ cycle }} yet</h2>
+      <p class="mt-2">
         {{
           isAdmin
-            ? 'Add the first pillar, or seed the strategy with npm run seed.'
+            ? 'Add the first pillar, or load the strategy with npm run seed.'
             : 'An admin needs to add the strategy first.'
         }}
       </p>
     </div>
 
     <template v-else-if="loaded">
-      <GoalFilters
-        :filters="filters"
-        :show-cancelled="showCancelled"
-        :on-roadmap="onRoadmap"
-        :active="active"
-        :tags="tags"
-        :owners="owners"
-        @set="setFilter"
-        @clear="clear"
-      />
+      <PillarOverview v-if="!active && pillars.length > 1" :pillars="pillars" @focus="showPillar" />
+
+      <div class="mb-3 flex flex-wrap items-start justify-between gap-3">
+        <GoalFilters
+          :filters="filters"
+          :show-cancelled="showCancelled"
+          :on-roadmap="onRoadmap"
+          :active="active"
+          :tags="tags"
+          :owners="owners"
+          @set="setFilter"
+          @clear="clear"
+        />
+        <div class="flex gap-1" role="group" aria-label="Tree outline">
+          <button type="button" class="btn-quiet px-2" @click="setAll(true)">
+            <AppIcon name="unfold" :size="14" /> Expand all
+          </button>
+          <button type="button" class="btn-quiet px-2" @click="setAll(false)">
+            <AppIcon name="fold" :size="14" /> Collapse
+          </button>
+        </div>
+      </div>
       <p class="sr-only" aria-live="polite">{{ visibleGoals.length }} goals shown</p>
 
-      <p v-if="roots.length === 0" class="card muted text-center">No goals match these filters.</p>
+      <p v-if="roots.length === 0" class="empty-state">No goals match these filters.</p>
 
       <template v-else>
         <div
-          v-if="activeGoal"
-          class="card mb-3 flex flex-wrap items-center gap-2 py-3 sm:py-3"
-          aria-label="Selected goal actions"
+          class="border-rule bg-sheet sticky top-14 z-20 flex min-h-12 flex-wrap items-center gap-2 border border-b-0 px-3 py-2"
           role="group"
+          :aria-label="activeGoal ? 'Selected goal actions' : undefined"
         >
-          <span class="muted me-auto min-w-0 truncate">
-            {{ KIND_LABELS[activeGoal.kind] }}:
-            <span class="text-text-main">{{ activeGoal.title }}</span>
-          </span>
-          <RouterLink class="btn-action" :to="{ name: 'goal', params: { id: activeGoal.id } }">
-            Open
-          </RouterLink>
-          <RouterLink
-            v-if="canEdit(activeGoal)"
-            class="btn-quiet"
-            :to="{ name: 'goal-edit', params: { id: activeGoal.id } }"
-          >
-            <AppIcon name="pencil" /> Edit
-          </RouterLink>
-          <RouterLink
-            v-for="kind in creatableKinds(activeGoal)"
-            :key="kind"
-            class="btn-quiet"
-            :to="{ name: 'goal-new', query: { kind, parent: activeGoal.id } }"
-          >
-            <AppIcon name="plus" /> Add {{ KIND_LABELS[kind].toLowerCase() }}
-          </RouterLink>
+          <template v-if="activeGoal">
+            <span class="me-auto flex min-w-0 items-center gap-2 text-sm">
+              <span class="tag">{{ KIND_LABELS[activeGoal.kind] }}</span>
+              <span v-if="activeGoal.code" class="code">{{ activeGoal.code }}</span>
+              <span class="text-ink truncate font-medium">{{ activeGoal.title }}</span>
+            </span>
+            <RouterLink class="btn-action" :to="{ name: 'goal', params: { id: activeGoal.id } }">
+              Open
+            </RouterLink>
+            <RouterLink
+              v-if="canEdit(activeGoal)"
+              class="btn-quiet"
+              :to="{ name: 'goal-edit', params: { id: activeGoal.id } }"
+            >
+              <AppIcon name="pencil" /> Edit
+            </RouterLink>
+            <RouterLink
+              v-for="kind in creatableKinds(activeGoal)"
+              :key="kind"
+              class="btn-quiet"
+              :to="{ name: 'goal-new', query: { kind, parent: activeGoal.id } }"
+            >
+              <AppIcon name="plus" /> {{ KIND_LABELS[kind] }}
+            </RouterLink>
+          </template>
+          <span v-else class="muted">Select a row to act on it.</span>
         </div>
 
+        <div
+          class="border-rule text-ink-2 bg-paper flex border-x border-t px-2 py-1.5 font-mono text-[0.6875rem] tracking-wide uppercase"
+          aria-hidden="true"
+        >
+          <span class="flex-1 ps-6">Outline</span>
+          <span class="hidden w-16 text-end sm:inline">Owners</span>
+          <span class="ms-3 hidden w-28 sm:inline">Status</span>
+          <span class="ms-3 hidden w-32 md:inline">Progress</span>
+        </div>
         <div
           ref="treeEl"
           role="tree"
           :aria-label="`Strategy ${cycle}`"
-          class="card space-y-0.5 p-2 sm:p-2"
+          class="border-rule border-x border-t"
           @keydown="onKeydown"
         >
           <GoalNode
@@ -107,14 +127,17 @@
             :expanded="expanded.has(item.node.goal.id)"
             :active="item.node.goal.id === tabbableId"
             :dimmed="active && !matches(item.node.goal)"
+            :route-focus="onRoadmap"
             @select="void focusNode(item.node.goal.id)"
             @toggle="toggle(item.node.goal.id)"
             @open="openGoal(item.node.goal.id)"
           />
         </div>
-        <p class="muted mt-3">
-          Keyboard: ↑ ↓ to move, → ← to expand or collapse, Enter or double-click to open, Home and
-          End to jump.
+        <p class="text-ink-2 mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+          <span><kbd class="kbd">↑</kbd> <kbd class="kbd">↓</kbd> move</span>
+          <span><kbd class="kbd">→</kbd> <kbd class="kbd">←</kbd> open or fold</span>
+          <span><kbd class="kbd">Enter</kbd> or double-click to open the page</span>
+          <span><kbd class="kbd">Home</kbd> <kbd class="kbd">End</kbd> jump</span>
         </p>
       </template>
     </template>
@@ -122,14 +145,16 @@
 </template>
 
 <script setup lang="ts">
+  import { computed } from 'vue';
   import { storeToRefs } from 'pinia';
   import AppIcon from '@/components/AppIcon.vue';
   import GoalFilters from '@/components/goal/GoalFilters.vue';
   import GoalNode from '@/components/goal/GoalNode.vue';
+  import PillarOverview from '@/components/goal/PillarOverview.vue';
   import { useGoalPermissions } from '@/composables/useGoalPermissions';
   import { useStrategyTree } from '@/composables/useStrategyTree';
   import { useAuthStore } from '@/stores/auth.store';
-  import { KIND_LABELS } from '@/utils/hierarchy';
+  import { compareGoals, KIND_LABELS, LEVELS } from '@/utils/hierarchy';
 
   const { isAdmin } = storeToRefs(useAuthStore());
   const { canEdit, creatableKinds } = useGoalPermissions();
@@ -157,8 +182,24 @@
     tabbableId,
     visible,
     toggle,
+    setAll,
     focusNode,
     onKeydown,
     openGoal,
   } = useStrategyTree();
+
+  const live = computed(() => goals.value.filter((g) => g.status !== 'cancelled'));
+  const pillars = computed(() => live.value.filter((g) => g.kind === 'pillar').sort(compareGoals));
+
+  // "6 pillars · 18 objectives · 65 key results · 204 actions"
+  const counts = computed(() =>
+    LEVELS.map((l) => {
+      const n = live.value.filter((g) => g.kind === l.kind).length;
+      return n ? `${n} ${(n === 1 ? l.label : l.plural).toLowerCase()}` : null;
+    })
+      .filter(Boolean)
+      .join(' · '),
+  );
+
+  const showPillar = (id: string) => void focusNode(id);
 </script>

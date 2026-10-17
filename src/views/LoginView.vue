@@ -1,30 +1,78 @@
 <template>
-  <section class="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-16">
-    <div class="card text-center">
-      <template v-if="status === 'loading'">
-        <p class="muted" role="status">Checking your sign-in…</p>
-      </template>
+  <section class="mx-auto flex w-full max-w-5xl flex-1 items-center px-4 py-16 sm:px-6">
+    <div class="grid w-full gap-12 md:grid-cols-[minmax(0,1fr)_24rem] md:items-center">
+      <div class="hidden md:block" aria-hidden="true">
+        <!-- The year as a route: pillars as waypoints, the strategy as the destination. -->
+        <svg viewBox="0 0 420 260" class="text-ink w-full max-w-md" fill="none">
+          <path
+            :d="`M${[...WAYPOINTS, [395, 40]].map((p) => p.join(' ')).join(' L')}`"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-dasharray="2 7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="opacity-60"
+          />
+          <g v-for="(p, i) in WAYPOINTS" :key="i">
+            <circle
+              :cx="p[0]"
+              :cy="p[1]"
+              r="5"
+              class="fill-paper"
+              stroke="currentColor"
+              stroke-width="2"
+            />
+            <text
+              :x="p[0] + 10"
+              :y="p[1] + 18"
+              class="fill-ink-2 font-mono"
+              font-size="11"
+              letter-spacing="0.5"
+            >
+              {{ i + 1 }}
+            </text>
+          </g>
+          <rect
+            x="386"
+            y="31"
+            width="18"
+            height="18"
+            rx="2"
+            transform="rotate(45 395 40)"
+            class="fill-accent"
+          />
+        </svg>
+      </div>
 
-      <template v-else-if="status === 'denied'">
-        <h1 class="text-2xl md:text-3xl">Access denied</h1>
-        <p class="muted mt-3" role="alert">
-          {{ user?.email }} isn’t on an allowed company domain. Sign in with your work Google
-          account.
-        </p>
-        <button type="button" class="btn-action mt-6" @click="signOut">
-          <AppIcon name="log-out" /> Sign out
-        </button>
-      </template>
+      <div>
+        <template v-if="status === 'loading'">
+          <p class="text-ink-2" role="status">Checking your sign-in…</p>
+        </template>
 
-      <template v-else>
-        <h1 class="text-2xl md:text-3xl">Waypoint</h1>
-        <p class="muted mt-3">Dev and UX strategy, goals and progress.</p>
-        <p v-if="error" class="alert-error mt-4 text-start" role="alert">{{ error }}</p>
-        <button type="button" class="btn-action mt-6" :disabled="busy" @click="signIn">
-          {{ busy ? 'Signing in…' : 'Sign in with Google' }}
-        </button>
-        <DevSignIn v-if="DevSignIn" />
-      </template>
+        <template v-else-if="status === 'denied'">
+          <h1>Access denied</h1>
+          <p class="text-ink-2 mt-3" role="alert">
+            {{ user?.email }} isn’t on an allowed company domain. Sign in with your work Google
+            account.
+          </p>
+          <button type="button" class="btn-action mt-6" @click="signOut">
+            <AppIcon name="log-out" /> Sign out
+          </button>
+        </template>
+
+        <template v-else>
+          <h1>The Dev and UX strategy, kept up to date.</h1>
+          <p class="text-ink-2 mt-3">
+            Pillars down to actions, with status that rolls up and roadmaps that show where it all
+            leads.
+          </p>
+          <p v-if="error" class="alert-error mt-4" role="alert">{{ error }}</p>
+          <button type="button" class="btn-action mt-6 px-4 py-2" :disabled="busy" @click="signIn">
+            {{ busy ? 'Signing in…' : 'Sign in with Google' }}
+          </button>
+          <DevSignIn v-if="DevSignIn" />
+        </template>
+      </div>
     </div>
   </section>
 </template>
@@ -41,6 +89,15 @@
     import.meta.env.MODE === 'development'
       ? defineAsyncComponent(() => import('@/components/DevSignIn.vue'))
       : null;
+
+  const WAYPOINTS: [number, number][] = [
+    [20, 230],
+    [96, 196],
+    [150, 165],
+    [218, 182],
+    [270, 140],
+    [322, 80],
+  ];
 
   const authStore = useAuthStore();
   const { status, user, error } = storeToRefs(authStore);

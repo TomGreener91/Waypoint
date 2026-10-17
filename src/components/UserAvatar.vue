@@ -4,18 +4,19 @@
     :src="user.photoURL"
     :alt="decorative ? '' : user.name"
     :class="sizeClass"
-    class="shrink-0 rounded-full object-cover"
+    class="ring-paper shrink-0 rounded-full object-cover"
     referrerpolicy="no-referrer"
     @error="broken = true"
   />
   <span
     v-else
-    :class="sizeClass"
-    class="bg-primary/15 text-primary inline-flex shrink-0 items-center justify-center rounded-full text-xs font-semibold"
+    :class="[sizeClass, placeholder ? 'border-dashed' : 'bg-sheet']"
+    class="border-rule-strong text-ink-2 inline-flex shrink-0 items-center justify-center rounded-full border font-mono text-[0.625rem] font-medium"
     :role="decorative ? undefined : 'img'"
     :aria-label="decorative ? undefined : (user?.name ?? 'Unknown user')"
     :aria-hidden="decorative ? 'true' : undefined"
-    >{{ initials }}</span
+    :title="decorative ? undefined : user?.name"
+    >{{ placeholder ? '?' : initials }}</span
   >
 </template>
 
@@ -33,7 +34,9 @@
   );
 
   const broken = ref(false);
-  const sizeClass = computed(() => (props.size === 'sm' ? 'h-6 w-6' : 'h-8 w-8'));
+  const sizeClass = computed(() => (props.size === 'sm' ? 'h-6 w-6' : 'h-8 w-8 text-xs'));
+  // The seed's placeholder owner reads as an empty seat rather than a person.
+  const placeholder = computed(() => props.user?.email.startsWith('unassigned@') ?? false);
   const initials = computed(() =>
     (props.user?.name ?? '?')
       .split(/[\s.@]+/)

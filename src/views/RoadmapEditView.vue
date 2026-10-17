@@ -1,60 +1,71 @@
 <template>
-  <section class="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
-    <RouterLink :to="{ name: 'roadmaps' }" class="text-primary text-sm hover:underline">
-      ← Back to roadmaps
+  <section class="page max-w-4xl">
+    <RouterLink :to="{ name: 'roadmaps' }" class="back-link">
+      <AppIcon name="arrow-left" :size="14" /> Roadmaps
     </RouterLink>
 
-    <div v-if="!loaded" class="card mt-4" aria-busy="true">Loading…</div>
+    <div v-if="!loaded" class="text-ink-2 mt-6" aria-busy="true">Loading…</div>
     <p v-else-if="problem" class="alert-error mt-4" role="alert">{{ problem }}</p>
 
     <template v-else>
-      <h1 class="mt-4 text-2xl md:text-3xl">{{ existing ? 'Edit roadmap' : 'New roadmap' }}</h1>
-      <p v-if="saveError" class="alert-error mt-4" role="alert">Couldn't save: {{ saveError }}</p>
+      <header class="page-head mt-4">
+        <h1>{{ existing ? 'Edit roadmap' : 'New roadmap' }}</h1>
+      </header>
+      <p v-if="saveError" class="alert-error mb-4" role="alert">Couldn't save: {{ saveError }}</p>
 
-      <form class="card mt-6 space-y-6" novalidate @submit.prevent="save">
-        <div>
-          <label for="roadmap-title" class="field-label">Title</label>
-          <input
-            id="roadmap-title"
-            v-model="title"
-            class="field-input"
-            maxlength="200"
-            placeholder="e.g. Starters and frameworks"
-            :aria-invalid="!!errors['roadmap-title']"
-          />
-          <p v-if="errors['roadmap-title']" class="field-error">{{ errors['roadmap-title'] }}</p>
-        </div>
-        <div>
-          <label for="roadmap-description" class="field-label">Description</label>
-          <textarea
-            id="roadmap-description"
-            v-model="description"
-            class="field-input"
-            rows="2"
-          ></textarea>
-        </div>
-
-        <fieldset>
-          <legend class="field-label">Owners</legend>
-          <div
-            class="grid max-h-40 gap-1 overflow-y-auto rounded-lg border border-black/10 p-2 sm:grid-cols-2 dark:border-white/10"
-          >
-            <label v-for="(u, i) in users" :key="u.uid" class="flex items-center gap-2 text-sm">
-              <input
-                :id="i === 0 ? 'roadmap-owners' : undefined"
-                v-model="ownerIds"
-                type="checkbox"
-                :value="u.uid"
-                class="rounded"
-              />
-              {{ u.name }}
-            </label>
+      <form class="form-stack" novalidate @submit.prevent="save">
+        <section class="form-section" aria-labelledby="sec-roadmap">
+          <h2 id="sec-roadmap" class="form-section-title">The roadmap</h2>
+          <div>
+            <label for="roadmap-title" class="field-label">Title</label>
+            <input
+              id="roadmap-title"
+              v-model="title"
+              class="field-input"
+              maxlength="200"
+              placeholder="e.g. Starters and frameworks"
+              :aria-invalid="!!errors['roadmap-title']"
+            />
+            <p v-if="errors['roadmap-title']" class="field-error">
+              {{ errors['roadmap-title'] }}
+            </p>
           </div>
-          <p v-if="errors['roadmap-owners']" class="field-error">{{ errors['roadmap-owners'] }}</p>
-        </fieldset>
+          <div>
+            <label for="roadmap-description" class="field-label">Description</label>
+            <textarea
+              id="roadmap-description"
+              v-model="description"
+              class="field-input"
+              rows="3"
+            ></textarea>
+          </div>
+          <fieldset>
+            <legend class="field-label">Owners</legend>
+            <div class="checkbox-grid">
+              <label v-for="(u, i) in users" :key="u.uid" class="checkbox-row">
+                <input
+                  :id="i === 0 ? 'roadmap-owners' : undefined"
+                  v-model="ownerIds"
+                  type="checkbox"
+                  :value="u.uid"
+                />
+                {{ u.name }}
+              </label>
+            </div>
+            <p v-if="errors['roadmap-owners']" class="field-error">
+              {{ errors['roadmap-owners'] }}
+            </p>
+          </fieldset>
+        </section>
 
-        <fieldset class="space-y-4">
-          <legend class="field-label">Stages</legend>
+        <section class="form-section" aria-labelledby="sec-stages">
+          <div class="form-section-title">
+            <h2 id="sec-stages" class="text-base">Stages</h2>
+            <p class="field-hint font-sans font-normal">
+              In order along the route. Strategy items link to a stage by its id, so ids never
+              change once saved.
+            </p>
+          </div>
           <p v-if="errors.stages" class="field-error">{{ errors.stages }}</p>
           <RoadmapStageEditor
             v-for="(stage, i) in stages"
@@ -64,12 +75,14 @@
             :error="errors[`stage-name-${i}`]"
             @remove="stages.splice(i, 1)"
           />
-          <button type="button" class="btn-quiet" @click="addStage">
-            <AppIcon name="plus" /> Add stage
-          </button>
-        </fieldset>
+          <div>
+            <button type="button" class="btn-quiet" @click="addStage">
+              <AppIcon name="plus" /> Add stage
+            </button>
+          </div>
+        </section>
 
-        <div class="flex flex-wrap gap-3 border-t border-black/10 pt-4 dark:border-white/10">
+        <div class="form-actions">
           <button type="submit" class="btn-action" :disabled="saving">
             {{ saving ? 'Saving…' : existing ? 'Save changes' : 'Create roadmap' }}
           </button>
