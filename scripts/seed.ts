@@ -266,10 +266,17 @@ for (const r of seedRoadmaps) {
 }
 
 // ── upsert goals ──
-const existing = new Map(
-  (await db.collection('goals').where('cycle', '==', cycle).get()).docs.map((d) => [
+const existingDocs = (await db.collection('goals').where('cycle', '==', cycle).get()).docs;
+const existing = new Map(existingDocs.map((d) => [d.get('slug') as string, d.id]));
+// Ticked tasks survive a re-seed: a task keeps `done` when its title is unchanged.
+const doneTasks = new Map(
+  existingDocs.map((d) => [
     d.get('slug') as string,
-    d.id,
+    new Set(
+      ((d.get('tasks') as { title: string; done: boolean }[] | undefined) ?? [])
+        .filter((t) => t.done)
+        .map((t) => t.title),
+    ),
   ]),
 );
 const batches: WriteBatch[] = [db.batch()];
@@ -309,7 +316,7 @@ function upsert(
     tasks: (goal.tasks ?? []).map((t) => ({
       title: t.title,
       due: t.due ?? null,
-      done: t.done ?? false,
+      done: t.done ?? doneTasks.get(goal.slug)?.has(t.title) ?? false,
     })),
     roadmapLinks: (goal.roadmap ?? []).map((l) => ({
       roadmapId: roadmapIdBySlug.get(l.roadmap)!,
