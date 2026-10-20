@@ -7,7 +7,6 @@ import type {
   GoalTask,
   GoalType,
   Quarter,
-  RoadmapLink,
   Team,
 } from '@/types/goal';
 import { defaultCadence, LEVEL, TEAMS, TYPE } from '@/utils/hierarchy';
@@ -39,7 +38,7 @@ export function useGoalForm(kind: GoalKind, initial: GoalEditable) {
   const tagsText = ref(initial.tags.join(', '));
   const links = ref<GoalLink[]>(initial.links.map((l) => ({ ...l })));
   const tasks = ref<GoalTask[]>(initial.tasks.map((t) => ({ ...t })));
-  const roadmapLinks = ref<RoadmapLink[]>(initial.roadmapLinks.map((l) => ({ ...l })));
+  const roadmapId = ref(initial.roadmapId ?? '');
   const tracksMetric = ref(initial.metric !== null);
   const metric = ref({
     unit: initial.metric?.unit ?? '',
@@ -93,11 +92,6 @@ export function useGoalForm(kind: GoalKind, initial: GoalEditable) {
     tasks.value.forEach((task, i) => {
       if (!task.title.trim()) e[`task-title-${i}`] = 'Enter the task.';
     });
-    roadmapLinks.value.forEach((link, i) => {
-      if (!link.roadmapId || !link.stageId) {
-        e[`roadmap-${i}`] = 'Choose a roadmap and a stage, or remove the link.';
-      }
-    });
     errors.value = e;
     return Object.keys(e).length === 0;
   }
@@ -139,7 +133,7 @@ export function useGoalForm(kind: GoalKind, initial: GoalEditable) {
       tasks: level.tasks
         ? tasks.value.map((t) => ({ title: t.title.trim(), due: t.due || null, done: t.done }))
         : [],
-      roadmapLinks: roadmapLinks.value.filter((l) => l.roadmapId && l.stageId),
+      roadmapId: roadmapId.value || null,
     };
   }
 
@@ -160,7 +154,7 @@ export function useGoalForm(kind: GoalKind, initial: GoalEditable) {
     tagsText,
     links,
     tasks,
-    roadmapLinks,
+    roadmapId,
     tracksMetric,
     metric,
     errors,

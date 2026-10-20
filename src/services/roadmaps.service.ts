@@ -11,7 +11,7 @@ import {
 import { db } from '@/services/firebase';
 import type { Roadmap } from '@/types/goal';
 
-export type RoadmapEditable = Pick<Roadmap, 'title' | 'description' | 'ownerIds' | 'stages'>;
+export type RoadmapEditable = Pick<Roadmap, 'title' | 'description' | 'ownerIds'>;
 
 const roadmaps = collection(db, 'roadmaps');
 
@@ -45,7 +45,7 @@ export async function createRoadmap(cycle: string, fields: RoadmapEditable): Pro
   return ref.id;
 }
 
-/** Saves a roadmap's title, description, owners and stages (admins and its owners). */
+/** Saves a roadmap's title, description and owners (admins and its owners). */
 export function updateRoadmap(id: string, fields: RoadmapEditable): Promise<void> {
   return updateDoc(doc(roadmaps, id), { ...fields });
 }

@@ -35,7 +35,7 @@ A lightweight internal web app that turns the yearly strategy into **structured,
 - Goal tree: **Pillar → Objective → Key result → Action**, with tasks as a checklist on each action. Key results are typed as projects (several weeks, named owner, protected days, rough effort) or quick wins. Every node has an outline code (2.3.1.4) and success criteria named for its level
 - Owners (up to five), contributors, teams (Dev, UX, UI, Visualisation, PM, AM, Motion), target quarter, tags
 - Optional measures on key results: unit, baseline, target, current value, progress %
-- Roadmaps: the team's own staged roadmaps (now, next, later); strategy items link to the stage they deliver
+- Roadmaps: the team's own roadmaps, shown by quarter (Q1–Q4 and next year); each strategy item can sit on one, in the column of its due quarter
 - Status: On track / At risk / Off track / Done / Paused / Cancelled
 - Updates on a cadence (status, value, summary, risks, decisions, learnings), stored as an append-only timeline
 - Automatic status roll-up from children to parents (worst-case)

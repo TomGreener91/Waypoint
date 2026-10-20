@@ -136,13 +136,26 @@
 
     <section class="form-section" aria-labelledby="sec-when">
       <h2 id="sec-when" class="form-section-title">When and how it's tracked</h2>
-      <div class="grid gap-4 sm:grid-cols-[9rem_16rem_9rem]">
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-[9rem_14rem_16rem_9rem]">
         <div>
           <label for="quarter" class="field-label">Due</label>
           <select id="quarter" v-model="form.targetQuarter.value" class="field-input">
             <option value="">No quarter</option>
-            <option v-for="q in ['Q1', 'Q2', 'Q3', 'Q4']" :key="q" :value="q">{{ q }}</option>
+            <option v-for="q in QUARTERS" :key="q" :value="q">{{ quarterLabel(q, cycle) }}</option>
           </select>
+        </div>
+        <div>
+          <label for="roadmap" class="field-label">Roadmap</label>
+          <select
+            id="roadmap"
+            v-model="form.roadmapId.value"
+            class="field-input"
+            aria-describedby="roadmap-hint"
+          >
+            <option value="">Not on a roadmap</option>
+            <option v-for="r in roadmaps" :key="r.id" :value="r.id">{{ r.title }}</option>
+          </select>
+          <p id="roadmap-hint" class="field-hint">Shows in the Due column of that roadmap.</p>
         </div>
         <div>
           <label for="cadence" class="field-label">Updates</label>
@@ -190,7 +203,6 @@
 
     <section class="form-section" aria-labelledby="sec-context">
       <h2 id="sec-context" class="form-section-title">Context</h2>
-      <GoalRoadmapLinksEditor v-model="form.roadmapLinks.value" :errors="errors" />
       <div>
         <label for="tags" class="field-label">Tags</label>
         <input
@@ -218,13 +230,24 @@
 
 <script setup lang="ts">
   import { computed } from 'vue';
+  import { storeToRefs } from 'pinia';
   import GoalLinksEditor from '@/components/goal/GoalLinksEditor.vue';
   import GoalMetricFields from '@/components/goal/GoalMetricFields.vue';
-  import GoalRoadmapLinksEditor from '@/components/goal/GoalRoadmapLinksEditor.vue';
   import GoalTasksEditor from '@/components/goal/GoalTasksEditor.vue';
   import { useGoalForm } from '@/composables/useGoalForm';
+  import { useGoalsStore } from '@/stores/goals.store';
+  import { useRoadmapsStore } from '@/stores/roadmaps.store';
   import type { GoalEditable, GoalKind, UserProfile } from '@/types/goal';
-  import { CADENCE_LABELS, sizeOf, TEAM_LABELS, TEAMS, TYPE, TYPE_LABELS } from '@/utils/hierarchy';
+  import {
+    CADENCE_LABELS,
+    QUARTERS,
+    quarterLabel,
+    sizeOf,
+    TEAM_LABELS,
+    TEAMS,
+    TYPE,
+    TYPE_LABELS,
+  } from '@/utils/hierarchy';
 
   const props = defineProps<{
     kind: GoalKind;
@@ -235,6 +258,8 @@
   }>();
   const emit = defineEmits<{ submit: [value: GoalEditable]; cancel: [] }>();
 
+  const { cycle } = storeToRefs(useGoalsStore());
+  const { sorted: roadmaps } = storeToRefs(useRoadmapsStore());
   const form = useGoalForm(props.kind, props.initial);
   const errors = form.errors;
   const hasErrors = computed(() => Object.keys(errors.value).length > 0);

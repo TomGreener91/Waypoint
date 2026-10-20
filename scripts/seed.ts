@@ -2,7 +2,8 @@
  * Upserts a strategy cycle from YAML (GOAL-8): `npm run seed -- seed/strategy-2027.yaml`.
  * Idempotent by `slug` (goals and roadmaps); people are matched by email. Accepts `owners: [..]`
  * or a single `owner`, and `teams: [..]` or a single `team` (`both` = dev + ux). Goals point at
- * roadmap stages with `roadmap: [{ roadmap: <roadmap slug>, stage: <stage id> }]`. Targets the
+ * a roadmap with `roadmap: <roadmap slug>`; `targetQuarter` (Q1–Q4, or next for the following
+ * year) places it on that roadmap. Targets the
  * emulators (creating fake Google accounts for unknown emails) unless FIREBASE_PROJECT is set,
  * where every person must already exist in Firebase Auth.
  */
@@ -15,13 +16,19 @@ import type {
   GoalKind,
   GoalLink,
   GoalType,
-  Horizon,
   Metric,
   Quarter,
-  RoadmapItem,
   Team,
 } from '../src/types/goal';
-import { CHILD_KINDS, defaultCadence, LEVEL, TEAMS, TYPE, TYPES } from '../src/utils/hierarchy';
+import {
+  CHILD_KINDS,
+  defaultCadence,
+  LEVEL,
+  QUARTERS,
+  TEAMS,
+  TYPE,
+  TYPES,
+} from '../src/utils/hierarchy';
 import { logger } from '../src/utils/logger';
 import { initAdmin } from './lib/admin';
 
@@ -51,7 +58,7 @@ interface SeedGoal {
   cadence?: Cadence;
   metric?: Metric;
   tasks?: SeedTask[];
-  roadmap?: { roadmap: string; stage: string }[];
+  roadmap?: string;
   children?: SeedGoal[];
 }
 
@@ -60,13 +67,6 @@ interface SeedRoadmap {
   title: string;
   description?: string;
   owners: string[];
-  stages: {
-    id: string;
-    name: string;
-    horizon?: Horizon | null;
-    description?: string;
-    items?: RoadmapItem[];
-  }[];
 }
 
 const fail = (message: string): never => {
@@ -98,20 +98,13 @@ const teamsOf = (g: SeedGoal): Team[] | undefined => {
 const problems: string[] = [];
 const slugs = new Set<string>();
 const emails = new Set<string>();
-const stageIds = new Map<string, Set<string>>();
+const roadmapSlugs = new Set<string>();
 
 for (const [i, r] of seedRoadmaps.entries()) {
   const at = `roadmaps[${i}] (${r.slug ?? '?'})`;
   if (!r.slug || !r.title) problems.push(`${at}: needs slug and title`);
   if (!r.owners?.length) problems.push(`${at}: needs owners`);
-  if (!Array.isArray(r.stages) || r.stages.length > 20) problems.push(`${at}: 0 to 20 stages`);
-  const ids = new Set<string>();
-  for (const s of r.stages ?? []) {
-    if (!s.id || !s.name) problems.push(`${at}: every stage needs an id and a name`);
-    if (ids.has(s.id)) problems.push(`${at}: duplicate stage id ${s.id}`);
-    ids.add(s.id);
-  }
-  stageIds.set(r.slug, ids);
+  roadmapSlugs.add(r.slug);
   (r.owners ?? []).forEach((e) => emails.add(e.toLowerCase()));
 }
 
@@ -168,11 +161,11 @@ function check(goal: SeedGoal, parent: SeedGoal | null, path: string): void {
     if (!t.title) problems.push(`${at}: every task needs a title`);
     if (t.due && !/^\d{4}-\d{2}$/.test(t.due)) problems.push(`${at}: task due must be YYYY-MM`);
   }
-  if ((goal.roadmap?.length ?? 0) > 3) problems.push(`${at}: at most 3 roadmap links`);
-  for (const l of goal.roadmap ?? []) {
-    if (!stageIds.get(l.roadmap)?.has(l.stage)) {
-      problems.push(`${at}: no stage ${l.stage} on roadmap ${l.roadmap}`);
-    }
+  if (goal.roadmap && !roadmapSlugs.has(goal.roadmap)) {
+    problems.push(`${at}: no roadmap ${goal.roadmap}`);
+  }
+  if (goal.targetQuarter && !QUARTERS.includes(goal.targetQuarter)) {
+    problems.push(`${at}: targetQuarter must be one of ${QUARTERS.join(', ')}`);
   }
   for (const link of goal.links ?? []) {
     if (!/^https?:\/\//.test(link.url))
@@ -256,13 +249,6 @@ for (const r of seedRoadmaps) {
       title: r.title,
       description: r.description ?? '',
       ownerIds: [...new Set(r.owners.map(uidOf))],
-      stages: r.stages.map((s) => ({
-        id: s.id,
-        name: s.name,
-        horizon: s.horizon ?? null,
-        description: s.description ?? '',
-        items: (s.items ?? []).map((item) => ({ title: item.title, notes: item.notes ?? '' })),
-      })),
     });
 }
 
@@ -319,10 +305,7 @@ function upsert(
       due: t.due ?? null,
       done: t.done ?? doneTasks.get(goal.slug)?.has(t.title) ?? false,
     })),
-    roadmapLinks: (goal.roadmap ?? []).map((l) => ({
-      roadmapId: roadmapIdBySlug.get(l.roadmap)!,
-      stageId: l.stage,
-    })),
+    roadmapId: goal.roadmap ? roadmapIdBySlug.get(goal.roadmap)! : null,
   };
   if (writes === 500) {
     batches.push(db.batch());

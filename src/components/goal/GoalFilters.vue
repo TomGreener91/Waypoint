@@ -55,7 +55,15 @@
   import AppIcon from '@/components/AppIcon.vue';
   import type { FilterKey } from '@/composables/useGoalFilters';
   import type { UserProfile } from '@/types/goal';
-  import { STATUS_LABELS, TEAM_LABELS, TYPE_LABELS } from '@/utils/hierarchy';
+  import { storeToRefs } from 'pinia';
+  import { useGoalsStore } from '@/stores/goals.store';
+  import {
+    QUARTERS,
+    quarterLabel,
+    STATUS_LABELS,
+    TEAM_LABELS,
+    TYPE_LABELS,
+  } from '@/utils/hierarchy';
 
   const props = defineProps<{
     filters: Partial<Record<FilterKey, string>>;
@@ -70,6 +78,7 @@
     clear: [];
   }>();
 
+  const { cycle } = storeToRefs(useGoalsStore());
   const setFilter = (key: FilterKey | 'cancelled' | 'roadmap', value: string) =>
     emit('set', key, value);
   const clear = () => emit('clear');
@@ -82,7 +91,10 @@
       {
         key: 'quarter',
         label: 'Due',
-        options: ['Q1', 'Q2', 'Q3', 'Q4'].map((q) => ({ value: q, label: q })),
+        options: QUARTERS.map((q) => ({
+          value: q,
+          label: q === 'next' ? quarterLabel(q, cycle.value) : q,
+        })),
       },
       {
         key: 'owner',

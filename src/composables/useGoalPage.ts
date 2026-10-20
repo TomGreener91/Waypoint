@@ -38,11 +38,9 @@ export function useGoalPage() {
   const editable = computed(() => !!goal.value && canEdit(goal.value));
   const targets = computed(() => (goal.value ? moveTargets(goal.value, goals.value) : []));
   const roadmapsStore = useRoadmapsStore();
-  /** The roadmap stages this item delivers (links to deleted stages drop out). */
-  const roadmapStages = computed(() =>
-    (goal.value?.roadmapLinks ?? [])
-      .map((l) => roadmapsStore.resolve(l))
-      .filter((r): r is NonNullable<typeof r> => r !== null),
+  /** The roadmap this item sits on, if any. */
+  const roadmap = computed(() =>
+    goal.value?.roadmapId ? roadmapsStore.byId.get(goal.value.roadmapId) : undefined,
   );
 
   /**
@@ -73,7 +71,7 @@ export function useGoalPage() {
     links,
     editable,
     targets,
-    roadmapStages,
+    roadmap,
     shownProgress,
     panel,
     updates,

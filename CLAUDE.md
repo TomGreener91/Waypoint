@@ -1,6 +1,6 @@
 # Waypoint: agent brief
 
-Internal app for the Dev and UX teams' yearly strategy: a goal tree (pillar → objective → key result → action, tasks as a checklist on actions), roadmaps with stages the strategy links to, regular updates with comments, and automatic status roll-up. No notifications: the app is the source of truth. Hosted on Firebase.
+Internal app for the Dev and UX teams' yearly strategy: a goal tree (pillar → objective → key result → action, tasks as a checklist on actions), roadmaps laid out by due quarter (each item on at most one), regular updates with comments, and automatic status roll-up. No notifications: the app is the source of truth. Hosted on Firebase.
 
 Read before working:
 

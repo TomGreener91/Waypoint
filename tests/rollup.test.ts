@@ -159,6 +159,7 @@ describe('nextDue (UPD-2, UPD-5)', () => {
     // 30 Jun is in BST, so the quarter ends at 22:59:59.999 UTC.
     expect(quarterEnd('2027', 'Q2').toISOString()).toBe('2027-06-30T22:59:59.999Z');
     expect(quarterEnd('2027', 'Q4').toISOString()).toBe('2027-12-31T23:59:59.999Z');
+    expect(quarterEnd('2027', 'next').toISOString()).toBe('2028-12-31T23:59:59.999Z');
     expect(
       nextDue(at('2027-01-04T09:00:00Z'), 'due', {
         cycle: '2027',

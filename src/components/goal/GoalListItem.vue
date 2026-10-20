@@ -11,10 +11,7 @@
           <span class="tag">{{ goal.type ? TYPE_LABELS[goal.type] : KIND_LABELS[goal.kind] }}</span>
           <span v-if="note">{{ note }}</span>
           <span v-if="ownerNames">{{ ownerNames }}</span>
-          <span
-            v-if="goal.roadmapLinks.length"
-            class="text-accent-ink inline-flex items-center gap-1"
-          >
+          <span v-if="goal.roadmapId" class="text-accent-ink inline-flex items-center gap-1">
             <AppIcon name="route" :size="11" /> Roadmap
           </span>
         </span>

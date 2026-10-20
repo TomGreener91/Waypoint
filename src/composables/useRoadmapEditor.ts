@@ -5,7 +5,6 @@ import { createRoadmap, updateRoadmap } from '@/services/roadmaps.service';
 import { useAuthStore } from '@/stores/auth.store';
 import { DEFAULT_CYCLE } from '@/stores/goals.store';
 import { useRoadmapsStore } from '@/stores/roadmaps.store';
-import type { RoadmapStage } from '@/types/goal';
 import { errorMessage } from '@/utils/errors';
 
 /** Drives RoadmapEditView: new roadmap (admins) or edit (admins and its owners). */
@@ -29,7 +28,6 @@ export function useRoadmapEditor() {
   const title = ref('');
   const description = ref('');
   const ownerIds = ref<string[]>([]);
-  const stages = ref<RoadmapStage[]>([]);
   const errors = ref<Record<string, string>>({});
   const saving = ref(false);
   const saveError = ref<string | null>(null);
@@ -38,32 +36,17 @@ export function useRoadmapEditor() {
   watch(
     [existing, uid],
     ([r, me]) => {
-      if (title.value || stages.value.length) return;
+      if (title.value) return;
       if (r) {
         title.value = r.title;
         description.value = r.description;
         ownerIds.value = [...r.ownerIds];
-        stages.value = r.stages.map((s) => ({ ...s, items: s.items.map((i) => ({ ...i })) }));
       } else if (me && route.name === 'roadmap-new') {
         ownerIds.value = [me];
-        addStage();
       }
     },
     { immediate: true },
   );
-
-  /** Adds a stage with an id unique within this roadmap. */
-  function addStage(): void {
-    let n = stages.value.length + 1;
-    while (stages.value.some((s) => s.id === `stage-${n}`)) n++;
-    stages.value.push({
-      id: `stage-${n}`,
-      name: `Stage ${n}`,
-      horizon: null,
-      description: '',
-      items: [],
-    });
-  }
 
   function validate(): boolean {
     const e: Record<string, string> = {};
@@ -71,10 +54,6 @@ export function useRoadmapEditor() {
     if (!ownerIds.value.length || ownerIds.value.length > 5) {
       e['roadmap-owners'] = 'Choose one to five owners.';
     }
-    if (stages.value.length > 20) e.stages = 'Use at most 20 stages.';
-    stages.value.forEach((s, i) => {
-      if (!s.name.trim()) e[`stage-name-${i}`] = 'Name the stage.';
-    });
     errors.value = e;
     return Object.keys(e).length === 0;
   }
@@ -90,14 +69,6 @@ export function useRoadmapEditor() {
       title: title.value.trim(),
       description: description.value.trim(),
       ownerIds: ownerIds.value,
-      stages: stages.value.map((s) => ({
-        ...s,
-        name: s.name.trim(),
-        description: s.description.trim(),
-        items: s.items
-          .map((i) => ({ title: i.title.trim(), notes: i.notes.trim() }))
-          .filter((i) => i.title),
-      })),
     };
     try {
       const id = existing.value?.id ?? (await createRoadmap(DEFAULT_CYCLE, fields));
@@ -117,11 +88,9 @@ export function useRoadmapEditor() {
     title,
     description,
     ownerIds,
-    stages,
     errors,
     saving,
     saveError,
-    addStage,
     save,
   };
 }

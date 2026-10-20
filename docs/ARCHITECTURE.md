@@ -67,11 +67,6 @@ export interface GoalTask {
   done: boolean;
 }
 
-export interface RoadmapLink {
-  roadmapId: string;
-  stageId: string;
-}
-
 export interface Goal {
   id: string;
   slug: string; // stable key for seeding/export
@@ -87,14 +82,14 @@ export interface Goal {
   ownerIds: string[]; // 1–5
   contributorIds: string[];
   teams: Team[];
-  targetQuarter: 'Q1' | 'Q2' | 'Q3' | 'Q4' | null;
+  targetQuarter: 'Q1' | 'Q2' | 'Q3' | 'Q4' | 'next' | null; // next = the following year
   effortDays: number | null; // projects
   tags: string[];
   links: GoalLink[];
   cadence: Cadence;
   metric: Metric | null; // optional, key results only
   tasks: GoalTask[]; // actions only
-  roadmapLinks: RoadmapLink[]; // up to 3
+  roadmapId: string | null; // at most one roadmap; the column is targetQuarter
   // ── server-written only ──
   status: Status; // set by updates after create
   rolledUpStatus: Status;
@@ -108,9 +103,7 @@ export interface Goal {
 ```text
 users/{uid}                       name, email, photoURL, teams
 goals/{goalId}                    Goal
-roadmaps/{roadmapId}              slug, cycle, title, description, ownerIds,
-                                  stages[{ id, name, horizon: now|next|later|null, description,
-                                           items[{ title, notes }] }]   (ROAD-1; one query per cycle)
+roadmaps/{roadmapId}              slug, cycle, title, description, ownerIds   (ROAD-1; one query per cycle)
 goals/{goalId}/updates/{id}       authorId, status, value?, summary, risks, decisions, learnings, createdAt
 goals/{goalId}/comments/{id}      updateId, authorId, body, createdAt   (COM-1; one listener per goal page)
 ```
@@ -135,7 +128,7 @@ In a transaction:
 On every write, `recompute(goal)` in a transaction (goal + one query for its children):
 
 1. `rolledUpStatus = worst(own status, active children's rolledUpStatus)`, or the own status if that is `done`/`paused`/`cancelled`; `progress` from `goalProgress` (ROLL-2): an action's tasks, a key result's actions or metric, the mean of an objective's key results and of a pillar's objectives, ignoring cancelled children.
-2. Set `nextUpdateDue` from `lastUpdateAt ?? createdAt` and the cadence: `due` means the end of the target quarter (London time), `none` means no date.
+2. Set `nextUpdateDue` from `lastUpdateAt ?? createdAt` and the cadence: `due` means the end of the target quarter (London time; `next` = 31 Dec of the following year), `none` means no date.
 3. Write only if something changed: this is the loop guard.
 
 When `status`, `rolledUpStatus`, `progress` or `parentId` changed (or the goal is new), also recompute the parent (and the old parent after a move). The parent's write re-triggers the function for the parent, so changes ripple up to the root. After a move, the function rewrites the descendants' `ancestorIds` (GOAL-7).
@@ -167,10 +160,10 @@ export const metricProgress = (m: Metric): number =>
 
 - **Members** (verified email on the company domain) read everything; nobody else reads anything (AUTH-2).
 - **Users** create and edit only their own profile; only `name`, `photoURL` and `teams` change after creation (AUTH-3).
-- **Goals**: admins create pillars and objectives; owners and contributors add key results and actions under goals they edit (GOAL-2). Shape, parent kinds, types, owners (who must exist), teams, tasks and roadmap links (to roadmaps that exist) are validated (GOAL-1, GOAL-3, GOAL-5, GOAL-9, ROAD-2). Server fields start at fixed defaults and are never client-written afterwards (ROLL-3). `slug`, `cycle` and `kind` are fixed; moves follow the create rules under the new parent (GOAL-7). Never deleted.
+- **Goals**: admins create pillars and objectives; owners and contributors add key results and actions under goals they edit (GOAL-2). Shape, parent kinds, types, owners (who must exist), teams, tasks and the roadmap (which must exist) are validated (GOAL-1, GOAL-3, GOAL-5, GOAL-9, ROAD-2). Server fields start at fixed defaults and are never client-written afterwards (ROLL-3). `slug`, `cycle` and `kind` are fixed; moves follow the create rules under the new parent (GOAL-7). Never deleted.
 - **Updates**: editors post; status and value are fixed once posted; the author can reword for 24h; never deleted (UPD-1, UPD-4).
 - **Comments**: any member comments on an existing update; authors can delete their own within 24h; no edits (COM-1).
-- **Roadmaps**: admins create; admins and the roadmap's owners edit; never deleted, because goals link to their stages (ROAD-1).
+- **Roadmaps**: admins create; admins and the roadmap's owners edit; never deleted, because goals point at them (ROAD-1).
 - Everything else is denied.
 
 ## Frontend structure
@@ -201,7 +194,7 @@ src/
     RoadmapEditView.vue  AttentionView.vue  MyGoalsView.vue  ProfileView.vue
   components/goal/
     GoalNode.vue  PillarOverview.vue  StatusChip.vue  ProgressBar.vue  GoalForm.vue
-    GoalTasksEditor.vue  GoalRoadmapLinksEditor.vue  GoalRoadmapPanel.vue
+    GoalTasksEditor.vue
     UpdateForm.vue  UpdateTimeline.vue  CommentThread.vue  MetricSparkline.vue  …
 functions/src/
   index.ts  admin.ts  rollup.ts  cadence.ts  updates.ts  goals.ts  types.ts

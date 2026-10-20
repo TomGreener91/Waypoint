@@ -11,7 +11,8 @@ export type Team = 'dev' | 'ux' | 'ui' | 'vis' | 'pm' | 'am' | 'motion';
 export type Status = 'on_track' | 'at_risk' | 'off_track' | 'done' | 'paused' | 'cancelled';
 /** 'due' = one update by the end of the target quarter; 'none' = rolls up, no updates of its own. */
 export type Cadence = 'weekly' | 'fortnightly' | 'monthly' | 'quarterly' | 'due' | 'none';
-export type Quarter = 'Q1' | 'Q2' | 'Q3' | 'Q4';
+/** A quarter of the cycle, or 'next': the following year (shown as e.g. 2028). */
+export type Quarter = 'Q1' | 'Q2' | 'Q3' | 'Q4' | 'next';
 
 export interface Metric {
   unit: string; // '%', 'ms', 'count', 'score'
@@ -26,12 +27,6 @@ export interface GoalTask {
   title: string;
   due: string | null; // 'YYYY-MM'
   done: boolean;
-}
-
-/** Points a strategy item at one stage of a roadmap (`roadmaps/{roadmapId}`). */
-export interface RoadmapLink {
-  roadmapId: string;
-  stageId: string;
 }
 
 export interface GoalLink {
@@ -62,7 +57,7 @@ export interface Goal {
   cadence: Cadence;
   metric: Metric | null; // optional on key results
   tasks: GoalTask[]; // checklist on actions, ≤ 30
-  roadmapLinks: RoadmapLink[]; // ≤ 3
+  roadmapId: string | null; // the one roadmap it sits on; its column is targetQuarter
   // ── server-written only ──
   status: Status; // set by updates after create
   rolledUpStatus: Status;
@@ -90,7 +85,7 @@ export type GoalEditable = Pick<
   | 'cadence'
   | 'metric'
   | 'tasks'
-  | 'roadmapLinks'
+  | 'roadmapId'
 >;
 
 export interface UserProfile {
@@ -123,24 +118,7 @@ export interface UpdateComment {
   createdAt: Timestamp;
 }
 
-export type Horizon = 'now' | 'next' | 'later';
-
-/** One thing a roadmap stage delivers. */
-export interface RoadmapItem {
-  title: string;
-  notes: string;
-}
-
-/** A stage of a roadmap; strategy items link to a stage via RoadmapLink. */
-export interface RoadmapStage {
-  id: string; // stable within the roadmap, e.g. 'stage-1'
-  name: string; // 'v1.0 foundation'
-  horizon: Horizon | null;
-  description: string;
-  items: RoadmapItem[];
-}
-
-/** roadmaps/{id}: a team's own roadmap, outside the goal tree. */
+/** roadmaps/{id}: a team's own roadmap. Strategy items join it through roadmapId and line up by their due quarter. */
 export interface Roadmap {
   id: string;
   slug: string;
@@ -148,5 +126,4 @@ export interface Roadmap {
   title: string;
   description: string;
   ownerIds: string[];
-  stages: RoadmapStage[];
 }

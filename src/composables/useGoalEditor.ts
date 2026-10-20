@@ -86,7 +86,7 @@ export function useGoalEditor() {
       cadence: defaultCadence(kind.value, type),
       metric: null,
       tasks: [],
-      roadmapLinks: [],
+      roadmapId: null,
     };
   });
 

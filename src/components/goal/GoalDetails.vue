@@ -27,7 +27,9 @@
       </div>
       <div class="detail-row">
         <dt>Due</dt>
-        <dd>{{ goal.targetQuarter ? `${goal.targetQuarter} ${goal.cycle}` : 'No quarter' }}</dd>
+        <dd>
+          {{ goal.targetQuarter ? quarterLabel(goal.targetQuarter, goal.cycle) : 'No quarter' }}
+        </dd>
       </div>
       <div v-if="goal.effortDays !== null" class="detail-row">
         <dt>Effort</dt>
@@ -63,7 +65,7 @@
   import UserAvatar from '@/components/UserAvatar.vue';
   import type { Goal, UserProfile } from '@/types/goal';
   import { daysOverdue, dueText, formatDate } from '@/utils/dates';
-  import { CADENCE_LABELS, sizeOf, teamNames } from '@/utils/hierarchy';
+  import { CADENCE_LABELS, quarterLabel, sizeOf, teamNames } from '@/utils/hierarchy';
 
   defineProps<{ goal: Goal; owners: (UserProfile | undefined)[]; contributors: string[] }>();
 </script>

@@ -4,8 +4,8 @@
       <div>
         <h1>Roadmaps</h1>
         <p class="page-lede">
-          Where the work is heading, stage by stage. Strategy items link to the stage they deliver,
-          so progress on the tree moves the route along.
+          Where the work is heading, quarter by quarter. Put an item on a roadmap from its edit
+          form; its Due quarter decides the column, so progress on the tree moves the route along.
         </p>
       </div>
       <RouterLink v-if="isAdmin" class="btn-action" :to="{ name: 'roadmap-new' }">
@@ -25,7 +25,7 @@
           <li v-for="r in roadmaps" :key="r.id">
             <a :href="`#${r.id}`" class="btn-quiet">
               {{ r.title }}
-              <span class="code text-xs">{{ r.stages.length }}</span>
+              <span class="code text-xs">{{ itemsOf(r.id).length }}</span>
             </a>
           </li>
         </ul>
@@ -48,7 +48,7 @@
               <p class="text-ink-2 mt-2 font-mono text-xs">
                 Owned by
                 {{ r.ownerIds.map((id) => usersById.get(id)?.name ?? 'Unknown').join(', ') }} ·
-                {{ linkedCount(r) }} strategy item{{ linkedCount(r) === 1 ? '' : 's' }} linked
+                {{ itemsOf(r.id).length }} item{{ itemsOf(r.id).length === 1 ? '' : 's' }}
               </p>
             </div>
             <RouterLink
@@ -60,59 +60,38 @@
             </RouterLink>
           </div>
 
-          <ol class="route mt-8">
-            <li v-for="(s, i) in r.stages" :key="s.id" class="route-stage">
-              <span class="route-node" :class="NODE[s.horizon ?? 'none']" aria-hidden="true"></span>
-              <p class="flex items-center gap-2">
-                <span class="code text-xs">{{ String(i + 1).padStart(2, '0') }}</span>
-                <span v-if="s.horizon" class="tag" :class="s.horizon === 'now' ? 'tag-now' : ''">
-                  {{ HORIZON_LABELS[s.horizon] }}
-                </span>
-              </p>
-              <h3 class="font-display mt-2 text-lg leading-tight">{{ s.name }}</h3>
-              <p v-if="s.description" class="text-ink-2 mt-1 text-sm whitespace-pre-line">
-                {{ s.description }}
-              </p>
-
-              <ul v-if="s.items.length" class="mt-4 space-y-1.5 text-sm">
-                <li v-for="(item, j) in s.items" :key="j" class="flex gap-2">
-                  <span
-                    class="bg-ink-3 mt-[0.55em] h-1 w-1 shrink-0 rotate-45"
-                    aria-hidden="true"
-                  ></span>
-                  <span>
-                    <span class="text-ink">{{ item.title }}</span>
-                    <span v-if="item.notes" class="text-ink-2 block text-xs">{{ item.notes }}</span>
+          <p v-if="!itemsOf(r.id).length" class="empty-state mt-6">
+            Nothing on this roadmap yet. Edit a strategy item and choose this roadmap.
+          </p>
+          <ol v-else class="route mt-8">
+            <li v-for="col in columnsOf(r.id)" :key="col.key" class="route-stage">
+              <span
+                class="route-node"
+                :class="col.key === 'next' || col.key === 'none' ? 'border-dashed' : ''"
+                aria-hidden="true"
+              ></span>
+              <h3 class="font-display text-lg leading-tight">
+                {{ col.label }} <span class="code text-xs font-normal">{{ col.goals.length }}</span>
+              </h3>
+              <ul v-if="col.goals.length" class="mt-3 space-y-3 text-sm">
+                <li v-for="g in col.goals" :key="g.id">
+                  <RouterLink
+                    :to="{ name: 'goal', params: { id: g.id } }"
+                    class="group flex items-baseline gap-2"
+                  >
+                    <span v-if="g.code" class="code shrink-0 text-xs">{{ g.code }}</span>
+                    <span class="text-ink min-w-0 flex-1 group-hover:underline">{{ g.title }}</span>
+                  </RouterLink>
+                  <span class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <StatusChip :status="g.rolledUpStatus" />
+                    <span class="code text-xs">{{
+                      g.progress === null ? '–' : `${Math.round(g.progress)}%`
+                    }}</span>
+                    <span v-if="g.type" class="tag">{{ TYPE_LABELS[g.type] }}</span>
                   </span>
                 </li>
               </ul>
-
-              <div v-if="linked(r.id, s.id).length" class="border-rule mt-4 border-t pt-3">
-                <h4
-                  class="text-ink-2 mb-2 font-mono text-[0.6875rem] font-normal tracking-wide uppercase"
-                >
-                  Delivered by
-                </h4>
-                <ul class="space-y-2 text-sm">
-                  <li v-for="g in linked(r.id, s.id)" :key="g.id">
-                    <RouterLink
-                      :to="{ name: 'goal', params: { id: g.id } }"
-                      class="group flex items-baseline gap-2"
-                    >
-                      <span v-if="g.code" class="code shrink-0 text-xs">{{ g.code }}</span>
-                      <span class="text-ink min-w-0 flex-1 group-hover:underline">{{
-                        g.title
-                      }}</span>
-                    </RouterLink>
-                    <span class="mt-1 flex items-center gap-3" :class="g.code ? 'ps-11' : ''">
-                      <StatusChip :status="g.rolledUpStatus" />
-                      <span class="code text-xs">{{
-                        g.progress === null ? '–' : `${Math.round(g.progress)}%`
-                      }}</span>
-                    </span>
-                  </li>
-                </ul>
-              </div>
+              <p v-else class="text-ink-2 mt-3 text-sm">Nothing due.</p>
             </li>
           </ol>
         </section>
@@ -122,7 +101,7 @@
 </template>
 
 <script setup lang="ts">
-  import { onMounted } from 'vue';
+  import { computed, onMounted } from 'vue';
   import { storeToRefs } from 'pinia';
   import AppIcon from '@/components/AppIcon.vue';
   import StatusChip from '@/components/goal/StatusChip.vue';
@@ -130,49 +109,49 @@
   import { useGoalsStore } from '@/stores/goals.store';
   import { useRoadmapsStore } from '@/stores/roadmaps.store';
   import { useUsersStore } from '@/stores/users.store';
-  import type { Horizon, Roadmap } from '@/types/goal';
-  import { compareGoals, HORIZON_LABELS } from '@/utils/hierarchy';
+  import type { Goal, Roadmap } from '@/types/goal';
+  import { compareGoals, QUARTERS, quarterLabel, TYPE_LABELS } from '@/utils/hierarchy';
 
   const goalsStore = useGoalsStore();
-  const { goals } = storeToRefs(goalsStore);
+  const { goals, cycle } = storeToRefs(goalsStore);
   const { sorted: roadmaps, loaded, error } = storeToRefs(useRoadmapsStore());
   const { byId: usersById } = storeToRefs(useUsersStore());
   const { uid, isAdmin } = storeToRefs(useAuthStore());
   onMounted(() => goalsStore.start());
 
-  // Waypoint markers: filled for what's happening now, outlined for what's coming.
-  const NODE: Record<Horizon | 'none', string> = {
-    now: 'bg-accent border-accent',
-    next: 'bg-paper border-accent',
-    later: 'bg-paper border-ink-2',
-    none: 'bg-paper border-rule-strong border-dashed',
-  };
-
   const canEditRoadmap = (r: Roadmap) =>
     isAdmin.value || (uid.value !== null && r.ownerIds.includes(uid.value));
 
-  /** Strategy items that deliver one stage (cancelled ones drop out). */
-  const linked = (roadmapId: string, stageId: string) =>
-    goals.value
-      .filter(
-        (g) =>
-          g.status !== 'cancelled' &&
-          g.roadmapLinks.some((l) => l.roadmapId === roadmapId && l.stageId === stageId),
-      )
-      .sort(compareGoals);
+  // Items on each roadmap, in outline order; cancelled ones drop out.
+  const byRoadmap = computed(() => {
+    const out = new Map<string, Goal[]>();
+    for (const g of [...goals.value].sort(compareGoals)) {
+      if (!g.roadmapId || g.status === 'cancelled') continue;
+      out.set(g.roadmapId, [...(out.get(g.roadmapId) ?? []), g]);
+    }
+    return out;
+  });
+  const itemsOf = (id: string) => byRoadmap.value.get(id) ?? [];
 
-  const linkedCount = (r: Roadmap) =>
-    goals.value.filter(
-      (g) => g.status !== 'cancelled' && g.roadmapLinks.some((l) => l.roadmapId === r.id),
-    ).length;
+  /** One column per quarter plus next year; an "Undated" column only when something needs it. */
+  const columnsOf = (id: string) => {
+    const items = itemsOf(id);
+    const cols = QUARTERS.map((q) => ({
+      key: q,
+      label: quarterLabel(q, cycle.value),
+      goals: items.filter((g) => g.targetQuarter === q),
+    }));
+    const undated = items.filter((g) => !g.targetQuarter);
+    return undated.length ? [...cols, { key: 'none', label: 'Undated', goals: undated }] : cols;
+  };
 </script>
 
 <style>
   @reference '../assets/main.css';
 
-  /* Stages run left to right along a dashed route; on small screens the route runs down. */
+  /* Quarters run left to right along a dashed route; on small screens the route runs down. */
   .route {
-    @apply grid gap-x-8 md:auto-cols-[minmax(15rem,1fr)] md:grid-flow-col md:overflow-x-auto md:pt-2 md:pb-2;
+    @apply grid gap-x-6 md:auto-cols-[minmax(10.5rem,1fr)] md:grid-flow-col md:overflow-x-auto md:pt-2 md:pb-2;
   }
 
   .route-stage {
@@ -184,10 +163,6 @@
   }
 
   .route-node {
-    @apply absolute -start-[8px] top-0 h-3.5 w-3.5 rotate-45 border-2 md:start-0 md:-top-[8px];
-  }
-
-  .tag-now {
-    @apply border-accent text-accent-ink;
+    @apply bg-paper border-accent absolute -start-[8px] top-0 h-3.5 w-3.5 rotate-45 border-2 md:start-0 md:-top-[8px];
   }
 </style>

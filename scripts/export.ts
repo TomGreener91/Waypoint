@@ -37,7 +37,7 @@ for (const g of goals) byParent.set(g.parentId, [...(byParent.get(g.parentId) ??
 // Same field names and nesting as seed/strategy-2027.yaml; empty optional fields are left out.
 function toSeed(g: Goal): Record<string, unknown> {
   const children = (byParent.get(g.id) ?? []).sort(compareGoals);
-  const links = g.roadmapLinks.filter((l) => roadmapSlug.has(l.roadmapId));
+  const roadmap = g.roadmapId ? roadmapSlug.get(g.roadmapId) : undefined;
   return {
     slug: g.slug,
     kind: g.kind,
@@ -62,9 +62,7 @@ function toSeed(g: Goal): Record<string, unknown> {
         ...(t.done && { done: true }),
       })),
     }),
-    ...(links.length && {
-      roadmap: links.map((l) => ({ roadmap: roadmapSlug.get(l.roadmapId), stage: l.stageId })),
-    }),
+    ...(roadmap && { roadmap }),
     ...(children.length && { children: children.map(toSeed) }),
   };
 }
@@ -82,7 +80,6 @@ const yaml =
           title: r.title,
           ...(r.description && { description: r.description }),
           owners: r.ownerIds.map(email),
-          stages: r.stages,
         })),
       goals: roots.map(toSeed),
     },

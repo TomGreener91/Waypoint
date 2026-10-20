@@ -1,6 +1,6 @@
 # Waypoint
 
-Strategy, goals and progress tracking for the Dev and UX teams: a goal tree (pillar → objective → key result → action, with tasks on actions), staged roadmaps the strategy links into, regular updates with comments, and automatic status and progress roll-up. Vue 3 + TypeScript + Vite + Pinia + Tailwind 4 on Firebase.
+Strategy, goals and progress tracking for the Dev and UX teams: a goal tree (pillar → objective → key result → action, with tasks on actions), roadmaps laid out by quarter, regular updates with comments, and automatic status and progress roll-up. Vue 3 + TypeScript + Vite + Pinia + Tailwind 4 on Firebase.
 
 - Product and scope: [docs/PRD.md](docs/PRD.md)
 - Requirements: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md)

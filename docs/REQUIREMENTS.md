@@ -51,17 +51,17 @@ IDs are referenced from `BACKLOG.md` and commit messages. **M** = MVP milestone 
 | ------ | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
 | VIEW-1 | Strategy tree  | Collapsible outline for the cycle, sorted by code: code, title, type and effort, roadmap mark, owners, rolled-up status and progress. Opens to pillars and objectives; pillar overview above | M1  |
 | VIEW-2 | Filters        | Team, quarter, owner, status, type, tag, and "on a roadmap" focus. Filter state is kept in the URL query so views are shareable                                                              | M2  |
-| VIEW-3 | Goal page      | Criteria, notes, roadmap stages it delivers, tasks, metric chart, children, links, details and the update timeline                                                                           | M2  |
+| VIEW-3 | Goal page      | Criteria, notes, its roadmap and due column, tasks, metric chart, children, links, details and the update timeline                                                                           |
 | VIEW-4 | Attention view | Goals that are `at_risk`/`off_track` or have an overdue update, grouped as projects, quick wins, actions, then objectives and pillars                                                        | M2  |
-| VIEW-6 | Roadmaps       | Each roadmap shows its stages in order along a route, with stage items and the strategy items that deliver each stage                                                                        | M3  |
+| VIEW-6 | Roadmaps       | Each roadmap is a board with a column per quarter of the cycle plus one for next year (e.g. Q1 2027 … Q4 2027, 2028); items sit in the column of their Due quarter                           |
 | VIEW-5 | My goals       | Goals I own or contribute to, with due update dates                                                                                                                                          | M2  |
 
 ### Roadmaps (ROAD)
 
-| ID     | Requirement | Acceptance criteria                                                                                                                                          | M/L |
-| ------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --- |
-| ROAD-1 | Roadmaps    | The team's own roadmaps (title, description, owners, up to 20 stages with a horizon of now, next or later, and items). Admins create; admins and owners edit | M3  |
-| ROAD-2 | Links       | A strategy item links to up to three roadmap stages, e.g. "complete stage 1 of the Unreal framework roadmap"; the stage shows what that means                | M3  |
+| ID     | Requirement | Acceptance criteria                                                                                                                                     | M/L |
+| ------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| ROAD-1 | Roadmaps    | The team's own roadmaps (title, description, owners). Admins create; admins and owners edit; never deleted                                              |
+| ROAD-2 | Membership  | A strategy item sits on at most one roadmap (`roadmapId`), chosen next to Due in its form. Due offers Q1–Q4 of the cycle or the following year (`next`) |
 
 ### Comments (COM)
 

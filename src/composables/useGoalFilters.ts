@@ -41,7 +41,7 @@ export function useGoalFilters(goals: Ref<Goal[]>) {
       (!f.status || g.rolledUpStatus === f.status) &&
       (!f.tag || g.tags.includes(f.tag)) &&
       (!f.type || g.type === f.type) &&
-      (!onRoadmap.value || g.roadmapLinks.length > 0)
+      (!onRoadmap.value || g.roadmapId !== null)
     );
   };
 

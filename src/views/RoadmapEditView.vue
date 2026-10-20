@@ -38,6 +38,9 @@
               class="field-input"
               rows="3"
             ></textarea>
+            <p class="field-hint">
+              Items join a roadmap from their own edit form; their Due quarter places them on it.
+            </p>
           </div>
           <fieldset>
             <legend class="field-label">Owners</legend>
@@ -58,30 +61,6 @@
           </fieldset>
         </section>
 
-        <section class="form-section" aria-labelledby="sec-stages">
-          <div class="form-section-title">
-            <h2 id="sec-stages" class="text-base">Stages</h2>
-            <p class="field-hint font-sans font-normal">
-              In order along the route. Strategy items link to a stage by its id, so ids never
-              change once saved.
-            </p>
-          </div>
-          <p v-if="errors.stages" class="field-error">{{ errors.stages }}</p>
-          <RoadmapStageEditor
-            v-for="(stage, i) in stages"
-            :key="stage.id"
-            v-model="stages[i]!"
-            :index="i"
-            :error="errors[`stage-name-${i}`]"
-            @remove="stages.splice(i, 1)"
-          />
-          <div>
-            <button type="button" class="btn-quiet" @click="addStage">
-              <AppIcon name="plus" /> Add stage
-            </button>
-          </div>
-        </section>
-
         <div class="form-actions">
           <button type="submit" class="btn-action" :disabled="saving">
             {{ saving ? 'Saving…' : existing ? 'Save changes' : 'Create roadmap' }}
@@ -96,7 +75,6 @@
 <script setup lang="ts">
   import { storeToRefs } from 'pinia';
   import AppIcon from '@/components/AppIcon.vue';
-  import RoadmapStageEditor from '@/components/RoadmapStageEditor.vue';
   import { useRoadmapEditor } from '@/composables/useRoadmapEditor';
   import { useUsersStore } from '@/stores/users.store';
 
@@ -108,11 +86,9 @@
     title,
     description,
     ownerIds,
-    stages,
     errors,
     saving,
     saveError,
-    addStage,
     save,
   } = useRoadmapEditor();
 </script>

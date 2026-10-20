@@ -69,7 +69,7 @@
         :title="`${doneTasks} of ${goal.tasks.length} tasks done`"
         >{{ doneTasks }}/{{ goal.tasks.length }}</span
       >
-      <span v-if="goal.roadmapLinks.length" class="tag-route" aria-hidden="true">
+      <span v-if="goal.roadmapId" class="tag-route" aria-hidden="true">
         <AppIcon name="route" :size="11" /><span class="hidden sm:inline">Roadmap</span>
       </span>
     </span>
@@ -144,7 +144,7 @@
     action: 'text-[0.875rem]',
   };
 
-  const onRoute = computed(() => props.routeFocus && props.goal.roadmapLinks.length > 0);
+  const onRoute = computed(() => props.routeFocus && props.goal.roadmapId !== null);
   const rowState = computed(() => {
     if (props.active) return 'bg-sheet shadow-[inset_3px_0_0_var(--color-ink)]';
     if (onRoute.value) return 'bg-accent-wash/50 shadow-[inset_3px_0_0_var(--color-accent)]';
@@ -170,7 +170,7 @@
     const tasks = g.tasks.length ? `, ${doneTasks.value} of ${g.tasks.length} tasks done` : '';
     const names = props.owners.map((o) => o?.name ?? 'unknown').join(' and ');
     const owners = names ? `, ${props.owners.length > 1 ? 'owners' : 'owner'} ${names}` : '';
-    const context = `${g.roadmapLinks.length ? ', on a roadmap' : ''}${props.dimmed ? ', shown for context' : ''}`;
+    const context = `${g.roadmapId ? ', on a roadmap' : ''}${props.dimmed ? ', shown for context' : ''}`;
     return `${KIND_LABELS[g.kind]} ${code}${g.title}${type}, ${STATUS_LABELS[g.rolledUpStatus]}${progress}${tasks}${owners}${context}`;
   });
 </script>

@@ -64,7 +64,7 @@ const newGoal = (over: Record<string, unknown> = {}) => ({
   cadence: 'quarterly',
   metric: null,
   tasks: [],
-  roadmapLinks: [],
+  roadmapId: null,
   status: 'on_track',
   rolledUpStatus: 'on_track',
   progress: null,
@@ -92,7 +92,6 @@ const roadmap = (over: Record<string, unknown> = {}) => ({
   title: 'Starters roadmap',
   description: '',
   ownerIds: ['carol'],
-  stages: [{ id: 'stage-1', name: 'Stage 1', horizon: 'now', description: '', items: [] }],
   ...over,
 });
 
@@ -534,7 +533,7 @@ describe('comments (COM-1)', () => {
   });
 });
 
-describe('actions, tasks and roadmap links', () => {
+describe('actions, tasks and roadmaps', () => {
   const action = (over: Record<string, unknown> = {}) =>
     newGoal({
       kind: 'action',
@@ -574,18 +573,13 @@ describe('actions, tasks and roadmap links', () => {
     );
   });
 
-  it('links a goal to up to three stages, only on roadmaps that exist', async () => {
-    const link = { roadmapId: 'RM', stageId: 'stage-1' };
-    await assertSucceeds(updateDoc(doc(bob(), 'goals', 'O'), { roadmapLinks: [link] }));
-    await assertFails(
-      updateDoc(doc(bob(), 'goals', 'O'), {
-        roadmapLinks: [{ roadmapId: 'nope', stageId: 'stage-1' }],
-      }),
-    );
-    await assertFails(updateDoc(doc(bob(), 'goals', 'O'), { roadmapLinks: [{ roadmapId: 'RM' }] }));
-    await assertFails(
-      updateDoc(doc(bob(), 'goals', 'O'), { roadmapLinks: [link, link, link, link] }),
-    );
+  it('puts a goal on one roadmap that exists, due in a quarter or next year', async () => {
+    await assertSucceeds(updateDoc(doc(bob(), 'goals', 'O'), { roadmapId: 'RM' }));
+    await assertSucceeds(updateDoc(doc(bob(), 'goals', 'O'), { roadmapId: null }));
+    await assertFails(updateDoc(doc(bob(), 'goals', 'O'), { roadmapId: 'nope' }));
+    await assertFails(updateDoc(doc(bob(), 'goals', 'O'), { roadmapId: ['RM'] }));
+    await assertSucceeds(updateDoc(doc(bob(), 'goals', 'O'), { targetQuarter: 'next' }));
+    await assertFails(updateDoc(doc(bob(), 'goals', 'O'), { targetQuarter: 'Q5' }));
   });
 });
 
@@ -602,13 +596,11 @@ describe('roadmaps', () => {
     await assertFails(setDoc(doc(admin(), 'roadmaps', 'RM5'), roadmap({ title: '' })));
   });
 
-  it('lets owners and admins edit stages, but not slug or cycle; never delete', async () => {
-    const stages = [
-      { id: 'stage-1', name: 'Stage 1', horizon: 'next', description: 'x', items: [] },
-    ];
-    await assertSucceeds(updateDoc(doc(carol(), 'roadmaps', 'RM'), { stages }));
+  it('lets owners and admins edit, but not slug or cycle; never delete', async () => {
+    await assertSucceeds(updateDoc(doc(carol(), 'roadmaps', 'RM'), { description: 'x' }));
     await assertSucceeds(updateDoc(doc(admin(), 'roadmaps', 'RM'), { title: 'Renamed' }));
-    await assertFails(updateDoc(doc(dave(), 'roadmaps', 'RM'), { stages }));
+    await assertFails(updateDoc(doc(dave(), 'roadmaps', 'RM'), { description: 'y' }));
+    await assertFails(updateDoc(doc(carol(), 'roadmaps', 'RM'), { stages: [] }));
     await assertFails(updateDoc(doc(carol(), 'roadmaps', 'RM'), { slug: 'other' }));
     await assertFails(deleteDoc(doc(admin(), 'roadmaps', 'RM')));
   });

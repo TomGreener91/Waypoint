@@ -63,7 +63,7 @@ Outcome: the team uses Waypoint as the source of truth for the 2027 strategy. No
 | CI: deploy rules, indexes and Functions on releases from `main` (gated)    | NFR-8           | ✓ (unverified until live) |
 | Create the real Firebase project, secrets and Blaze plan (see M0)          | NFR-8           | deferred (local-only)     |
 | Hierarchy rethink: `LEVELS` config, actions, types, codes, tasks, effort   | GOAL-1, 3, 9    | ✓                         |
-| Roadmaps with stages; strategy items link to stages                        | ROAD-1, ROAD-2  | ✓                         |
+| Roadmaps by quarter; each item sits on at most one                         | ROAD-1, ROAD-2  | ✓                         |
 | Seed the 2027 strategy document (6 pillars to 204 actions, 3 roadmaps)     | GOAL-8          | ✓                         |
 | Visual redesign: survey-chart look, roadmap route, pillar overview         | NFR-3, VIEW-6   | ✓                         |
 | Assign owners in review; onboard Dev and UX leads                          | Success metrics | needs the team            |

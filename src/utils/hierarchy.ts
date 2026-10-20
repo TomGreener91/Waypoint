@@ -1,4 +1,4 @@
-import type { Cadence, Goal, GoalKind, GoalType, Horizon, Status, Team } from '@/types/goal';
+import type { Cadence, Goal, GoalKind, GoalType, Quarter, Status, Team } from '@/types/goal';
 
 /**
  * The strategy tree, defined in one place. Each level says where it may sit, how it can be
@@ -193,11 +193,12 @@ export const STATUS_LABELS: Record<Status, string> = {
   cancelled: 'Cancelled',
 };
 
-export const HORIZON_LABELS: Record<Horizon, string> = {
-  now: 'Now',
-  next: 'Next',
-  later: 'Later',
-};
+/** Due options: the cycle's quarters, then 'next' for the following year. Also the roadmap columns. */
+export const QUARTERS: Quarter[] = ['Q1', 'Q2', 'Q3', 'Q4', 'next'];
+
+/** e.g. 'Q3' → "Q3 2027", 'next' → "2028". */
+export const quarterLabel = (q: Quarter, cycle: string): string =>
+  q === 'next' ? String(Number(cycle) + 1) : `${q} ${cycle}`;
 
 /** Project size from rough effort: Small < 8 days, Medium 8–20, Major > 20. */
 export function sizeOf(days: number | null): 'Small' | 'Medium' | 'Major' | null {

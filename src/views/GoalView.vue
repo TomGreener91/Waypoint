@@ -35,9 +35,16 @@
                 · {{ goal.effortDays }} days, {{ sizeOf(goal.effortDays)?.toLowerCase() }}</span
               >
             </span>
-            <span v-if="roadmapStages.length" class="tag-route">
-              <AppIcon name="route" :size="11" /> On a roadmap
-            </span>
+            <RouterLink
+              v-if="roadmap"
+              :to="{ name: 'roadmaps', hash: `#${roadmap.id}` }"
+              class="tag-route hover:underline"
+            >
+              <AppIcon name="route" :size="11" /> {{ roadmap.title
+              }}<template v-if="goal.targetQuarter">
+                · {{ quarterLabel(goal.targetQuarter, goal.cycle) }}</template
+              >
+            </RouterLink>
           </p>
           <h1 class="mt-3">
             <span
@@ -133,21 +140,6 @@
             <p class="text-ink max-w-prose whitespace-pre-line">{{ goal.description }}</p>
           </section>
 
-          <section v-if="roadmapStages.length" aria-labelledby="roadmap-heading">
-            <h2 id="roadmap-heading" class="section-title">
-              Delivers on the roadmap
-              <span class="code">{{ roadmapStages.length }}</span>
-            </h2>
-            <div class="grid gap-4 md:grid-cols-2">
-              <GoalRoadmapPanel
-                v-for="r in roadmapStages"
-                :key="`${r.roadmap.id}/${r.stage.id}`"
-                :roadmap="r.roadmap"
-                :stage="r.stage"
-              />
-            </div>
-          </section>
-
           <GoalTaskList v-if="goal.tasks.length" :goal="goal" :editable="editable" />
 
           <section v-if="goal.metric" aria-labelledby="metric-heading">
@@ -184,7 +176,7 @@
                     TYPE_LABELS[c.type]
                   }}</span>
                   <span
-                    v-if="c.roadmapLinks.length"
+                    v-if="c.roadmapId"
                     class="text-accent-ink"
                     title="On a roadmap"
                     aria-label="On a roadmap"
@@ -244,7 +236,6 @@
   import AppIcon from '@/components/AppIcon.vue';
   import GoalDetails from '@/components/goal/GoalDetails.vue';
   import GoalMoveForm from '@/components/goal/GoalMoveForm.vue';
-  import GoalRoadmapPanel from '@/components/goal/GoalRoadmapPanel.vue';
   import GoalTaskList from '@/components/goal/GoalTaskList.vue';
   import MetricSparkline from '@/components/goal/MetricSparkline.vue';
   import ProgressBar from '@/components/goal/ProgressBar.vue';
@@ -256,6 +247,7 @@
     KIND_LABELS,
     KIND_ORDER,
     LEVEL,
+    quarterLabel,
     sizeOf,
     STATUS_LABELS,
     TYPE_LABELS,
@@ -271,7 +263,7 @@
     links,
     editable,
     targets,
-    roadmapStages,
+    roadmap,
     shownProgress,
     panel,
     updates,

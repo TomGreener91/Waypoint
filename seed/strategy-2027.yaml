@@ -3,197 +3,33 @@
 # Generated from the strategy document. Levels: pillar > objective > key result (project or
 # quick wins) > action, with tasks as a checklist on an action. Owners are placeholders until the
 # review assigns them (decision 1): pillars go to the heads of Dev and UX, everything else to
-# unassigned@company.com. Effort is rough days for projects; size follows from it.
+# unassigned@company.com. Effort is rough days for projects; size follows from it. An item
+# sits on at most one roadmap, in the column of its targetQuarter.
 cycle: '2027'
 roadmaps:
   - slug: roadmap-2027
     title: 2027 roadmap
-    description: What is in progress, next and later, ordered by when each key result starts, so the
-      business sees direction beyond the year. Items without a key result are ideas from the 2026
-      roadmap thoughts; they need a pillar and a key result before they go into the strategy.
+    description:
+      'The year at a glance: frameworks, starters, quality and AI work, by the quarter each
+      lands. The Unreal framework and research have their own roadmaps.'
     owners:
       - head.of.dev@company.com
-    stages:
-      - id: now
-        name: Now
-        horizon: now
-        description: Q1
-        items:
-          - title: Pitch library v1
-            notes: Key result 1.1.1
-          - title: R1 Cesium decision
-            notes: Key result 1.2.2
-          - title: Web starter refresh
-            notes: Key result 2.1.2
-          - title: Unity base template
-            notes: Key result 2.2.1
-          - title: Quality checks in CI
-            notes: Key result 3.2.1
-          - title: AI use guidelines v1 and review rules
-            notes: Key result 6.3.1, 6.3.2
-      - id: next
-        name: Next
-        horizon: next
-        description: Q2 to Q3
-        items:
-          - title: Rapid-response pitch kit
-            notes: Key result 1.1.3
-          - title: XR, AR and Igloo starters
-            notes: Key result 2.2.2 to 2.2.4
-          - title: Design system v2
-            notes: Key result 2.1.3, 2.1.4
-          - title: Unreal framework v1.0
-            notes: Key result 2.3.1
-          - title: Build server
-            notes: Key result 2.4.3
-          - title: Quality scorecard pilot
-            notes: Key result 3.1.2
-          - title: AI training, prompt library and rapid prototype kit
-            notes: Key result 6.1.2, 6.1.3, 6.2.1
-          - title: Security checks on AI-generated code
-            notes: Key result 6.3.4
-      - id: later
-        name: Later
-        horizon: later
-        description: Q4 and beyond
-        items:
-          - title: Igloo showcase demo
-            notes: Key result 1.3.3
-          - title: Unreal framework v1.1 and pilot project
-            notes: Key result 2.3.2, 2.3.3
-          - title: Digital twin starter
-            notes: Key result 2.2.5; first to drop if capacity is short
-          - title: Design with evidence
-            notes: Proposed objective 4.4; decision 8
-          - title: AI tooling built into every starter and CI template
-            notes: Key result 6.4.2
-          - title: Specialist partner versus production house positioning
-            notes: Not yet a key result; pillar 1
-          - title: Premium tier for GTC work
-            notes: Not yet a key result; pillar 1
-          - title: Project management system from the December workshop
-            notes: Not yet a key result; pillar 4
   - slug: unreal-framework
     title: Unreal framework
-    description: The shared Unreal base every new real-time project starts from. Released in stages;
-      what goes in each release is confirmed with the Unreal lead (decision 12).
+    description:
+      'The shared Unreal base every new real-time project starts from: v1.0 foundation, v1.1
+      interface and budgets, then a pilot project. What goes in each release is confirmed with the
+      Unreal lead (decision 12).'
     owners:
       - head.of.dev@company.com
-    stages:
-      - id: v1-0
-        name: v1.0 foundation
-        horizon: next
-        description: Due Q3
-        items:
-          - title: Scope, engine version and upgrade policy
-            notes: ''
-          - title: Base project with plugins, folder layout and naming rules
-            notes: ''
-          - title: Camera system with a sample map
-            notes: ''
-          - title: Layer system with a sample map
-            notes: ''
-          - title: Master materials and the material instance library
-            notes: ''
-          - title: Reusable lighting rigs and presets
-            notes: ''
-          - title: README, changelog and the v1.0 tag
-            notes: ''
-      - id: v1-1
-        name: v1.1 interface and budgets
-        horizon: later
-        description: Due Q4
-        items:
-          - title: CommonUI starter with input handling
-            notes: ''
-          - title: Performance budgets and the profiling checklist
-            notes: ''
-          - title: Full setup guide
-            notes: ''
-          - title: v1.1 tag with a changelog
-            notes: ''
-      - id: pilot
-        name: Pilot project
-        horizon: later
-        description: Due Q4
-        items:
-          - title: Pick a real project to start from the framework
-            notes: ''
-          - title: Start it and log feedback for v1.2
-            notes: ''
-      - id: v1-2
-        name: v1.2 and later
-        horizon: later
-        description: Scope to be agreed after the pilot.
-        items: []
   - slug: research
     title: Research
     description:
       Time-boxed research pieces, each with a hypothesis and exit criteria, ending in a go or
-      no-go note. Each scheduled piece is a key result under objective 1.2. Backlog items are scored
-      in action 1.2.1.3 and become key results when scheduled.
+      no-go note. Backlog items (R5 to R15) are scored in action 1.2.1.3 and join once they become
+      key results.
     owners:
       - head.of.dev@company.com
-    stages:
-      - id: r1
-        name: R1 Cesium and Gaussian splatting
-        horizon: now
-        description: |-
-          Hypothesis: Splats in Cesium are fast enough for client twin demos.
-          Exit criteria: Frame rate target met on a mid-range laptop; go or no-go note.
-          Due Q1.
-        items: []
-      - id: r2
-        name: R2 WebGPU and WebGL showcase
-        horizon: next
-        description: |-
-          Hypothesis: WebGPU gives a visible gain over WebGL for our typical scenes.
-          Exit criteria: Benchmark table and a public demo.
-          Due Q2.
-        items: []
-      - id: r3
-        name: R3 Web AR
-        horizon: next
-        description: |-
-          Hypothesis: Browser AR is good enough for pitch-level proofs of concept.
-          Exit criteria: Working prototype on iOS and Android; go or no-go note.
-          Due Q3.
-        items: []
-      - id: r4
-        name: R4 Electron and Capacitor packaging
-        horizon: later
-        description: |-
-          Hypothesis: One web codebase can ship as desktop and mobile apps.
-          Exit criteria: Packaged prototype on two platforms; go or no-go note.
-          Due Q4.
-        items: []
-      - id: backlog
-        name: Backlog
-        horizon: null
-        description: Scored in action 1.2.1.3. Each note says where it would sit once scheduled.
-        items:
-          - title: R5 AI-assisted UX research and synthesis
-            notes: Faster evidence for the UX plan; would sit under 6.2.2, 4.4 (proposed)
-          - title: R6 Unreal Pixel Streaming for client demos
-            notes: Remote demos without a local install; would sit under 1.1
-          - title: R7 Spatial audio in Unity and Unreal
-            notes: Immersion for Igloo and XR work; would sit under 1.3
-          - title: R8 Hand tracking and passthrough in XR
-            notes: Newer headset capabilities; would sit under 2.2.2
-          - title: R9 Procedural content tools for twins
-            notes: Faster scene building; would sit under 2.2.5
-          - title: R10 Web accessibility testing with real assistive tech
-            notes: Supports Pillar 3; would sit under 3.2
-          - title: R11 Local AI inference in the browser
-            notes: Offline and private demos; would sit under 1.1
-          - title: R12 Digital twin data protocols
-            notes: Live data in the twin starter; would sit under 2.2.5
-          - title: R13 Cloud rendering costs
-            notes: Informs pricing for hosted 3D; would sit under 1.1
-          - title: R14 Design token pipelines from Figma
-            notes: Supports the design system; would sit under 2.1.3
-          - title: R15 Performance profiling automation
-            notes: Supports the build server; would sit under 2.4.3
 goals:
   - slug: p1
     kind: pillar
@@ -223,9 +59,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 10
-            roadmap:
-              - roadmap: roadmap-2027
-                stage: now
+            roadmap: roadmap-2027
             children:
               - slug: a1-1-1-1
                 kind: action
@@ -304,9 +138,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q3
             effortDays: 12
-            roadmap:
-              - roadmap: roadmap-2027
-                stage: next
+            roadmap: roadmap-2027
             children:
               - slug: a1-1-3-1
                 kind: action
@@ -394,11 +226,10 @@ goals:
               - unassigned@company.com
             targetQuarter: Q1
             effortDays: 10
-            roadmap:
-              - roadmap: roadmap-2027
-                stage: now
-              - roadmap: research
-                stage: r1
+            roadmap: research
+            description: |-
+              Hypothesis: Splats in Cesium are fast enough for client twin demos.
+              Exit criteria: Frame rate target met on a mid-range laptop; go or no-go note.
             children:
               - slug: a1-2-2-1
                 kind: action
@@ -427,9 +258,10 @@ goals:
               - unassigned@company.com
             targetQuarter: Q2
             effortDays: 10
-            roadmap:
-              - roadmap: research
-                stage: r2
+            roadmap: research
+            description: |-
+              Hypothesis: WebGPU gives a visible gain over WebGL for our typical scenes.
+              Exit criteria: Benchmark table and a public demo.
             children:
               - slug: a1-2-3-1
                 kind: action
@@ -458,9 +290,10 @@ goals:
               - unassigned@company.com
             targetQuarter: Q3
             effortDays: 12
-            roadmap:
-              - roadmap: research
-                stage: r3
+            roadmap: research
+            description: |-
+              Hypothesis: Browser AR is good enough for pitch-level proofs of concept.
+              Exit criteria: Working prototype on iOS and Android; go or no-go note.
             children:
               - slug: a1-2-4-1
                 kind: action
@@ -500,9 +333,10 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 8
-            roadmap:
-              - roadmap: research
-                stage: r4
+            roadmap: research
+            description: |-
+              Hypothesis: One web codebase can ship as desktop and mobile apps.
+              Exit criteria: Packaged prototype on two platforms; go or no-go note.
             children:
               - slug: a1-2-5-1
                 kind: action
@@ -662,9 +496,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 15
-            roadmap:
-              - roadmap: roadmap-2027
-                stage: later
+            roadmap: roadmap-2027
             children:
               - slug: a1-3-3-1
                 kind: action
@@ -739,9 +571,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q2
             effortDays: 8
-            roadmap:
-              - roadmap: roadmap-2027
-                stage: now
+            roadmap: roadmap-2027
             children:
               - slug: a2-1-2-1
                 kind: action
@@ -803,9 +633,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q3
             effortDays: 14
-            roadmap:
-              - roadmap: roadmap-2027
-                stage: next
+            roadmap: roadmap-2027
             children:
               - slug: a2-1-3-1
                 kind: action
@@ -854,9 +682,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 26
-            roadmap:
-              - roadmap: roadmap-2027
-                stage: next
+            roadmap: roadmap-2027
             children:
               - slug: a2-1-4-1
                 kind: action
@@ -915,9 +741,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q1
             effortDays: 5
-            roadmap:
-              - roadmap: roadmap-2027
-                stage: now
+            roadmap: roadmap-2027
             children:
               - slug: a2-2-1-1
                 kind: action
@@ -953,9 +777,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q2
             effortDays: 10
-            roadmap:
-              - roadmap: roadmap-2027
-                stage: next
+            roadmap: roadmap-2027
             children:
               - slug: a2-2-2-1
                 kind: action
@@ -1006,9 +828,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q3
             effortDays: 10
-            roadmap:
-              - roadmap: roadmap-2027
-                stage: next
+            roadmap: roadmap-2027
             children:
               - slug: a2-2-3-1
                 kind: action
@@ -1059,9 +879,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q3
             effortDays: 12
-            roadmap:
-              - roadmap: roadmap-2027
-                stage: next
+            roadmap: roadmap-2027
             children:
               - slug: a2-2-4-1
                 kind: action
@@ -1108,9 +926,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 12
-            roadmap:
-              - roadmap: roadmap-2027
-                stage: later
+            roadmap: roadmap-2027
             children:
               - slug: a2-2-5-1
                 kind: action
@@ -1169,11 +985,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q3
             effortDays: 25
-            roadmap:
-              - roadmap: roadmap-2027
-                stage: next
-              - roadmap: unreal-framework
-                stage: v1-0
+            roadmap: unreal-framework
             children:
               - slug: a2-3-1-1
                 kind: action
@@ -1274,11 +1086,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 12
-            roadmap:
-              - roadmap: roadmap-2027
-                stage: later
-              - roadmap: unreal-framework
-                stage: v1-1
+            roadmap: unreal-framework
             children:
               - slug: a2-3-2-1
                 kind: action
@@ -1338,11 +1146,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 5
-            roadmap:
-              - roadmap: roadmap-2027
-                stage: later
-              - roadmap: unreal-framework
-                stage: pilot
+            roadmap: unreal-framework
             children:
               - slug: a2-3-3-1
                 kind: action
@@ -1444,9 +1248,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 15
-            roadmap:
-              - roadmap: roadmap-2027
-                stage: next
+            roadmap: roadmap-2027
             children:
               - slug: a2-4-3-1
                 kind: action
@@ -1579,9 +1381,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q3
             effortDays: 10
-            roadmap:
-              - roadmap: roadmap-2027
-                stage: next
+            roadmap: roadmap-2027
             children:
               - slug: a3-1-2-1
                 kind: action
@@ -1660,9 +1460,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q1
             effortDays: 6
-            roadmap:
-              - roadmap: roadmap-2027
-                stage: now
+            roadmap: roadmap-2027
             children:
               - slug: a3-2-1-1
                 kind: action
@@ -2534,9 +2332,7 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q3
-            roadmap:
-              - roadmap: roadmap-2027
-                stage: next
+            roadmap: roadmap-2027
             children:
               - slug: a6-1-2-1
                 kind: action
@@ -2580,9 +2376,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 6
-            roadmap:
-              - roadmap: roadmap-2027
-                stage: next
+            roadmap: roadmap-2027
             children:
               - slug: a6-1-3-1
                 kind: action
@@ -2670,9 +2464,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 12
-            roadmap:
-              - roadmap: roadmap-2027
-                stage: next
+            roadmap: roadmap-2027
             children:
               - slug: a6-2-1-1
                 kind: action
@@ -2775,9 +2567,7 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q1
-            roadmap:
-              - roadmap: roadmap-2027
-                stage: now
+            roadmap: roadmap-2027
             children:
               - slug: a6-3-1-1
                 kind: action
@@ -2823,9 +2613,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 10
-            roadmap:
-              - roadmap: roadmap-2027
-                stage: now
+            roadmap: roadmap-2027
             children:
               - slug: a6-3-2-1
                 kind: action
@@ -2913,9 +2701,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 10
-            roadmap:
-              - roadmap: roadmap-2027
-                stage: next
+            roadmap: roadmap-2027
             children:
               - slug: a6-3-4-1
                 kind: action
@@ -3019,9 +2805,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 15
-            roadmap:
-              - roadmap: roadmap-2027
-                stage: later
+            roadmap: roadmap-2027
             children:
               - slug: a6-4-2-1
                 kind: action
