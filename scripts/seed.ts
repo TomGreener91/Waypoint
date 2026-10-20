@@ -21,7 +21,7 @@ import type {
   RoadmapItem,
   Team,
 } from '../src/types/goal';
-import { CHILD_KINDS, defaultCadence, LEVEL, TEAMS } from '../src/utils/hierarchy';
+import { CHILD_KINDS, defaultCadence, LEVEL, TEAMS, TYPE, TYPES } from '../src/utils/hierarchy';
 import { logger } from '../src/utils/logger';
 import { initAdmin } from './lib/admin';
 
@@ -116,7 +116,7 @@ for (const [i, r] of seedRoadmaps.entries()) {
 }
 
 /** e.g. "key results", for messages about level-only fields. */
-const LEVELS_WITH = (flag: 'effort' | 'tasks') =>
+const LEVELS_WITH = (flag: 'tasks') =>
   Object.values(LEVEL)
     .filter((l) => l[flag])
     .map((l) => l.plural.toLowerCase())
@@ -143,10 +143,10 @@ function check(goal: SeedGoal, parent: SeedGoal | null, path: string): void {
     problems.push(`${at}: a ${goal.kind} can't sit under ${parent?.kind ?? 'the root'}`);
   }
   if (!parent && !teams?.length) problems.push(`${at}: pillars need teams (or team)`);
-  if (level.types.length && !level.types.includes(goal.type as GoalType)) {
-    problems.push(`${at}: type must be one of ${level.types.join(', ')}`);
-  } else if (!level.types.length && goal.type) {
-    problems.push(`${at}: a ${goal.kind} has no type`);
+  if (goal.type && !level.types.includes(goal.type)) {
+    problems.push(`${at}: type must be one of ${level.types.join(', ') || '(none)'}`);
+  } else if (level.typeRequired && !goal.type) {
+    problems.push(`${at}: a ${goal.kind} needs a type (${level.types.join(', ')})`);
   }
   if (goal.metric) {
     const m = goal.metric;
@@ -157,8 +157,9 @@ function check(goal: SeedGoal, parent: SeedGoal | null, path: string): void {
       [m.baseline, m.target, m.current].every((n) => typeof n === 'number');
     if (!ok) problems.push(`${at}: metric needs { unit, direction, baseline, target, current }`);
   }
-  if (goal.effortDays !== undefined && !level.effort) {
-    problems.push(`${at}: only ${LEVELS_WITH('effort')} carry effort`);
+  if (goal.effortDays !== undefined && !(goal.type && TYPE[goal.type]?.effort)) {
+    const withEffort = TYPES.filter((t) => t.effort).map((t) => t.label.toLowerCase());
+    problems.push(`${at}: only ${withEffort.join(' and ')} types carry effort`);
   }
   if (goal.tasks?.length && !level.tasks)
     problems.push(`${at}: only ${LEVELS_WITH('tasks')} have tasks`);

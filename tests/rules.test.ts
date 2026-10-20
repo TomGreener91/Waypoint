@@ -329,6 +329,17 @@ describe('goal create (GOAL-1, GOAL-2, GOAL-5)', () => {
     await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ type: 'project' })));
   });
 
+  it('lets actions take an action type, or none', async () => {
+    const action = (type: string | null) =>
+      objectiveChild({ kind: 'action', type, metric: null, cadence: 'due' });
+    await assertSucceeds(setDoc(doc(bob(), 'goals', 'A1'), action('quick_win')));
+    await assertSucceeds(setDoc(doc(bob(), 'goals', 'A2'), action('strategic')));
+    await assertSucceeds(setDoc(doc(bob(), 'goals', 'A3'), action(null)));
+    // key-result types don't apply to actions
+    await assertFails(setDoc(doc(bob(), 'goals', 'A4'), action('project')));
+    await assertFails(setDoc(doc(bob(), 'goals', 'A5'), action('epic')));
+  });
+
   it('validates code, criteria, effort and cadence', async () => {
     await assertSucceeds(
       setDoc(

@@ -81,8 +81,11 @@ service cloud.firestore {
     }
 
     // Classifications per level (LEVELS[].types): key results are a project or quick wins.
+    // Mirrors LEVELS[].types and typeRequired: key results must be typed; actions may be.
     function typeOk(kind, type) {
-      return kind == 'key_result' ? type in ['project','quick_wins'] : type == null;
+      return kind == 'key_result' ? type in ['project','quick_wins']
+        : kind == 'action' ? (type == null || type in ['quick_win','strategic'])
+        : type == null;
     }
 
     // GOAL-1: allowed parent kinds (LEVELS[].parents); children stay in their parent's cycle.

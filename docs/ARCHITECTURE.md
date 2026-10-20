@@ -30,14 +30,14 @@ One `goals` collection holds every node of the tree, so a whole cycle loads in *
 
 The levels are defined once, in `src/utils/hierarchy.ts` (`LEVELS`), and everything else (forms, labels, child kinds, the seed checks, sorting) derives from that config. `firestore.rules` mirrors the parents and types in `parentKindOk` and `typeOk`.
 
-| Level      | Sits under            | Type                    | Criteria label         | Extras                    |
-| ---------- | --------------------- | ----------------------- | ---------------------- | ------------------------- |
-| Pillar     | (top)                 |                         | Outcome by December    |                           |
-| Objective  | pillar                |                         | Measure                |                           |
-| Key result | objective             | `project`, `quick_wins` | How we know            | optional metric; effort   |
-| Action     | key result, objective |                         | What the business sees | task checklist (up to 30) |
+| Level      | Sits under            | Type                                | Criteria label         | Extras                    |
+| ---------- | --------------------- | ----------------------------------- | ---------------------- | ------------------------- |
+| Pillar     | (top)                 |                                     | Outcome by December    |                           |
+| Objective  | pillar                |                                     | Measure                |                           |
+| Key result | objective             | `project`, `quick_wins`             | How we know            | optional metric; effort   |
+| Action     | key result, objective | `quick_win`, `strategic` (optional) | What the business sees | task checklist (up to 30) |
 
-Every node carries an outline `code` (2.3.1.4 = pillar 2, objective 3, key result 1, action 4); siblings sort by it. Projects carry rough `effortDays` (size: Small < 8, Medium 8–20, Major > 20). Adding a level or a type is a change to `LEVELS`, the rules and the types, not to the views.
+Every node carries an outline `code` (2.3.1.4 = pillar 2, objective 3, key result 1, action 4); siblings sort by it. Projects carry rough `effortDays` (size: Small < 8, Medium 8–20, Major > 20). Types live in a `TYPES` registry (label, hint, whether they carry effort) and each level lists the ones it offers, with `typeRequired` saying whether one must be picked; the form shows them as a dropdown. Adding a level or a type is a change to `LEVELS`/`TYPES`, `typeOk()` in the rules and the `GoalType` union, not to the views. Each tree row shows its level as a tag (Obj, KR, Act) as well as its code.
 
 ```ts
 // src/types/goal.ts (functions/src/types.ts mirrors this; keep in sync)

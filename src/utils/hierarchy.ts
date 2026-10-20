@@ -9,17 +9,19 @@ export interface LevelConfig {
   kind: GoalKind;
   label: string;
   plural: string;
+  /** Short tag for tight spaces, e.g. 'KR'. */
+  abbr: string;
   /** Allowed parent kinds; null = top of the tree. */
   parents: (GoalKind | null)[];
-  /** Classifications at this level (empty = none). */
+  /** Classifications offered at this level, in display order (empty = none); see TYPES. */
   types: GoalType[];
+  /** Whether a type must be chosen. */
+  typeRequired: boolean;
   /** What `criteria` is called at this level, and a prompt for writing it. */
   criteriaLabel: string;
   criteriaHint: string;
   /** Whether a numeric metric can be tracked. */
   metric: boolean;
-  /** Whether effort (days) is estimated. */
-  effort: boolean;
   /** Whether the level carries a task checklist. */
   tasks: boolean;
 }
@@ -29,48 +31,52 @@ export const LEVELS: LevelConfig[] = [
     kind: 'pillar',
     label: 'Pillar',
     plural: 'Pillars',
+    abbr: 'Pillar',
     parents: [null],
     types: [],
+    typeRequired: false,
     criteriaLabel: 'Outcome by December',
     criteriaHint: 'Where this pillar gets us by the end of the year',
     metric: false,
-    effort: false,
     tasks: false,
   },
   {
     kind: 'objective',
     label: 'Objective',
     plural: 'Objectives',
+    abbr: 'Obj',
     parents: ['pillar'],
     types: [],
+    typeRequired: false,
     criteriaLabel: 'Measure',
     criteriaHint: 'How leadership will judge this objective',
     metric: false,
-    effort: false,
     tasks: false,
   },
   {
     kind: 'key_result',
     label: 'Key result',
     plural: 'Key results',
+    abbr: 'KR',
     parents: ['objective'],
     types: ['project', 'quick_wins'],
+    typeRequired: true,
     criteriaLabel: 'How we know',
     criteriaHint: 'The KPI or release that proves it, e.g. "10 or more items by Q1 (from 0)"',
     metric: true,
-    effort: true,
     tasks: false,
   },
   {
     kind: 'action',
     label: 'Action',
     plural: 'Actions',
+    abbr: 'Act',
     parents: ['key_result', 'objective'],
-    types: [],
+    types: ['quick_win', 'strategic'],
+    typeRequired: false,
     criteriaLabel: 'What the business sees',
     criteriaHint: 'The visible output: a document, a demo, a dashboard or a decision',
     metric: false,
-    effort: false,
     tasks: true,
   },
 ];
@@ -96,16 +102,51 @@ export const KIND_ORDER = Object.fromEntries(LEVELS.map((l, i) => [l.kind, i])) 
   number
 >;
 
-export const TYPE_LABELS: Record<GoalType, string> = {
-  project: 'Project',
-  quick_wins: 'Quick wins',
-};
+/**
+ * Classifications, offered per level through LEVELS[].types. To add one: add it here, to the
+ * level's `types`, to GoalType in both type files, and to typeOk() in firestore.rules.
+ */
+export interface TypeConfig {
+  id: GoalType;
+  label: string;
+  hint: string;
+  /** Whether rough effort (days) is estimated for this type. */
+  effort: boolean;
+}
 
-export const TYPE_HINTS: Record<GoalType, string> = {
-  project:
-    'Several weeks of effort with a named owner and protected days; updated fortnightly, progress from its actions',
-  quick_wins: 'Small actions picked up in any gap; progress from its measure, or its actions',
-};
+export const TYPES: TypeConfig[] = [
+  {
+    id: 'project',
+    label: 'Project',
+    hint: 'Several weeks of effort with a named owner and protected days; updated fortnightly, progress from its actions',
+    effort: true,
+  },
+  {
+    id: 'quick_wins',
+    label: 'Quick wins',
+    hint: 'A group of small actions picked up in any gap; progress from its measure, or its actions',
+    effort: false,
+  },
+  {
+    id: 'quick_win',
+    label: 'Quick win',
+    hint: 'Small and self-contained; can be picked up in any gap between client work',
+    effort: false,
+  },
+  {
+    id: 'strategic',
+    label: 'Strategic move',
+    hint: 'Changes how we work or what we offer; usually needs a decision or buy-in first',
+    effort: false,
+  },
+];
+
+export const TYPE = Object.fromEntries(TYPES.map((t) => [t.id, t])) as Record<GoalType, TypeConfig>;
+
+export const TYPE_LABELS = Object.fromEntries(TYPES.map((t) => [t.id, t.label])) as Record<
+  GoalType,
+  string
+>;
 
 /** UPD-5 defaults: the team updates actions; project key results fortnightly; the rest roll up. */
 export function defaultCadence(kind: GoalKind, type: GoalType | null): Cadence {

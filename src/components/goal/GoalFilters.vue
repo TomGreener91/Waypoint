@@ -107,7 +107,7 @@
   @reference '../../assets/main.css';
 
   .filter-select {
-    @apply border-rule-strong bg-sheet hover:border-ink-2 has-[:focus-visible]:outline-accent inline-flex items-center gap-2 rounded-[5px] border ps-2.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2;
+    @apply border-control bg-sheet hover:border-ink has-[:focus-visible]:outline-accent inline-flex items-center gap-2 rounded-[5px] border ps-2.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2;
   }
 
   .filter-select.is-set {
@@ -119,7 +119,7 @@
   }
 
   .route-toggle {
-    @apply border-rule-strong bg-sheet text-ink hover:border-ink-2 inline-flex items-center gap-1.5 rounded-[5px] border px-2.5 py-1.5 text-sm;
+    @apply border-control bg-sheet text-ink hover:border-ink inline-flex items-center gap-1.5 rounded-[5px] border px-2.5 py-1.5 text-sm;
   }
 
   .route-toggle[aria-pressed='true'] {

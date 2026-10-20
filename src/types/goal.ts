@@ -4,7 +4,8 @@ import type { Timestamp } from 'firebase/firestore';
 /** Levels of the strategy tree, top down. The rules per level live in src/utils/hierarchy.ts. */
 export type GoalKind = 'pillar' | 'objective' | 'key_result' | 'action';
 /** Classification within a level (key results: a project or a group of quick wins). */
-export type GoalType = 'project' | 'quick_wins';
+/** Classifications; which levels offer which lives in LEVELS/TYPES (src/utils/hierarchy.ts). */
+export type GoalType = 'project' | 'quick_wins' | 'quick_win' | 'strategic';
 /** Keep in sync with TEAMS in src/utils/hierarchy.ts and teamsOk() in firestore.rules. */
 export type Team = 'dev' | 'ux' | 'ui' | 'vis' | 'pm' | 'am' | 'motion';
 export type Status = 'on_track' | 'at_risk' | 'off_track' | 'done' | 'paused' | 'cancelled';

@@ -10,7 +10,7 @@ import type {
   RoadmapLink,
   Team,
 } from '@/types/goal';
-import { defaultCadence, LEVEL, TEAMS } from '@/utils/hierarchy';
+import { defaultCadence, LEVEL, TEAMS, TYPE } from '@/utils/hierarchy';
 
 const isWebUrl = (value: string) => {
   try {
@@ -55,7 +55,7 @@ export function useGoalForm(kind: GoalKind, initial: GoalEditable) {
     if (cadence.value === defaultCadence(kind, prev)) cadence.value = defaultCadence(kind, next);
   });
 
-  const showEffort = computed(() => level.effort && type.value === 'project');
+  const showEffort = computed(() => (type.value ? TYPE[type.value].effort : false));
 
   /** Checks required fields; errors are keyed by field id for inline messages. */
   function validate(): boolean {
@@ -63,7 +63,9 @@ export function useGoalForm(kind: GoalKind, initial: GoalEditable) {
     if (!title.value.trim()) e.title = 'Enter a title.';
     else if (title.value.trim().length > 200) e.title = 'Keep the title under 200 characters.';
     if (code.value.trim().length > 20) e.code = 'Keep the code under 20 characters.';
-    if (level.types.length && !type.value) {
+    if (type.value && !level.types.includes(type.value)) {
+      e.type = `That type isn't offered for a ${level.label.toLowerCase()}.`;
+    } else if (level.typeRequired && !type.value) {
       e.type = `Choose what kind of ${level.label.toLowerCase()} this is.`;
     }
     if (criteria.value.length > 1000) e.criteria = 'Keep it under 1,000 characters.';

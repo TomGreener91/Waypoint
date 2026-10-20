@@ -26,6 +26,12 @@
   --color-rule: #ddd6c8;
   --color-rule-strong: #c4bba9;
 
+  /* Edges of inputs, buttons and checkboxes: 3:1 against paper and sheet (WCAG 1.4.11) */
+  --color-control: #8c8476;
+
+  /* Ticked checkboxes; the plugin's white tick sits on this */
+  --color-check: #1d1c1a;
+
   /* The route: fills and marks use accent; text uses accent-ink (5.4:1 on paper) */
   --color-accent: #d6431c;
   --color-accent-ink: #b0360f;
@@ -57,6 +63,8 @@
   --color-ink-3: #5f5a51;
   --color-rule: #2f2d29;
   --color-rule-strong: #47443e;
+  --color-control: #7a7468;
+  --color-check: #3f8a96;
   --color-accent: #ff6b3d;
   --color-accent-ink: #ff8a63;
   --color-accent-wash: #3a2119;
@@ -98,6 +106,12 @@
 
   h3 {
     @apply text-base leading-snug;
+  }
+
+  /* Native dropdown lists follow the theme instead of the browser's white popup. */
+  option,
+  optgroup {
+    @apply bg-sheet text-ink;
   }
 
   ::selection {
@@ -170,7 +184,7 @@
   }
 
   .btn-quiet {
-    @apply border-rule-strong bg-sheet text-ink hover:border-ink-2 inline-flex items-center justify-center gap-1.5 rounded-[5px] border px-3 py-1.5 text-sm font-medium whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-colors;
+    @apply border-control bg-sheet text-ink hover:border-ink inline-flex items-center justify-center gap-1.5 rounded-[5px] border px-3 py-1.5 text-sm font-medium whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-colors;
   }
 
   .btn-icon {
@@ -183,7 +197,7 @@
   }
 
   .field-input {
-    @apply border-rule-strong bg-sheet text-ink placeholder:text-ink-2/70 focus:border-ink focus:ring-ink w-full rounded-[5px] text-sm focus:ring-1;
+    @apply border-control bg-sheet text-ink placeholder:text-ink-2/70 focus:border-ink focus:ring-ink w-full rounded-[5px] text-sm focus:ring-1;
   }
 
   .field-hint {
@@ -223,12 +237,12 @@
   }
 
   .choice-card {
-    @apply border-rule-strong bg-sheet hover:border-ink-2 has-[:checked]:border-ink has-[:checked]:ring-ink has-[:focus-visible]:outline-accent relative flex cursor-pointer flex-col gap-1 rounded-md border p-3 ps-9 has-[:checked]:ring-1 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2;
+    @apply border-control bg-sheet hover:border-ink has-[:checked]:border-ink has-[:checked]:ring-ink has-[:focus-visible]:outline-accent relative flex cursor-pointer flex-col gap-1 rounded-md border p-3 ps-9 has-[:checked]:ring-1 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2;
   }
 
   /* The radio mark, drawn so the checked state reads without colour. */
   .choice-card::before {
-    @apply border-rule-strong absolute start-3 top-3.5 h-4 w-4 rounded-full border-[1.5px] content-[''];
+    @apply border-control absolute start-3 top-3.5 h-4 w-4 rounded-full border-[1.5px] content-[''];
   }
 
   .choice-card:has(:checked)::before {
@@ -253,11 +267,11 @@
 
   .checkbox-row input,
   .checkbox-input {
-    @apply border-rule-strong text-ink focus:ring-ink rounded-[3px];
+    @apply border-control bg-sheet text-check focus:ring-ink checked:bg-check checked:hover:bg-check checked:focus:bg-check rounded-[3px] checked:border-transparent disabled:opacity-50;
   }
 
   .toggle-chip {
-    @apply border-rule-strong bg-sheet text-ink hover:border-ink-2 has-[:checked]:border-ink has-[:checked]:bg-ink has-[:checked]:text-paper has-[:focus-visible]:outline-accent inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] border px-2.5 py-1 text-sm select-none has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2;
+    @apply border-control bg-sheet text-ink hover:border-ink has-[:checked]:border-ink has-[:checked]:bg-ink has-[:checked]:text-paper has-[:focus-visible]:outline-accent inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] border px-2.5 py-1 text-sm select-none has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2;
   }
 
   .form-actions {

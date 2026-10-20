@@ -33,27 +33,28 @@
         </div>
       </div>
 
-      <fieldset
-        v-if="form.level.types.length"
-        :aria-describedby="errors.type ? 'type-error' : undefined"
-      >
-        <legend class="field-label">Type</legend>
-        <div class="grid gap-2 sm:grid-cols-2">
-          <label v-for="(t, i) in form.level.types" :key="t" class="choice-card">
-            <input
-              :id="i === 0 ? 'type' : undefined"
-              v-model="form.type.value"
-              type="radio"
-              name="goal-type"
-              :value="t"
-              class="sr-only"
-            />
-            <span class="choice-card-title">{{ TYPE_LABELS[t] }}</span>
-            <span class="choice-card-hint">{{ TYPE_HINTS[t] }}</span>
-          </label>
-        </div>
+      <div v-if="form.level.types.length" class="max-w-sm">
+        <label for="type" class="field-label">
+          Type
+          <span v-if="!form.level.typeRequired" class="text-ink-2 font-normal">(optional)</span>
+        </label>
+        <select
+          id="type"
+          v-model="form.type.value"
+          class="field-input"
+          :aria-invalid="!!errors.type"
+          :aria-describedby="errors.type ? 'type-error' : 'type-hint'"
+        >
+          <option :value="null" :disabled="form.level.typeRequired">
+            {{ form.level.typeRequired ? 'Choose a type…' : 'No type' }}
+          </option>
+          <option v-for="t in form.level.types" :key="t" :value="t">{{ TYPE_LABELS[t] }}</option>
+        </select>
         <p v-if="errors.type" id="type-error" class="field-error">{{ errors.type }}</p>
-      </fieldset>
+        <p v-else id="type-hint" class="field-hint">
+          {{ form.type.value ? TYPE[form.type.value].hint : 'How this piece of work behaves.' }}
+        </p>
+      </div>
 
       <div>
         <label for="criteria" class="field-label">{{ form.level.criteriaLabel }}</label>
@@ -223,14 +224,7 @@
   import GoalTasksEditor from '@/components/goal/GoalTasksEditor.vue';
   import { useGoalForm } from '@/composables/useGoalForm';
   import type { GoalEditable, GoalKind, UserProfile } from '@/types/goal';
-  import {
-    CADENCE_LABELS,
-    sizeOf,
-    TEAM_LABELS,
-    TEAMS,
-    TYPE_HINTS,
-    TYPE_LABELS,
-  } from '@/utils/hierarchy';
+  import { CADENCE_LABELS, sizeOf, TEAM_LABELS, TEAMS, TYPE, TYPE_LABELS } from '@/utils/hierarchy';
 
   const props = defineProps<{
     kind: GoalKind;

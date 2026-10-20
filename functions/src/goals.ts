@@ -11,16 +11,26 @@ type GoalDoc = Omit<Goal, 'id'>;
 /**
  * Recomputes a goal's rolled-up status, progress and next due date from its own fields and its
  * children. All three are deterministic, so writing only when something changed is the loop guard.
+ *
+ * Children are read outside the transaction: a query inside it locks every sibling, and siblings
+ * written together (ticking tasks, a seed) then queue behind each other. A stale read heals
+ * itself, because the write it causes re-triggers a recompute that reads the children afresh.
  */
 async function recompute(goalId: string): Promise<void> {
   const ref = db.doc(`goals/${goalId}`);
+  const first = await ref.get();
+  if (!first.exists) return;
+  // Actions are the bottom level; they never have children.
+  const children =
+    first.get('kind') === 'action'
+      ? []
+      : (await db.collection('goals').where('parentId', '==', goalId).get()).docs.map(
+          (d) => d.data() as GoalDoc,
+        );
   await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
     if (!snap.exists) return;
     const goal = snap.data() as GoalDoc;
-    const children = (
-      await tx.get(db.collection('goals').where('parentId', '==', goalId))
-    ).docs.map((d) => d.data() as GoalDoc);
 
     const patch: Record<string, unknown> = {};
     const rolled = rolledUpStatus(

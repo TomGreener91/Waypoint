@@ -43,7 +43,18 @@
         aria-hidden="true"
         >{{ goal.code || '·' }}</span
       >
-      <span v-else-if="goal.code" class="code shrink-0" aria-hidden="true">{{ goal.code }}</span>
+      <template v-else>
+        <!-- The level, as text (with a different frame per level), so a key result and an
+             action under the same objective never look alike. -->
+        <span
+          class="inline-flex h-5 w-10 shrink-0 items-center justify-center rounded-[3px] border font-mono text-[0.625rem] font-medium tracking-wide uppercase"
+          :class="LEVEL_TAG[goal.kind]"
+          :title="KIND_LABELS[goal.kind]"
+          aria-hidden="true"
+          >{{ LEVEL[goal.kind].abbr }}</span
+        >
+        <span v-if="goal.code" class="code shrink-0" aria-hidden="true">{{ goal.code }}</span>
+      </template>
       <span class="truncate" :class="[TITLE[goal.kind], dimmed ? 'text-ink-2' : 'text-ink']">
         {{ goal.title }}
       </span>
@@ -95,7 +106,7 @@
   import ProgressBar from '@/components/goal/ProgressBar.vue';
   import StatusChip from '@/components/goal/StatusChip.vue';
   import type { Goal, GoalKind, UserProfile } from '@/types/goal';
-  import { KIND_LABELS, sizeOf, STATUS_LABELS, TYPE_LABELS } from '@/utils/hierarchy';
+  import { KIND_LABELS, LEVEL, sizeOf, STATUS_LABELS, TYPE_LABELS } from '@/utils/hierarchy';
 
   const props = defineProps<{
     goal: Goal;
@@ -119,6 +130,12 @@
     objective: 'min-h-11',
     key_result: 'min-h-10',
     action: 'min-h-9',
+  };
+  const LEVEL_TAG: Record<GoalKind, string> = {
+    pillar: '',
+    objective: 'border-ink text-ink',
+    key_result: 'border-transparent bg-ink text-paper',
+    action: 'border-control border-dashed text-ink-2',
   };
   const TITLE: Record<GoalKind, string> = {
     pillar: 'font-display text-[1.0625rem] font-semibold tracking-tight',

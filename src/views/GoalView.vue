@@ -49,7 +49,7 @@
           <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
             <StatusChip :status="goal.rolledUpStatus" />
             <span class="w-56">
-              <ProgressBar :value="goal.progress" :label="`${goal.title} progress`" wide />
+              <ProgressBar :value="shownProgress" :label="`${goal.title} progress`" wide />
             </span>
             <span v-if="goal.status !== goal.rolledUpStatus" class="muted">
               Own status {{ STATUS_LABELS[goal.status].toLowerCase() }}; rolled up from below.
@@ -272,6 +272,7 @@
     editable,
     targets,
     roadmapStages,
+    shownProgress,
     panel,
     updates,
     commentsByUpdate,

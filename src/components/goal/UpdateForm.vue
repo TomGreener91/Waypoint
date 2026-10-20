@@ -10,7 +10,7 @@
         <label
           v-for="s in STATUSES"
           :key="s"
-          class="border-rule-strong bg-sheet hover:border-ink-2 has-[:checked]:border-ink has-[:checked]:ring-ink has-[:focus-visible]:outline-accent cursor-pointer rounded-[5px] border px-2.5 py-1.5 has-[:checked]:ring-1 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2"
+          class="border-control bg-sheet hover:border-ink has-[:checked]:border-ink has-[:checked]:ring-ink has-[:focus-visible]:outline-accent cursor-pointer rounded-[5px] border px-2.5 py-1.5 has-[:checked]:ring-1 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2"
         >
           <input
             v-model="form.status.value"

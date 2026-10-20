@@ -45,6 +45,18 @@ export function useGoalPage() {
       .filter((r): r is NonNullable<typeof r> => r !== null),
   );
 
+  /**
+   * Progress to show: an action's comes straight from its ticked tasks (ROLL-2), so ticking one
+   * moves the bar at once instead of waiting for the roll-up Function to write it back.
+   */
+  const shownProgress = computed(() => {
+    const g = goal.value;
+    if (!g) return null;
+    if (g.kind !== 'action' || !g.tasks.length || g.status === 'cancelled') return g.progress;
+    if (g.status === 'done') return 100;
+    return (g.tasks.filter((t) => t.done).length / g.tasks.length) * 100;
+  });
+
   /** Which panel is open: posting an update (optionally preset, e.g. cancelling) or moving. */
   const panel = ref<{ type: 'update'; preset?: Status } | { type: 'move' } | null>(null);
 
@@ -62,6 +74,7 @@ export function useGoalPage() {
     editable,
     targets,
     roadmapStages,
+    shownProgress,
     panel,
     updates,
     commentsByUpdate,
