@@ -325,6 +325,7 @@ function upsert(
       lastUpdateAt: null,
       nextUpdateDue: null,
       createdAt: FieldValue.serverTimestamp(),
+      childCount: 0,
     });
     created++;
   }

@@ -28,7 +28,7 @@ service cloud.firestore {
     }
 
     function serverKeys() {
-      return ['status','rolledUpStatus','progress','lastUpdateAt','nextUpdateDue','createdAt'];
+      return ['status','rolledUpStatus','progress','lastUpdateAt','nextUpdateDue','createdAt','childCount'];
     }
     // Fixed at creation. parentId/ancestorIds change only through validMove (GOAL-7).
     function immutableKeys() { return ['slug','cycle','kind']; }
@@ -129,7 +129,7 @@ service cloud.firestore {
     function validCreate(d) {
       return d.status == 'on_track' && d.rolledUpStatus == 'on_track'
         && d.progress == null && d.lastUpdateAt == null && d.nextUpdateDue == null
-        && d.createdAt == request.time;
+        && d.createdAt == request.time && d.childCount == 0;
     }
 
     match /users/{uid} {
@@ -166,7 +166,11 @@ service cloud.firestore {
         && validGoal(request.resource.data)
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['parentId','ancestorIds'])
             || validMove(goalId, request.resource.data));
-      allow delete: if false;                                  // cancel, never delete
+      // GOAL-10: admins remove mistakes: nothing below it and no update ever applied.
+      // Real work that stops is cancelled instead (GOAL-7) and kept.
+      // ponytail: childCount lags a new child by a trigger run; a race can orphan that child,
+      // which the tree then shows at the root.
+      allow delete: if admin() && resource.data.childCount == 0 && resource.data.lastUpdateAt == null;
 
       // UPD-1: editors post updates; this is the only way a goal's status changes (GOAL-4).
       match /updates/{updateId} {

@@ -58,7 +58,9 @@ export function useGoalEditor() {
   const initial = computed<GoalEditable | null>(() => {
     if (goal.value) return goal.value;
     if (!uid.value || !kind.value) return null;
-    const type = LEVEL[kind.value].types[0] ?? null;
+    // Required types start on the first option; optional ones start empty.
+    const level = LEVEL[kind.value];
+    const type = level.typeRequired ? (level.types[0] ?? null) : null;
     const siblings = goals.value.filter((g) => g.parentId === (parent.value?.id ?? null));
     return {
       title: '',

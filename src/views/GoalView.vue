@@ -86,9 +86,21 @@
           >
             <AppIcon name="ban" /> Cancel
           </button>
+          <button
+            v-if="deletable"
+            type="button"
+            class="btn-quiet text-status-bad"
+            title="Only for mistakes: nothing below it and no updates yet"
+            @click="remove"
+          >
+            <AppIcon name="x" /> Delete
+          </button>
         </div>
       </header>
 
+      <p v-if="deleteError" class="alert-error mt-6" role="alert">
+        Couldn't delete: {{ deleteError }}
+      </p>
       <p v-if="goal.status === 'cancelled'" class="alert-info mt-6">
         This is cancelled. It's hidden from the default views but kept for the record. Post an
         update with another status to bring it back.
@@ -270,6 +282,9 @@
     commentsByUpdate,
     deltas,
     error,
+    deletable,
+    deleteError,
+    remove,
   } = useGoalPage();
 
   // "Key results", or "Key results and actions" when an objective holds both.

@@ -97,6 +97,7 @@ export interface Goal {
   lastUpdateAt: Timestamp | null;
   nextUpdateDue: Timestamp | null; // set by onGoalWritten on create
   createdAt: Timestamp;
+  childCount: number; // kept by onGoalWritten; gates deletion
 }
 ```
 
@@ -160,7 +161,7 @@ export const metricProgress = (m: Metric): number =>
 
 - **Members** (verified email on the company domain) read everything; nobody else reads anything (AUTH-2).
 - **Users** create and edit only their own profile; only `name`, `photoURL` and `teams` change after creation (AUTH-3).
-- **Goals**: admins create pillars and objectives; owners and contributors add key results and actions under goals they edit (GOAL-2). Shape, parent kinds, types, owners (who must exist), teams, tasks and the roadmap (which must exist) are validated (GOAL-1, GOAL-3, GOAL-5, GOAL-9, ROAD-2). Server fields start at fixed defaults and are never client-written afterwards (ROLL-3). `slug`, `cycle` and `kind` are fixed; moves follow the create rules under the new parent (GOAL-7). Never deleted.
+- **Goals**: admins create pillars and objectives; owners and contributors add key results and actions under goals they edit (GOAL-2). Shape, parent kinds, types, owners (who must exist), teams, tasks and the roadmap (which must exist) are validated (GOAL-1, GOAL-3, GOAL-5, GOAL-9, ROAD-2). Server fields start at fixed defaults and are never client-written afterwards (ROLL-3). `slug`, `cycle` and `kind` are fixed; moves follow the create rules under the new parent (GOAL-7). Only admins delete, and only a goal with `childCount == 0` and no applied update (GOAL-10).
 - **Updates**: editors post; status and value are fixed once posted; the author can reword for 24h; never deleted (UPD-1, UPD-4).
 - **Comments**: any member comments on an existing update; authors can delete their own within 24h; no edits (COM-1).
 - **Roadmaps**: admins create; admins and the roadmap's owners edit; never deleted, because goals point at them (ROAD-1).

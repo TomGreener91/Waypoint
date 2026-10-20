@@ -71,6 +71,7 @@ const newGoal = (over: Record<string, unknown> = {}) => ({
   lastUpdateAt: null,
   nextUpdateDue: null,
   createdAt: serverTimestamp(),
+  childCount: 0,
   ...over,
 });
 
@@ -143,6 +144,7 @@ beforeEach(async () => {
       lastUpdateAt: null,
       nextUpdateDue: null,
       createdAt: Timestamp.now(),
+      childCount: 0,
     };
     await setDoc(doc(db, 'goals', 'P'), {
       ...newGoal({ slug: 'p', ownerIds: ['alice'] }),
@@ -423,8 +425,20 @@ describe('goal update and delete (GOAL-4, ROLL-3)', () => {
     await assertFails(updateDoc(doc(bob(), 'goals', 'O'), { ownerIds: ['bob', 'nobody'] }));
   });
 
-  it('never deletes goals', async () => {
-    await assertFails(deleteDoc(doc(admin(), 'goals', 'K')));
+  it('lets only admins delete, and only goals with nothing below and no updates', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore() as unknown as Firestore;
+      await updateDoc(doc(db, 'goals', 'K'), { childCount: 1 });
+      await updateDoc(doc(db, 'goals', 'O2'), { lastUpdateAt: Timestamp.now() });
+    });
+    await assertFails(deleteDoc(doc(bob(), 'goals', 'I'))); // its owner, but not an admin
+    await assertFails(deleteDoc(doc(admin(), 'goals', 'K'))); // has a child
+    await assertFails(deleteDoc(doc(admin(), 'goals', 'O2'))); // has had an update
+    await assertSucceeds(deleteDoc(doc(admin(), 'goals', 'I')));
+  });
+
+  it("doesn't let clients set childCount", async () => {
+    await assertFails(updateDoc(doc(bob(), 'goals', 'K'), { childCount: 5 }));
   });
 });
 

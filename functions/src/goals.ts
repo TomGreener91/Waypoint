@@ -41,6 +41,7 @@ async function recompute(goalId: string): Promise<void> {
 
     const progress = goalProgress({ ...goal, tasks: goal.tasks ?? [] }, children);
     if (progress !== goal.progress) patch.progress = progress;
+    if (children.length !== goal.childCount) patch.childCount = children.length;
 
     if (goal.createdAt) {
       const from = (goal.lastUpdateAt ?? goal.createdAt).toDate();
@@ -70,7 +71,11 @@ const ROLLUP_INPUTS = ['status', 'rolledUpStatus', 'progress', 'parentId'] as co
 export const onGoalWritten = onDocumentWritten('goals/{goalId}', async (event) => {
   const before = event.data?.before.data() as GoalDoc | undefined;
   const after = event.data?.after.data() as GoalDoc | undefined;
-  if (!after) return; // goals are cancelled, never deleted
+  if (!after) {
+    // Admins delete only empty, never-updated goals (GOAL-10); the parent recounts and re-rolls.
+    if (before?.parentId) await recompute(before.parentId);
+    return;
+  }
   const goalId = event.params.goalId;
 
   await recompute(goalId);

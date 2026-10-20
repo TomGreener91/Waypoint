@@ -1,6 +1,7 @@
 import {
   addDoc,
   collection,
+  deleteDoc,
   doc,
   onSnapshot,
   query,
@@ -55,6 +56,7 @@ export async function createGoal(
     lastUpdateAt: null,
     nextUpdateDue: null,
     createdAt: serverTimestamp(),
+    childCount: 0,
   });
   return ref.id;
 }
@@ -62,6 +64,11 @@ export async function createGoal(
 /** Saves edits to a goal's editable fields (never status or other server fields). */
 export function updateGoal(id: string, fields: GoalEditable): Promise<void> {
   return updateDoc(doc(goals, id), { ...fields });
+}
+
+/** Deletes a mistake (GOAL-10): admins only, nothing below it, never updated; rules enforce it. */
+export function deleteGoal(id: string): Promise<void> {
+  return deleteDoc(doc(goals, id));
 }
 
 /** Saves the task checklist (ticking a task off). */

@@ -1,13 +1,16 @@
 import { computed, onMounted, ref } from 'vue';
 import { storeToRefs } from 'pinia';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useGoalActivity } from '@/composables/useGoalActivity';
 import { useGoalPermissions } from '@/composables/useGoalPermissions';
+import { deleteGoal } from '@/services/goals.service';
+import { useAuthStore } from '@/stores/auth.store';
 import { useGoalsStore } from '@/stores/goals.store';
 import { useRoadmapsStore } from '@/stores/roadmaps.store';
 import { useUsersStore } from '@/stores/users.store';
 import type { Goal, Status } from '@/types/goal';
-import { compareGoals } from '@/utils/hierarchy';
+import { errorMessage } from '@/utils/errors';
+import { compareGoals, KIND_LABELS } from '@/utils/hierarchy';
 
 const isWebUrl = (url: string) => /^https?:\/\//i.test(url);
 
@@ -36,6 +39,35 @@ export function useGoalPage() {
   // Only ever link out to http(s), whatever ended up in the data.
   const links = computed(() => goal.value?.links.filter((l) => isWebUrl(l.url)) ?? []);
   const editable = computed(() => !!goal.value && canEdit(goal.value));
+
+  // GOAL-10: admins can delete a mistake: nothing below it and no update yet (rules enforce it).
+  const router = useRouter();
+  const { isAdmin } = storeToRefs(useAuthStore());
+  const deletable = computed(
+    () =>
+      isAdmin.value &&
+      !!goal.value &&
+      goal.value.lastUpdateAt === null &&
+      !goals.value.some((g) => g.parentId === goal.value?.id),
+  );
+  const deleteError = ref<string | null>(null);
+
+  /** Asks, deletes, then returns to the parent (or the tree for a pillar). */
+  async function remove(): Promise<void> {
+    const g = goal.value;
+    if (!g) return;
+    const label = KIND_LABELS[g.kind].toLowerCase();
+    if (!window.confirm(`Delete this ${label}, "${g.title}"? This can't be undone.`)) return;
+    deleteError.value = null;
+    try {
+      await deleteGoal(g.id);
+      await router.replace(
+        g.parentId ? { name: 'goal', params: { id: g.parentId } } : { name: 'tree' },
+      );
+    } catch (e) {
+      deleteError.value = errorMessage(e);
+    }
+  }
   const targets = computed(() => (goal.value ? moveTargets(goal.value, goals.value) : []));
   const roadmapsStore = useRoadmapsStore();
   /** The roadmap this item sits on, if any. */
@@ -62,6 +94,9 @@ export function useGoalPage() {
   onMounted(() => goalsStore.start());
 
   return {
+    deletable,
+    deleteError,
+    remove,
     loaded,
     goal,
     ancestors,

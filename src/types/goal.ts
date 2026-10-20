@@ -65,6 +65,7 @@ export interface Goal {
   lastUpdateAt: Timestamp | null;
   nextUpdateDue: Timestamp | null; // set by onGoalWritten
   createdAt: Timestamp;
+  childCount: number; // goals directly below; kept by onGoalWritten, gates deletion
 }
 
 /** Fields a goal's editors may change after creation (status changes go through updates). */

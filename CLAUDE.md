@@ -16,7 +16,7 @@ Template conventions (stores, services, logger, Tailwind, SFC order, commits):
 
 - **Scope**: build what the current milestone needs. Anything in the PRD non-goals is out. If something seems needed but isn't in the docs, ask rather than adding it.
 - **Security lives in `firestore.rules`**, never only in the UI. Any rules change needs a matching test in `tests/rules.test.ts`.
-- **Server-only fields** (`status`, `rolledUpStatus`, `progress`, `lastUpdateAt`, `nextUpdateDue`, `createdAt`) are written by Functions only. The client changes status by posting an update.
+- **Server-only fields** (`status`, `rolledUpStatus`, `progress`, `lastUpdateAt`, `nextUpdateDue`, `createdAt`, `childCount`) are written by Functions only. The client changes status by posting an update.
 - **Levels** are defined once in `src/utils/hierarchy.ts` (`LEVELS`, plus the `TYPES` registry); views, forms and the seed derive from them. Changing a level means changing `LEVELS`, `firestore.rules` (`parentKindOk`, `typeOk`) and both type files together.
 - **Look**: tokens and shared classes live in `src/assets/main.css` (see ARCHITECTURE "Visual language"). Use them rather than raw colours; keep the vermilion accent for roadmap and focus.
 - **Roll-up logic** stays pure in `functions/src/rollup.ts`, with tests in `tests/rollup.test.ts`.
