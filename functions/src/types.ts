@@ -30,7 +30,7 @@ export interface GoalTask {
 }
 
 export interface GoalLink {
-  type: 'jira' | 'github' | 'doc' | 'other';
+  type: 'devops' | 'figma' | 'doc' | 'other';
   url: string;
   label: string;
 }

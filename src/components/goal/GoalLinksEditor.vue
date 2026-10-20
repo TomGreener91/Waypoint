@@ -1,7 +1,7 @@
 <template>
   <fieldset>
     <legend class="field-label">Links</legend>
-    <p class="field-hint mt-0 mb-2">Jira epics, GitHub repos or PRs, and docs.</p>
+    <p class="field-hint mt-0 mb-2">DevOps work items or repos, Figma files, and docs.</p>
     <p v-if="errors.links" class="field-error mb-2">{{ errors.links }}</p>
     <ul class="space-y-3">
       <li
@@ -12,8 +12,8 @@
         <div>
           <label :for="`link-type-${i}`" class="sr-only">Link {{ i + 1 }} type</label>
           <select :id="`link-type-${i}`" v-model="link.type" class="field-input">
-            <option value="jira">Jira</option>
-            <option value="github">GitHub</option>
+            <option value="devops">DevOps</option>
+            <option value="figma">Figma</option>
             <option value="doc">Doc</option>
             <option value="other">Other</option>
           </select>
@@ -24,7 +24,7 @@
             :id="`link-label-${i}`"
             v-model="link.label"
             class="field-input"
-            placeholder="Label, e.g. DEV-123"
+            placeholder="Label, e.g. Board 123"
             :aria-invalid="!!errors[`link-label-${i}`]"
             :aria-describedby="errors[`link-label-${i}`] ? `link-label-${i}-error` : undefined"
           />
@@ -60,7 +60,7 @@
     <button
       type="button"
       class="btn-quiet mt-3"
-      @click="links.push({ type: 'jira', label: '', url: '' })"
+      @click="links.push({ type: 'devops', label: '', url: '' })"
     >
       <AppIcon name="plus" /> Add link
     </button>

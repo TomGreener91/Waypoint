@@ -7,7 +7,7 @@
 
 Team strategy currently lives in Google Docs. Docs work well for writing the strategy, but once written they go static:
 
-- Goals are disconnected from the work that delivers them (Jira epics, GitHub repos).
+- Goals are disconnected from the work that delivers them (DevOps work items, Figma files).
 - Progress is only visible at review time; nobody can see "where are we?" mid-year.
 - No consistent update rhythm; status is opinion, not evidence.
 - History is lost: re-scoped or dropped goals leave no trail for the year-end review.
@@ -39,7 +39,7 @@ A lightweight internal web app that turns the yearly strategy into **structured,
 - Status: On track / At risk / Off track / Done / Paused / Cancelled
 - Updates on a cadence (status, value, summary, risks, decisions, learnings), stored as an append-only timeline
 - Automatic status roll-up from children to parents (worst-case)
-- Links to Jira epics, GitHub repos/PRs and docs
+- Links to DevOps work items and repos, Figma files and docs
 - Comments on updates
 - Views: strategy outline with filters (team, quarter, owner, status, type, tag, on a roadmap), roadmaps, "needs attention" (at risk / overdue, projects first) and "my goals"
 - Bulk seed of the 2027 strategy from a YAML file
