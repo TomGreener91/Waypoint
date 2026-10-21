@@ -176,8 +176,8 @@ export const TYPES: TypeConfig[] = [
   },
   {
     id: 'spike',
-    label: 'Spike',
-    hint: 'Use for a short prototype, pilot or investigation that answers one question, e.g. prototype Unreal gamepad navigation.',
+    label: 'Rapid prototype',
+    hint: 'Use for a quick prototype, pilot or proof of concept that answers one question, e.g. prototype Unreal gamepad navigation.',
     effort: false,
   },
   {
