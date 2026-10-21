@@ -4,7 +4,7 @@ import type { Unsubscribe } from 'firebase/firestore';
 import { listenCycle } from '@/services/goals.service';
 import type { Goal } from '@/types/goal';
 import { errorMessage } from '@/utils/errors';
-import { withCodes } from '@/utils/hierarchy';
+import { relatedMap, withCodes } from '@/utils/hierarchy';
 
 export const DEFAULT_CYCLE = '2027';
 
@@ -18,6 +18,8 @@ export const useGoalsStore = defineStore('goals', () => {
   let listeningTo: string | null = null;
 
   const byId = computed(() => new Map(goals.value.map((g) => [g.id, g])));
+  /** Related items for each goal, both directions (VIEW-3). */
+  const related = computed(() => relatedMap(goals.value));
 
   /** Keeps a live listener on the selected cycle; safe to call from every view. */
   function start(): void {
@@ -49,5 +51,5 @@ export const useGoalsStore = defineStore('goals', () => {
     loaded.value = false;
   }
 
-  return { cycle, goals, byId, loading, loaded, error, start, stopListening };
+  return { cycle, goals, byId, related, loading, loaded, error, start, stopListening };
 });

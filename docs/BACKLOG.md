@@ -68,7 +68,19 @@ Outcome: the team uses Waypoint as the source of truth for the 2027 strategy. No
 | Visual redesign: survey-chart look, roadmap route, pillar overview         | NFR-3, VIEW-6   | ✓                         |
 | Assign owners in review; onboard Dev and UX leads                          | Success metrics | needs the team            |
 
-## M4+: Later
+## M4: Disciplines
+
+Outcome: Dev, UX, Vis (and any discipline added later) each run their own strategy in Waypoint, with related work linked across them.
+
+| Story                                                                     | Reqs   | Done                   |
+| ------------------------------------------------------------------------- | ------ | ---------------------- |
+| Disciplines collection, pillar discipline, numbering per discipline       | DISC-1 | ✓                      |
+| Header switcher; Strategy, Attention and My goals follow it               | DISC-2 | ✓                      |
+| Related items across disciplines on the goal page and tree                | DISC-3 | ✓                      |
+| Split the joint 2027 document into Dev (pillars 1, 2, 5, 6) and UX (3, 4) | DISC-1 | ✓ (to check in review) |
+| Vis loads its own strategy                                                | DISC-1 | needs the Vis team     |
+
+## M5+: Later
 
 - HIST-1: edit history via `onGoalWritten` diff → `goals/{id}/history`
 - INT-1: GitHub DORA metrics → KR (scheduled Function, GitHub App token in Secret Manager)

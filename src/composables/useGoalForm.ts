@@ -25,6 +25,8 @@ const toNumber = (value: string) => (value.trim() === '' ? NaN : Number(value));
 export function useGoalForm(kind: GoalKind, initial: GoalEditable) {
   const level = LEVEL[kind];
   const title = ref(initial.title);
+  // Only pillars carry a discipline; everything below inherits it.
+  const discipline = ref(kind === 'pillar' ? (initial.discipline ?? '') : '');
   const type = ref<GoalType | null>(initial.type);
   const description = ref(initial.description);
   const criteria = ref(initial.criteria);
@@ -59,6 +61,8 @@ export function useGoalForm(kind: GoalKind, initial: GoalEditable) {
   function validate(): boolean {
     const e: Record<string, string> = {};
     if (!title.value.trim()) e.title = 'Enter a title.';
+    if (kind === 'pillar' && !discipline.value)
+      e.discipline = 'Choose the discipline it belongs to.';
     else if (title.value.trim().length > 200) e.title = 'Keep the title under 200 characters.';
     if (type.value && !level.types.includes(type.value)) {
       e.type = `That type isn't offered for a ${level.label.toLowerCase()}.`;
@@ -98,6 +102,7 @@ export function useGoalForm(kind: GoalKind, initial: GoalEditable) {
   function toValue(): GoalEditable {
     return {
       title: title.value.trim(),
+      discipline: kind === 'pillar' ? discipline.value : null,
       type: level.types.length ? type.value : null,
       description: description.value.trim(),
       criteria: criteria.value.trim(),
@@ -137,6 +142,7 @@ export function useGoalForm(kind: GoalKind, initial: GoalEditable) {
   return {
     level,
     title,
+    discipline,
     type,
     description,
     criteria,

@@ -20,6 +20,9 @@
             >
               {{ p.code || '·' }}
             </span>
+            <span v-if="showDiscipline" class="tag self-start sm:self-auto">{{
+              byId.get(p.discipline ?? '')?.short
+            }}</span>
             <span class="text-ink text-sm leading-snug font-semibold group-hover:underline">
               {{ p.title }}
             </span>
@@ -41,11 +44,14 @@
 </template>
 
 <script setup lang="ts">
+  import { storeToRefs } from 'pinia';
   import ProgressBar from '@/components/goal/ProgressBar.vue';
   import StatusChip from '@/components/goal/StatusChip.vue';
+  import { useDisciplinesStore } from '@/stores/disciplines.store';
   import type { Goal } from '@/types/goal';
   import { STATUS_LABELS } from '@/utils/hierarchy';
 
-  defineProps<{ pillars: Goal[] }>();
+  defineProps<{ pillars: Goal[]; showDiscipline?: boolean }>();
   const emit = defineEmits<{ focus: [id: string] }>();
+  const { byId } = storeToRefs(useDisciplinesStore());
 </script>

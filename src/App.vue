@@ -40,6 +40,9 @@
               </RouterLink>
             </li>
           </ul>
+          <div v-if="status === 'signedIn'" class="hidden items-center lg:flex">
+            <DisciplineSwitcher />
+          </div>
         </div>
 
         <div class="flex shrink-0 items-center gap-1 sm:gap-2">
@@ -83,6 +86,7 @@
   import { onMounted, ref } from 'vue';
   import AppIcon from '@/components/AppIcon.vue';
   import AppLogo from '@/components/AppLogo.vue';
+  import DisciplineSwitcher from '@/components/DisciplineSwitcher.vue';
   import UserAvatar from '@/components/UserAvatar.vue';
   import { useSession } from '@/composables/useSession';
 

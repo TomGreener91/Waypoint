@@ -75,7 +75,9 @@
                     :to="{ name: 'goal', params: { id: g.id } }"
                     class="group flex items-baseline gap-2"
                   >
-                    <span v-if="g.code" class="code shrink-0 text-xs">{{ g.code }}</span>
+                    <span v-if="g.code" class="code shrink-0 text-xs">{{
+                      disciplinesStore.prefixed(g)
+                    }}</span>
                     <span class="text-ink min-w-0 flex-1 group-hover:underline">{{ g.title }}</span>
                   </RouterLink>
                   <span class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -103,6 +105,7 @@
   import { storeToRefs } from 'pinia';
   import AppIcon from '@/components/AppIcon.vue';
   import StatusChip from '@/components/goal/StatusChip.vue';
+  import { useDisciplinesStore } from '@/stores/disciplines.store';
   import { useGoalsStore } from '@/stores/goals.store';
   import { useRoadmapsStore } from '@/stores/roadmaps.store';
   import { useUsersStore } from '@/stores/users.store';
@@ -113,6 +116,7 @@
   const { goals, cycle } = storeToRefs(goalsStore);
   const { sorted: roadmaps, loaded, error } = storeToRefs(useRoadmapsStore());
   const { byId: usersById } = storeToRefs(useUsersStore());
+  const disciplinesStore = useDisciplinesStore();
   onMounted(() => goalsStore.start());
 
   // Items on each roadmap, in outline order; cancelled ones drop out.

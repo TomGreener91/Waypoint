@@ -30,6 +30,11 @@ const emailByUid = new Map(
 );
 const email = (uid: string) => emailByUid.get(uid) ?? `unknown-user-${uid}`;
 const roadmapSlug = new Map(roadmaps.map((r) => [r.id, r.slug]));
+const slugById = new Map(goals.map((g) => [g.id, g.slug]));
+const disciplines = (await db.collection('disciplines').get()).docs
+  .map((d) => ({ id: d.id, ...(d.data() as { name: string; short: string; order: number }) }))
+  .sort((a, b) => a.order - b.order)
+  .map(({ id, name, short }) => ({ id, name, short }));
 
 const byParent = new Map<string | null, Goal[]>();
 for (const g of goals) byParent.set(g.parentId, [...(byParent.get(g.parentId) ?? []), g]);
@@ -38,9 +43,11 @@ for (const g of goals) byParent.set(g.parentId, [...(byParent.get(g.parentId) ??
 function toSeed(g: Goal): Record<string, unknown> {
   const children = (byParent.get(g.id) ?? []).sort(compareGoals);
   const roadmap = g.roadmapId ? roadmapSlug.get(g.roadmapId) : undefined;
+  const related = (g.relatedIds ?? []).map((id) => slugById.get(id)).filter(Boolean);
   return {
     slug: g.slug,
     kind: g.kind,
+    ...(g.kind === 'pillar' && g.discipline && { discipline: g.discipline }),
     ...(g.type && { type: g.type }),
     title: g.title,
     ...(g.criteria && { criteria: g.criteria }),
@@ -62,6 +69,7 @@ function toSeed(g: Goal): Record<string, unknown> {
       })),
     }),
     ...(roadmap && { roadmap }),
+    ...(related.length && { related }),
     ...(children.length && { children: children.map(toSeed) }),
   };
 }
@@ -72,6 +80,7 @@ const yaml =
   stringify(
     {
       cycle,
+      disciplines,
       roadmaps: roadmaps
         .sort((a, b) => compareTitles(a.title, b.title))
         .map((r) => ({

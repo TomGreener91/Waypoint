@@ -38,6 +38,7 @@
   import AppIcon from '@/components/AppIcon.vue';
   import GoalListItem from '@/components/goal/GoalListItem.vue';
   import { useAuthStore } from '@/stores/auth.store';
+  import { useDisciplinesStore } from '@/stores/disciplines.store';
   import { useGoalsStore } from '@/stores/goals.store';
   import { daysOverdue } from '@/utils/dates';
   import { compareGoals } from '@/utils/hierarchy';
@@ -45,6 +46,7 @@
   const goalsStore = useGoalsStore();
   const { goals, loaded, error, cycle } = storeToRefs(goalsStore);
   const { uid } = storeToRefs(useAuthStore());
+  const disciplinesStore = useDisciplinesStore();
   onMounted(() => goalsStore.start());
 
   // VIEW-5: cancelled goals drop out; goals without a due date sort last, in outline order.
@@ -53,6 +55,7 @@
       .filter(
         (g) =>
           g.status !== 'cancelled' &&
+          disciplinesStore.shows(g) &&
           uid.value !== null &&
           (g.ownerIds.includes(uid.value) || g.contributorIds.includes(uid.value)),
       )

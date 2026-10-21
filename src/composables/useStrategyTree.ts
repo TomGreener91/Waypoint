@@ -5,6 +5,7 @@ import { useGoalFilters } from '@/composables/useGoalFilters';
 import { useGoalTree } from '@/composables/useGoalTree';
 import { useTreeNavigation } from '@/composables/useTreeNavigation';
 import { swapOrder } from '@/services/goals.service';
+import { ALL, useDisciplinesStore } from '@/stores/disciplines.store';
 import { useGoalsStore } from '@/stores/goals.store';
 import { useUsersStore } from '@/stores/users.store';
 import type { UserProfile } from '@/types/goal';
@@ -18,7 +19,23 @@ export function useStrategyTree() {
   const { goals, byId, cycle, loading, loaded, error } = storeToRefs(goalsStore);
   const { byId: usersById } = storeToRefs(useUsersStore());
 
-  const filtering = useGoalFilters(goals);
+  const disciplinesStore = useDisciplinesStore();
+  const { selected, sorted: disciplines } = storeToRefs(disciplinesStore);
+  // A shared link (?d=vis) opens on that discipline; switching keeps the URL in step.
+  const fromQuery = route.query.d;
+  if (typeof fromQuery === 'string' && fromQuery) selected.value = fromQuery;
+  watch(selected, (d) => {
+    if (route.query.d !== d) {
+      void router.replace({
+        query: { ...route.query, d: d === ALL ? undefined : d, focus: undefined },
+      });
+    }
+  });
+  const scoped = computed(() => goals.value.filter((g) => disciplinesStore.shows(g)));
+  const disciplineRank = (g: { discipline: string | null }) =>
+    disciplines.value.findIndex((d) => d.id === g.discipline);
+
+  const filtering = useGoalFilters(scoped);
   const owners = computed(() =>
     filtering.ownerIds.value
       .map((id) => usersById.value.get(id))
@@ -27,7 +44,7 @@ export function useStrategyTree() {
   );
 
   const treeEl = ref<HTMLElement | null>(null);
-  const { roots } = useGoalTree(filtering.visibleGoals);
+  const { roots } = useGoalTree(filtering.visibleGoals, disciplineRank);
   // Enter opens the goal page; arrows, Space, Home and End stay in the tree.
   /** Opens a goal page (Enter or double-click on a row). */
   const openGoal = (id: string) => void router.push({ name: 'goal', params: { id } });
@@ -80,7 +97,7 @@ export function useStrategyTree() {
   watch([() => route.query.focus, loaded], focusFromQuery, { flush: 'post' });
 
   return {
-    goals,
+    goals: scoped,
     cycle,
     loading,
     loaded,

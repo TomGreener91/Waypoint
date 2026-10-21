@@ -74,6 +74,7 @@ export interface Goal {
   slug: string; // stable key for seeding/export
   cycle: string; // '2027'
   kind: GoalKind;
+  discipline: string | null; // disciplines/{id}; stored on pillars only, derived below
   type: GoalType | null; // key results only
   order: number; // position among siblings
   code: string; // derived in the app from order and parentage; never stored
@@ -93,6 +94,7 @@ export interface Goal {
   metric: Metric | null; // optional, key results only
   tasks: GoalTask[]; // actions only
   roadmapId: string | null; // at most one roadmap; the column is targetQuarter
+  relatedIds: string[]; // up to 20, any discipline; shown on both sides
   // ── server-written only ──
   status: Status; // set by updates after create
   rolledUpStatus: Status;
@@ -108,6 +110,7 @@ export interface Goal {
 users/{uid}                       name, email, photoURL, teams
 goals/{goalId}                    Goal
 roadmaps/{roadmapId}              slug, cycle, title, description, ownerIds   (ROAD-1; one query per cycle)
+disciplines/{id}                  name, short (prefix such as VIS), order       (DISC-1; one small query)
 goals/{goalId}/updates/{id}       authorId, status, value?, summary, risks, decisions, learnings, createdAt
 goals/{goalId}/comments/{id}      updateId, authorId, body, createdAt   (COM-1; one listener per goal page)
 ```
@@ -167,6 +170,8 @@ export const metricProgress = (m: Metric): number =>
 - **Goals**: any member creates, edits and moves anything (GOAL-2); the rules check shape and structure, not who. Shape, parent kinds, types, owners (who must exist), teams, tasks and the roadmap (which must exist) are validated (GOAL-1, GOAL-3, GOAL-5, GOAL-9, ROAD-2). Server fields start at fixed defaults and are never client-written afterwards (ROLL-3). `slug`, `cycle` and `kind` are fixed; moves follow the create rules under the new parent (GOAL-7). Any member deletes, but only a goal with `childCount == 0` and no applied update (GOAL-10).
 - **Updates**: any member posts; status and value are fixed once posted; the author can reword for 24h; never deleted (UPD-1, UPD-4).
 - **Comments**: any member comments on an existing update; authors can delete their own within 24h; no edits (COM-1).
+- **Disciplines**: any member adds or renames one (name, a prefix of up to 6 characters, order); never deleted (DISC-1). A pillar must name a discipline that exists; nothing below a pillar may name one.
+- **Related items**: `relatedIds` is a list of up to 20 strings. They are not checked for existence (too many reads); the app drops links to items that are gone (DISC-3).
 - **Roadmaps**: any member creates and edits; never deleted, because goals point at them (ROAD-1).
 - Everything else is denied.
 
@@ -224,19 +229,21 @@ The template's CSP blocks Firebase. Add:
 
 ## Decisions (ADR-lite)
 
-| #   | Decision                                    | Why                                                         | Revisit if                                         |
-| --- | ------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------- |
-| 1   | One `goals` collection with `kind`          | One query per cycle, one generic tree component             | More than ~2,000 goals per cycle                   |
-| 2   | Status changes only via updates             | Every status change carries a reason; history for free      | Users find it too heavy for trivial changes        |
-| 3   | Roll-ups computed in Functions              | Clients can't fake them; trivial cost at this scale         | Trigger latency becomes noticeable                 |
-| 4   | No notifications (email, digest, follow)    | The app is the source of truth; nothing to maintain or tune | Overdue updates pile up despite the Attention view |
-| 5   | Comments live per goal, keyed by `updateId` | One listener per goal page instead of one per update        | Comments need to exist without an update           |
-| 6   | No chart, Markdown or UI-kit libs in MVP    | Inline-SVG sparkline and plain text are enough              | Descriptions need rich formatting                  |
-| 7   | Types duplicated between app and functions  | Avoids a shared package and build tooling for ~40 lines     | Shared logic grows beyond types                    |
-| 8   | Levels defined in one config (`LEVELS`)     | Deeper or differently classified levels are a config change | Levels need per-team or per-cycle variations       |
-| 9   | Tasks are a checklist, not a level          | Steps inside an action don't need owners, status or updates | Tasks need their own owners or history             |
-| 10  | Self-hosted fonts (`@fontsource`)           | A crafted look without a CDN; the CSP allows only `'self'`  | Bundle size matters more than the type             |
-| 11  | Everyone edits everything                   | A shared team roadmap; ownership is a label, not a lock     | Mistakes or vandalism need an audit trail (HIST-1) |
+| #   | Decision                                    | Why                                                                                     | Revisit if                                            |
+| --- | ------------------------------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| 1   | One `goals` collection with `kind`          | One query per cycle, one generic tree component                                         | More than ~2,000 goals per cycle                      |
+| 2   | Status changes only via updates             | Every status change carries a reason; history for free                                  | Users find it too heavy for trivial changes           |
+| 3   | Roll-ups computed in Functions              | Clients can't fake them; trivial cost at this scale                                     | Trigger latency becomes noticeable                    |
+| 4   | No notifications (email, digest, follow)    | The app is the source of truth; nothing to maintain or tune                             | Overdue updates pile up despite the Attention view    |
+| 5   | Comments live per goal, keyed by `updateId` | One listener per goal page instead of one per update                                    | Comments need to exist without an update              |
+| 6   | No chart, Markdown or UI-kit libs in MVP    | Inline-SVG sparkline and plain text are enough                                          | Descriptions need rich formatting                     |
+| 7   | Types duplicated between app and functions  | Avoids a shared package and build tooling for ~40 lines                                 | Shared logic grows beyond types                       |
+| 8   | Levels defined in one config (`LEVELS`)     | Deeper or differently classified levels are a config change                             | Levels need per-team or per-cycle variations          |
+| 9   | Tasks are a checklist, not a level          | Steps inside an action don't need owners, status or updates                             | Tasks need their own owners or history                |
+| 10  | Self-hosted fonts (`@fontsource`)           | A crafted look without a CDN; the CSP allows only `'self'`                              | Bundle size matters more than the type                |
+| 11  | Everyone edits everything                   | A shared team roadmap; ownership is a label, not a lock                                 | Mistakes or vandalism need an audit trail (HIST-1)    |
+| 12  | Discipline stored on pillars only           | Moving a pillar between disciplines is one field; items below follow without a rewrite  | A query needs one discipline's items without the rest |
+| 13  | Related links stored once, shown both ways  | One write per link and no two-sided consistency to keep; the app unions both directions | Links need a kind (e.g. depends on) or a note         |
 
 ## Visual language
 

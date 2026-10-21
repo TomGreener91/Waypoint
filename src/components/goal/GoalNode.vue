@@ -38,6 +38,12 @@
 
     <span class="flex min-w-0 flex-1 items-center gap-2.5">
       <span
+        v-if="disciplineShort && goal.kind === 'pillar'"
+        class="tag shrink-0"
+        aria-hidden="true"
+        >{{ disciplineShort }}</span
+      >
+      <span
         v-if="goal.kind === 'pillar'"
         class="bg-ink text-paper inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-[4px] px-1 font-mono text-xs font-medium"
         aria-hidden="true"
@@ -73,6 +79,13 @@
         aria-hidden="true"
         :title="`${doneTasks} of ${goal.tasks.length} tasks done`"
         >{{ doneTasks }}/{{ goal.tasks.length }}</span
+      >
+      <span
+        v-if="relatedCount"
+        class="code hidden items-center gap-1 text-xs sm:inline-flex"
+        aria-hidden="true"
+        :title="`Related to ${relatedCount} item${relatedCount === 1 ? '' : 's'}`"
+        ><AppIcon name="link" :size="12" />{{ relatedCount }}</span
       >
       <span v-if="goal.roadmapId" class="tag-route" aria-hidden="true">
         <AppIcon name="route" :size="11" /><span class="hidden sm:inline">Roadmap</span>
@@ -126,6 +139,10 @@
     dimmed?: boolean;
     /** Roadmap focus is on: rows on a roadmap are marked along the route. */
     routeFocus?: boolean;
+    /** Shown before pillars when several disciplines are listed together. */
+    disciplineShort?: string;
+    /** How many related items it has, in any discipline. */
+    relatedCount?: number;
   }>();
   const emit = defineEmits<{ select: []; toggle: []; open: [] }>();
 
@@ -175,7 +192,7 @@
     const tasks = g.tasks.length ? `, ${doneTasks.value} of ${g.tasks.length} tasks done` : '';
     const names = props.owners.map((o) => o?.name ?? 'unknown').join(' and ');
     const owners = names ? `, ${props.owners.length > 1 ? 'owners' : 'owner'} ${names}` : '';
-    const context = `${g.roadmapId ? ', on a roadmap' : ''}${props.dimmed ? ', shown for context' : ''}`;
+    const context = `${props.disciplineShort ? `, ${props.disciplineShort}` : ''}${props.relatedCount ? `, ${props.relatedCount} related` : ''}${g.roadmapId ? ', on a roadmap' : ''}${props.dimmed ? ', shown for context' : ''}`;
     return `${KIND_LABELS[g.kind]} ${code}${g.title}${type}, ${STATUS_LABELS[g.rolledUpStatus]}${progress}${tasks}${owners}${context}`;
   });
 </script>

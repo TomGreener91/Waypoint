@@ -5,6 +5,26 @@
     <section class="form-section" aria-labelledby="sec-what">
       <h2 id="sec-what" class="form-section-title">What it is</h2>
 
+      <div v-if="kind === 'pillar'" class="max-w-sm">
+        <label for="discipline" class="field-label">Discipline</label>
+        <select
+          id="discipline"
+          v-model="form.discipline.value"
+          class="field-input"
+          :aria-invalid="!!errors.discipline"
+          :aria-describedby="errors.discipline ? 'discipline-error' : 'discipline-hint'"
+        >
+          <option value="" disabled>Choose a discipline…</option>
+          <option v-for="d in disciplines" :key="d.id" :value="d.id">{{ d.name }}</option>
+        </select>
+        <p v-if="errors.discipline" id="discipline-error" class="field-error">
+          {{ errors.discipline }}
+        </p>
+        <p v-else id="discipline-hint" class="field-hint">
+          Whose strategy it is. Everything below it belongs to the same discipline.
+        </p>
+      </div>
+
       <div class="grid gap-4 sm:grid-cols-[8rem_1fr]">
         <div>
           <p class="field-label">Number</p>
@@ -253,6 +273,7 @@
   import GoalMetricFields from '@/components/goal/GoalMetricFields.vue';
   import GoalTasksEditor from '@/components/goal/GoalTasksEditor.vue';
   import { useGoalForm } from '@/composables/useGoalForm';
+  import { useDisciplinesStore } from '@/stores/disciplines.store';
   import { useGoalsStore } from '@/stores/goals.store';
   import { useRoadmapsStore } from '@/stores/roadmaps.store';
   import type { GoalEditable, GoalKind, UserProfile } from '@/types/goal';
@@ -279,6 +300,7 @@
   const emit = defineEmits<{ submit: [value: GoalEditable]; cancel: [] }>();
 
   const { cycle } = storeToRefs(useGoalsStore());
+  const { sorted: disciplines } = storeToRefs(useDisciplinesStore());
   const { sorted: roadmaps } = storeToRefs(useRoadmapsStore());
   const form = useGoalForm(props.kind, props.initial);
   const errors = form.errors;

@@ -53,6 +53,8 @@ export interface Goal {
   slug: string; // stable key for seeding/export
   cycle: string; // '2027'
   kind: GoalKind;
+  /** disciplines/{id}. Stored on pillars only; the app fills it in below from the pillar. */
+  discipline: string | null;
   type: GoalType | null; // only where the level defines types
   order: number; // position among its siblings (1, 2, 3…); the outline number comes from this
   /** Outline number, e.g. '2.3.1.4'. Derived by the app from order and parentage; never stored. */
@@ -73,6 +75,7 @@ export interface Goal {
   metric: Metric | null; // optional on key results
   tasks: GoalTask[]; // checklist on actions, ≤ 30
   roadmapId: string | null; // the one roadmap it sits on; its column is targetQuarter
+  relatedIds: string[]; // up to 20 related items in any discipline; shown on both sides
   // ── server-written only ──
   status: Status; // set by updates after create
   rolledUpStatus: Status;
@@ -87,6 +90,7 @@ export interface Goal {
 export type GoalEditable = Pick<
   Goal,
   | 'title'
+  | 'discipline'
   | 'type'
   | 'description'
   | 'criteria'
@@ -131,6 +135,14 @@ export interface UpdateComment {
   authorId: string;
   body: string; // ≤ 1000 chars
   createdAt: Timestamp;
+}
+
+/** disciplines/{id}: a team with its own strategy (Dev, UX, Vis…). Members add more in the app. */
+export interface Discipline {
+  id: string; // short slug, e.g. 'vis'
+  name: string; // 'Visualisation'
+  short: string; // prefix shown before outline numbers across disciplines, e.g. 'VIS'
+  order: number; // position in the switcher
 }
 
 /** roadmaps/{id}: a team's own roadmap. Strategy items join it through roadmapId and line up by their due quarter. */

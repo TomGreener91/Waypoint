@@ -58,6 +58,14 @@ IDs are referenced from `BACKLOG.md` and commit messages. **M** = MVP milestone 
 | VIEW-6 | Roadmaps       | Each roadmap is a board with a column per quarter of the cycle plus one for next year (e.g. Q1 2027 … Q4 2027, 2028); items sit in the column of their Due quarter                                         |
 | VIEW-5 | My goals       | Goals I own or contribute to, with due update dates                                                                                                                                                        | M2  |
 
+### Disciplines (DISC)
+
+| ID     | Requirement   | Acceptance criteria                                                                                                                                                                                                               | M/L |
+| ------ | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| DISC-1 | Disciplines   | Each discipline (Dev, UX, Vis to start) has its own strategy. A pillar names its discipline and everything below inherits it; outline numbers restart per discipline. Members add or rename disciplines in the app; never deleted | M4  |
+| DISC-2 | Switcher      | A header switcher picks one discipline or All; Strategy, Attention and My goals follow it. The choice is remembered per browser and kept in the URL (`?d=`) so links share the view                                               | M4  |
+| DISC-3 | Related items | Any item can be related to up to 20 others in any discipline. A link is stored once and shows on both items, with the other item's discipline prefix (e.g. VIS 2.1), status and a link to it                                      | M4  |
+
 ### Roadmaps (ROAD)
 
 | ID     | Requirement | Acceptance criteria                                                                                                                                     | M/L |

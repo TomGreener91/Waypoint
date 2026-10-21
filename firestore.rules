@@ -32,7 +32,7 @@ service cloud.firestore {
     function immutableKeys() { return ['slug','cycle','kind']; }
     function goalKeys() {
       return immutableKeys()
-        .concat(['type','order','parentId','ancestorIds','title','description','criteria','ownerIds','contributorIds','teams','targetQuarter','effortDays','tags','links','cadence','metric','tasks','roadmapId'])
+        .concat(['discipline','type','order','parentId','ancestorIds','title','description','criteria','ownerIds','contributorIds','teams','targetQuarter','effortDays','tags','links','cadence','metric','tasks','roadmapId','relatedIds'])
         .concat(serverKeys());
     }
     function updateKeys() {
@@ -65,6 +65,13 @@ service cloud.firestore {
         && d.criteria is string && d.criteria.size() <= 1000
         && d.order is number
         && typeOk(d.kind, d.type)
+        // Pillars name their discipline; everything below inherits it from the pillar.
+        && (d.kind == 'pillar'
+          ? d.discipline is string && exists(/databases/$(db)/documents/disciplines/$(d.discipline))
+          : d.discipline == null)
+        // Related items in any discipline. Not checked for existence (too many reads);
+        // the app skips links to items that are gone.
+        && d.relatedIds is list && d.relatedIds.size() <= 20
         && (d.effortDays == null || (d.effortDays is number && d.effortDays >= 0 && d.effortDays <= 1000))
         && ownersOk(d.ownerIds)
         && d.contributorIds is list
@@ -203,6 +210,19 @@ service cloud.firestore {
           && request.time < resource.data.createdAt + duration.value(24, 'h');
       }
     }
+    // Disciplines: every member can add or rename one; never deleted, because pillars point at them.
+    function validDiscipline(d) {
+      return d.keys().hasAll(['name','short','order']) && d.keys().hasOnly(['name','short','order'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 40
+        && d.short is string && d.short.size() > 0 && d.short.size() <= 6
+        && d.order is number;
+    }
+    match /disciplines/{disciplineId} {
+      allow read: if member();
+      allow create, update: if member() && validDiscipline(request.resource.data);
+      allow delete: if false;
+    }
+
     // Roadmaps: the team's own plans, outside the goal tree; strategy items join one through roadmapId.
     match /roadmaps/{roadmapId} {
       allow read: if member();

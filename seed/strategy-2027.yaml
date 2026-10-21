@@ -7,6 +7,16 @@
 # sits on at most one roadmap, in the column of its targetQuarter. The order of each list is the
 # outline order; the app numbers items from it (2.3.1.4 = 4th action of key result 2.3.1).
 cycle: '2027'
+disciplines:
+  - id: dev
+    name: Development
+    short: DEV
+  - id: ux
+    name: User experience
+    short: UX
+  - id: vis
+    name: Visualisation
+    short: VIS
 roadmaps:
   - slug: roadmap-2027
     title: 2027 roadmap
@@ -34,6 +44,7 @@ roadmaps:
 goals:
   - slug: p1
     kind: pillar
+    discipline: dev
     title: Specialist partner
     criteria: Dev and UX are in every high-value pitch, with proof ready to show
     owners:
@@ -512,6 +523,7 @@ goals:
       win-work teams cannot get elsewhere, backed by proof the business can show.'
   - slug: p2
     kind: pillar
+    discipline: dev
     title: Build once, reuse
     criteria: New web, Unity and Unreal projects start from a maintained framework
     owners:
@@ -1260,6 +1272,7 @@ goals:
       automation do the repeat work.
   - slug: p3
     kind: pillar
+    discipline: ux
     title: Visible quality
     criteria: Every project has a quality scorecard the business can read
     owners:
@@ -1556,6 +1569,7 @@ goals:
       the visual quality, so it is valued and protected.
   - slug: p4
     kind: pillar
+    discipline: ux
     title: One delivery team
     criteria: Dev, UX, Vis and Creative run one process, from joint discovery to retro
     owners:
@@ -1942,6 +1956,7 @@ goals:
       early when they are cheap to fix.
   - slug: p5
     kind: pillar
+    discipline: dev
     title: Capability and growth
     criteria: No core stack depends on one person
     owners:
@@ -2203,6 +2218,7 @@ goals:
       share knowledge and shrink the "magic box" effect.
   - slug: p6
     kind: pillar
+    discipline: dev
     title: AI-enabled development
     criteria: AI is a safe, measured part of how we build, cutting the time spent writing code by hand
     owners:

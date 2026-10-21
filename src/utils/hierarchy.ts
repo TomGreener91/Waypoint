@@ -265,22 +265,54 @@ export function compareGoals(a: Pick<Goal, 'order' | 'kind' | 'title'>, b: typeo
 }
 
 /**
- * Numbers the outline from position: pillar 2's third objective is 2.3, its first key result
- * 2.3.1, and so on. Cancelled items keep their number so cancelling never renumbers siblings.
- * A goal whose parent isn't in the list gets no number.
+ * Numbers the outline from position, per discipline: pillar 2's third objective is 2.3, its
+ * first key result 2.3.1, and so on. Every goal also takes its pillar's discipline. Cancelled
+ * items keep their number so cancelling never renumbers siblings. A goal whose parent isn't in
+ * the list gets no number and no discipline.
  */
 export function withCodes(goals: Goal[]): Goal[] {
   const children = new Map<string | null, Goal[]>();
   for (const g of goals) children.set(g.parentId, [...(children.get(g.parentId) ?? []), g]);
   const codes = new Map<string, string>();
-  const walk = (parentId: string | null, prefix: string) =>
+  const disciplines = new Map<string, string | null>();
+  const walk = (parentId: string, prefix: string, discipline: string | null) =>
     (children.get(parentId) ?? []).sort(compareGoals).forEach((g, i) => {
       const code = `${prefix}${i + 1}`;
       codes.set(g.id, code);
-      walk(g.id, `${code}.`);
+      disciplines.set(g.id, discipline);
+      walk(g.id, `${code}.`, discipline);
     });
-  walk(null, '');
-  return goals.map((g) => ({ ...g, code: codes.get(g.id) ?? '' }));
+  const pillarsByDiscipline = new Map<string | null, Goal[]>();
+  for (const p of children.get(null) ?? []) {
+    pillarsByDiscipline.set(p.discipline, [...(pillarsByDiscipline.get(p.discipline) ?? []), p]);
+  }
+  for (const [discipline, pillars] of pillarsByDiscipline) {
+    pillars.sort(compareGoals).forEach((p, i) => {
+      codes.set(p.id, String(i + 1));
+      disciplines.set(p.id, discipline);
+      walk(p.id, `${i + 1}.`, discipline);
+    });
+  }
+  return goals.map((g) => ({
+    ...g,
+    code: codes.get(g.id) ?? '',
+    discipline: disciplines.get(g.id) ?? null,
+  }));
+}
+
+/** Related items on both sides: a link stored on either goal shows on each (missing ones drop out). */
+export function relatedMap(goals: Goal[]): Map<string, string[]> {
+  const ids = new Set(goals.map((g) => g.id));
+  const out = new Map<string, Set<string>>();
+  const add = (a: string, b: string) => out.set(a, (out.get(a) ?? new Set()).add(b));
+  for (const g of goals) {
+    for (const r of g.relatedIds ?? []) {
+      if (r === g.id || !ids.has(r)) continue;
+      add(g.id, r);
+      add(r, g.id);
+    }
+  }
+  return new Map([...out].map(([k, v]) => [k, [...v]]));
 }
 
 /** The position for a new last child of `parentId` (moves and additions go to the end). */

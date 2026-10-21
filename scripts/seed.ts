@@ -58,6 +58,10 @@ interface SeedGoal {
   metric?: Metric;
   tasks?: SeedTask[];
   roadmap?: string;
+  /** Pillars only: the discipline id (from `disciplines`). */
+  discipline?: string;
+  /** Slugs of related goals, in any discipline. Left alone on re-seed when absent. */
+  related?: string[];
   children?: SeedGoal[];
 }
 
@@ -79,11 +83,14 @@ const data = parse(readFileSync(file, 'utf8')) as {
   cycle?: unknown;
   goals?: unknown;
   roadmaps?: unknown;
+  disciplines?: unknown;
 };
 const cycle = typeof data.cycle === 'string' ? data.cycle : fail('`cycle` must be a quoted string');
 if (!Array.isArray(data.goals)) fail('`goals` must be a list');
 const seedRoadmaps = (data.roadmaps ?? []) as SeedRoadmap[];
 if (!Array.isArray(seedRoadmaps)) fail('`roadmaps` must be a list');
+const seedDisciplines = (data.disciplines ?? []) as { id: string; name: string; short: string }[];
+if (!Array.isArray(seedDisciplines)) fail('`disciplines` must be a list');
 
 /** Owners as a list, from `owners` or a single `owner`. */
 const ownersOf = (g: SeedGoal): string[] => g.owners ?? (g.owner ? [g.owner] : []);
@@ -98,6 +105,13 @@ const problems: string[] = [];
 const slugs = new Set<string>();
 const emails = new Set<string>();
 const roadmapSlugs = new Set<string>();
+const relatedSlugs: [string, string][] = [];
+const disciplineIds = new Set<string>();
+for (const [i, d] of seedDisciplines.entries()) {
+  if (!d.id || !d.name || !d.short) problems.push(`disciplines[${i}]: needs id, name and short`);
+  else if (d.short.length > 6) problems.push(`disciplines[${i}]: short is at most 6 characters`);
+  disciplineIds.add(d.id);
+}
 
 for (const [i, r] of seedRoadmaps.entries()) {
   const at = `roadmaps[${i}] (${r.slug ?? '?'})`;
@@ -135,6 +149,14 @@ function check(goal: SeedGoal, parent: SeedGoal | null, path: string): void {
     problems.push(`${at}: a ${goal.kind} can't sit under ${parent?.kind ?? 'the root'}`);
   }
   if (!parent && !teams?.length) problems.push(`${at}: pillars need teams (or team)`);
+  if (!parent && !disciplineIds.has(goal.discipline ?? '')) {
+    problems.push(
+      `${at}: pillars need a discipline from \`disciplines\` (${[...disciplineIds].join(', ')})`,
+    );
+  } else if (parent && goal.discipline) {
+    problems.push(`${at}: only pillars name a discipline; the rest inherit it`);
+  }
+  for (const r of goal.related ?? []) relatedSlugs.push([goal.slug, r]);
   if (goal.type && !level.types.includes(goal.type)) {
     problems.push(`${at}: type must be one of ${level.types.join(', ') || '(none)'}`);
   } else if (level.typeRequired && !goal.type) {
@@ -228,6 +250,14 @@ for (const [email, uid] of uidByEmail) {
   }
 }
 
+// ── disciplines (pillars point at them, so they go first) ──
+for (const [i, d] of seedDisciplines.entries()) {
+  await db
+    .collection('disciplines')
+    .doc(d.id)
+    .set({ name: d.name, short: d.short, order: i + 1 });
+}
+
 // ── upsert roadmaps (goals link to them, so they go first) ──
 const existingRoadmaps = new Map(
   (await db.collection('roadmaps').where('cycle', '==', cycle).get()).docs.map((d) => [
@@ -266,6 +296,7 @@ const doneTasks = new Map(
   ]),
 );
 const batches: WriteBatch[] = [db.batch()];
+const idBySlug = new Map<string, string>();
 let writes = 0;
 let created = 0;
 let updated = 0;
@@ -307,6 +338,7 @@ function upsert(
       done: t.done ?? doneTasks.get(goal.slug)?.has(t.title) ?? false,
     })),
     roadmapId: goal.roadmap ? roadmapIdBySlug.get(goal.roadmap)! : null,
+    discipline: parent ? null : goal.discipline!,
   };
   if (writes === 500) {
     batches.push(db.batch());
@@ -320,6 +352,7 @@ function upsert(
   } else {
     batches.at(-1)!.set(ref, {
       ...fields,
+      relatedIds: [],
       status: 'on_track',
       rolledUpStatus: 'on_track',
       progress: null,
@@ -331,10 +364,25 @@ function upsert(
     created++;
   }
   writes++;
+  idBySlug.set(goal.slug, id);
   (goal.children ?? []).forEach((child, i) => upsert(child, { id, ancestorIds, teams }, i + 1));
 }
 (data.goals as SeedGoal[]).forEach((g, i) => upsert(g, null, i + 1));
 for (const batch of batches) await batch.commit();
+
+// Related links by slug, once every goal has an id. Goals without `related` keep theirs.
+const relatedBy = new Map<string, string[]>();
+for (const [from, to] of relatedSlugs) {
+  const target = idBySlug.get(to) ?? fail(`${from}: related slug ${to} isn't in this file`);
+  relatedBy.set(from, [...(relatedBy.get(from) ?? []), target]);
+}
+if (relatedBy.size) {
+  const batch = db.batch();
+  for (const [slug, ids] of relatedBy) {
+    batch.update(db.collection('goals').doc(idBySlug.get(slug)!), { relatedIds: ids });
+  }
+  await batch.commit();
+}
 
 logger.info(
   `seed: ${cycle} on ${projectId}${emulator ? ' (emulators)' : ''}: ` +

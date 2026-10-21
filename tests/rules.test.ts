@@ -47,6 +47,7 @@ const newGoal = (over: Record<string, unknown> = {}) => ({
   slug: 'new-goal',
   cycle: '2027',
   kind: 'pillar',
+  discipline: 'dev',
   type: null,
   order: 1,
   parentId: null,
@@ -65,6 +66,7 @@ const newGoal = (over: Record<string, unknown> = {}) => ({
   metric: null,
   tasks: [],
   roadmapId: null,
+  relatedIds: [],
   status: 'on_track',
   rolledUpStatus: 'on_track',
   progress: null,
@@ -78,6 +80,7 @@ const newGoal = (over: Record<string, unknown> = {}) => ({
 const objectiveChild = (over: Record<string, unknown> = {}) =>
   newGoal({
     kind: 'key_result',
+    discipline: null,
     type: 'project',
     parentId: 'O',
     ancestorIds: ['P', 'O'],
@@ -154,6 +157,7 @@ beforeEach(async () => {
       ...newGoal({
         slug: 'o',
         kind: 'objective',
+        discipline: null,
         parentId: 'P',
         ancestorIds: ['P'],
         cadence: 'monthly',
@@ -170,6 +174,7 @@ beforeEach(async () => {
       ...newGoal({
         slug: 'o2',
         kind: 'objective',
+        discipline: null,
         parentId: 'P',
         ancestorIds: ['P'],
         ownerIds: ['dave'],
@@ -187,6 +192,7 @@ beforeEach(async () => {
     await setDoc(doc(db, 'goals', 'O', 'comments', 'C1'), comment({ createdAt: hoursAgo(1) }));
     await setDoc(doc(db, 'goals', 'O', 'comments', 'Cold'), comment({ createdAt: hoursAgo(25) }));
     await setDoc(doc(db, 'roadmaps', 'RM'), roadmap());
+    await setDoc(doc(db, 'disciplines', 'dev'), { name: 'Development', short: 'DEV', order: 1 });
     await setDoc(doc(db, 'other', 'o1'), { x: 1 });
   });
 });
@@ -247,7 +253,13 @@ describe('goal create (GOAL-1, GOAL-2, GOAL-5)', () => {
     await assertSucceeds(
       setDoc(
         doc(admin(), 'goals', 'Onew'),
-        newGoal({ kind: 'objective', parentId: 'P', ancestorIds: ['P'], cadence: 'monthly' }),
+        newGoal({
+          kind: 'objective',
+          discipline: null,
+          parentId: 'P',
+          ancestorIds: ['P'],
+          cadence: 'monthly',
+        }),
       ),
     );
   });
@@ -258,7 +270,12 @@ describe('goal create (GOAL-1, GOAL-2, GOAL-5)', () => {
     await assertSucceeds(
       setDoc(
         doc(bob(), 'goals', 'Onew'),
-        newGoal({ kind: 'objective', parentId: 'P', ancestorIds: ['P'] }),
+        newGoal({
+          kind: 'objective',
+          discipline: null,
+          parentId: 'P',
+          ancestorIds: ['P'],
+        }),
       ),
     );
   });
@@ -298,7 +315,12 @@ describe('goal create (GOAL-1, GOAL-2, GOAL-5)', () => {
     await assertFails(
       setDoc(
         doc(admin(), 'goals', 'Onew'),
-        newGoal({ kind: 'objective', parentId: 'O', ancestorIds: ['P', 'O'] }),
+        newGoal({
+          kind: 'objective',
+          discipline: null,
+          parentId: 'O',
+          ancestorIds: ['P', 'O'],
+        }),
       ),
     );
     // pillar with a parent, wrong ancestors, missing parent, other cycle
@@ -553,6 +575,7 @@ describe('actions, tasks and roadmaps', () => {
   const action = (over: Record<string, unknown> = {}) =>
     newGoal({
       kind: 'action',
+      discipline: null,
       parentId: 'K',
       ancestorIds: ['P', 'O', 'K'],
       cadence: 'due',
@@ -598,6 +621,48 @@ describe('actions, tasks and roadmaps', () => {
     await assertFails(updateDoc(doc(bob(), 'goals', 'O'), { roadmapId: ['RM'] }));
     await assertSucceeds(updateDoc(doc(bob(), 'goals', 'O'), { targetQuarter: 'next' }));
     await assertFails(updateDoc(doc(bob(), 'goals', 'O'), { targetQuarter: 'Q5' }));
+  });
+});
+
+describe('disciplines and related items', () => {
+  it('needs pillars to name a discipline that exists, and nothing else to name one', async () => {
+    await assertSucceeds(setDoc(doc(bob(), 'goals', 'Pd1'), newGoal()));
+    await assertFails(setDoc(doc(bob(), 'goals', 'Pd2'), newGoal({ discipline: 'nope' })));
+    await assertFails(setDoc(doc(bob(), 'goals', 'Pd3'), newGoal({ discipline: null })));
+    await assertFails(setDoc(doc(bob(), 'goals', 'Kd1'), objectiveChild({ discipline: 'dev' })));
+  });
+
+  it('lets members move a pillar to another discipline', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore() as unknown as Firestore;
+      await setDoc(doc(db, 'disciplines', 'vis'), {
+        name: 'Visualisation',
+        short: 'VIS',
+        order: 3,
+      });
+    });
+    await assertSucceeds(updateDoc(doc(dave(), 'goals', 'P'), { discipline: 'vis' }));
+  });
+
+  it('lets members add and rename disciplines, never delete; outsiders nothing', async () => {
+    const ux = { name: 'User experience', short: 'UX', order: 2 };
+    await assertSucceeds(setDoc(doc(dave(), 'disciplines', 'ux'), ux));
+    await assertSucceeds(updateDoc(doc(dave(), 'disciplines', 'ux'), { name: 'UX and UI' }));
+    await assertFails(setDoc(doc(dave(), 'disciplines', 'm'), { ...ux, short: 'TOOLONG' }));
+    await assertFails(setDoc(doc(dave(), 'disciplines', 'n'), { ...ux, extra: true }));
+    await assertFails(deleteDoc(doc(dave(), 'disciplines', 'dev')));
+    await assertFails(setDoc(doc(eve(), 'disciplines', 'x'), ux));
+    await assertFails(getDoc(doc(eve(), 'disciplines', 'dev')));
+  });
+
+  it('keeps up to 20 related items', async () => {
+    await assertSucceeds(updateDoc(doc(dave(), 'goals', 'K'), { relatedIds: ['I', 'O2'] }));
+    await assertFails(
+      updateDoc(doc(dave(), 'goals', 'K'), {
+        relatedIds: Array.from({ length: 21 }, (_, i) => `g${i}`),
+      }),
+    );
+    await assertFails(updateDoc(doc(dave(), 'goals', 'K'), { relatedIds: 'I' }));
   });
 });
 

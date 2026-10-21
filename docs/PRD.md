@@ -32,6 +32,7 @@ A lightweight internal web app that turns the yearly strategy into **structured,
 ### MVP (Milestone 1–3)
 
 - Google sign-in restricted to the company domain
+- Disciplines: each discipline (Dev, UX, Vis to start; more added in the app) has its own strategy, picked from a switcher; items can be related across disciplines
 - Goal tree: **Pillar → Objective → Key result → Action**, with tasks as a checklist on each action. Key results are typed as projects (several weeks, named owner, protected days, rough effort) or quick wins. Every node has an outline code (2.3.1.4) and success criteria named for its level
 - Owners (up to five), contributors, teams (Dev, UX, UI, Visualisation, PM, AM, Motion), target quarter, tags
 - Optional measures on key results: unit, baseline, target, current value, progress %

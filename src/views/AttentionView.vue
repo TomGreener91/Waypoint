@@ -42,6 +42,7 @@
   import { computed, onMounted } from 'vue';
   import { storeToRefs } from 'pinia';
   import GoalListItem from '@/components/goal/GoalListItem.vue';
+  import { useDisciplinesStore } from '@/stores/disciplines.store';
   import { useGoalsStore } from '@/stores/goals.store';
   import { useUsersStore } from '@/stores/users.store';
   import type { Goal } from '@/types/goal';
@@ -51,13 +52,16 @@
   const goalsStore = useGoalsStore();
   const { goals, loaded, error } = storeToRefs(goalsStore);
   const { byId: usersById } = storeToRefs(useUsersStore());
+  const disciplinesStore = useDisciplinesStore();
   onMounted(() => goalsStore.start());
 
   const SEVERITY: Partial<Record<Goal['status'], number>> = { off_track: 2, at_risk: 1 };
 
   // VIEW-4: own status at risk / off track, or an overdue update.
   const flagged = computed(() =>
-    goals.value.filter((g) => g.status in SEVERITY || daysOverdue(g) > 0),
+    goals.value.filter(
+      (g) => disciplinesStore.shows(g) && (g.status in SEVERITY || daysOverdue(g) > 0),
+    ),
   );
 
   const GROUPS = [

@@ -28,6 +28,9 @@
       >
         <div class="max-w-4xl min-w-0 flex-1">
           <p class="flex flex-wrap items-center gap-2">
+            <span v-if="discipline" class="tag" :title="discipline.name">{{
+              discipline.short
+            }}</span>
             <span class="tag">{{ KIND_LABELS[goal.kind] }}</span>
             <span v-if="goal.type" class="tag" :title="TYPE[goal.type].hint">
               {{ TYPE_LABELS[goal.type]
@@ -206,6 +209,8 @@
             </ul>
           </section>
 
+          <GoalRelated :goal="goal" />
+
           <section aria-labelledby="updates-heading">
             <h2 id="updates-heading" class="section-title">
               Updates <span v-if="updates.length" class="code">{{ updates.length }}</span>
@@ -251,6 +256,7 @@
   import AppIcon from '@/components/AppIcon.vue';
   import GoalDetails from '@/components/goal/GoalDetails.vue';
   import GoalMoveForm from '@/components/goal/GoalMoveForm.vue';
+  import GoalRelated from '@/components/goal/GoalRelated.vue';
   import GoalTaskList from '@/components/goal/GoalTaskList.vue';
   import MetricSparkline from '@/components/goal/MetricSparkline.vue';
   import ProgressBar from '@/components/goal/ProgressBar.vue';
@@ -258,6 +264,7 @@
   import UpdateForm from '@/components/goal/UpdateForm.vue';
   import UpdateTimeline from '@/components/goal/UpdateTimeline.vue';
   import { useGoalPage } from '@/composables/useGoalPage';
+  import { useDisciplinesStore } from '@/stores/disciplines.store';
   import {
     KIND_LABELS,
     KIND_ORDER,
@@ -289,6 +296,10 @@
     deleteError,
     remove,
   } = useGoalPage();
+  const disciplinesStore = useDisciplinesStore();
+  const discipline = computed(() =>
+    goal.value?.discipline ? disciplinesStore.byId.get(goal.value.discipline) : undefined,
+  );
 
   // "Key results", or "Key results and actions" when an objective holds both.
   const childHeading = computed(() => {

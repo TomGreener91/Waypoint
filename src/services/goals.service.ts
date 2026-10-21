@@ -47,6 +47,7 @@ export async function createGoal(
   const ref = await addDoc(goals, {
     ...fields,
     order,
+    relatedIds: [],
     slug: `${slugify(fields.title) || 'goal'}-${Math.random().toString(36).slice(2, 7)}`,
     cycle,
     kind,
@@ -86,6 +87,25 @@ export function moveGoal(goal: Goal, newParent: Goal, order: number): Promise<vo
     ancestorIds: [...newParent.ancestorIds, newParent.id],
     order,
   });
+}
+
+/** Relates two goals (any discipline); stored once, shown on both (VIEW-3). */
+export function addRelated(goal: Goal, otherId: string): Promise<void> {
+  return updateDoc(doc(goals, goal.id), {
+    relatedIds: [...new Set([...goal.relatedIds, otherId])],
+  });
+}
+
+/** Unrelates two goals, whichever of them holds the link. */
+export function removeRelated(a: Goal, b: Goal): Promise<void> {
+  const batch = writeBatch(db);
+  if (a.relatedIds.includes(b.id)) {
+    batch.update(doc(goals, a.id), { relatedIds: a.relatedIds.filter((id) => id !== b.id) });
+  }
+  if (b.relatedIds.includes(a.id)) {
+    batch.update(doc(goals, b.id), { relatedIds: b.relatedIds.filter((id) => id !== a.id) });
+  }
+  return batch.commit();
 }
 
 /** Swaps two siblings' positions in one write, so their outline numbers trade places. */

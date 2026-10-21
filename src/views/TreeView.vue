@@ -3,7 +3,8 @@
     <header class="page-head">
       <div>
         <h1>
-          Strategy <span class="text-ink-2 font-normal">{{ cycle }}</span>
+          {{ current ? `${current.name} strategy` : 'Strategy' }}
+          <span class="text-ink-2 font-normal">{{ cycle }}</span>
         </h1>
         <p v-if="counts" class="text-ink-2 mt-2 font-mono text-xs tracking-wide">{{ counts }}</p>
       </div>
@@ -33,7 +34,13 @@
     </div>
 
     <template v-else-if="loaded">
-      <PillarOverview v-if="!active && pillars.length > 1" :pillars="pillars" @focus="showPillar" />
+      <div class="mb-6 lg:hidden"><DisciplineSwitcher /></div>
+      <PillarOverview
+        v-if="!active && pillars.length > 1"
+        :pillars="pillars"
+        :show-discipline="!current"
+        @focus="showPillar"
+      />
 
       <div class="mb-3 flex flex-wrap items-start justify-between gap-3">
         <GoalFilters
@@ -145,6 +152,10 @@
             :active="item.node.goal.id === tabbableId"
             :dimmed="active && !matches(item.node.goal)"
             :route-focus="onRoadmap"
+            :discipline-short="
+              !current ? disciplinesById.get(item.node.goal.discipline ?? '')?.short : undefined
+            "
+            :related-count="related.get(item.node.goal.id)?.length ?? 0"
             @select="void focusNode(item.node.goal.id)"
             @toggle="toggle(item.node.goal.id)"
             @open="openGoal(item.node.goal.id)"
@@ -167,12 +178,16 @@
 
 <script setup lang="ts">
   import { computed } from 'vue';
+  import { storeToRefs } from 'pinia';
   import AppIcon from '@/components/AppIcon.vue';
+  import DisciplineSwitcher from '@/components/DisciplineSwitcher.vue';
   import GoalFilters from '@/components/goal/GoalFilters.vue';
   import GoalNode from '@/components/goal/GoalNode.vue';
   import PillarOverview from '@/components/goal/PillarOverview.vue';
   import { useGoalPermissions } from '@/composables/useGoalPermissions';
   import { useStrategyTree } from '@/composables/useStrategyTree';
+  import { useDisciplinesStore } from '@/stores/disciplines.store';
+  import { useGoalsStore } from '@/stores/goals.store';
   import { compareGoals, KIND_LABELS, LEVELS } from '@/utils/hierarchy';
 
   const { creatableKinds } = useGoalPermissions();
@@ -209,9 +224,23 @@
     reorderError,
     reorderNote,
   } = useStrategyTree();
+  const {
+    current,
+    byId: disciplinesById,
+    sorted: disciplineList,
+  } = storeToRefs(useDisciplinesStore());
+  const { related } = storeToRefs(useGoalsStore());
 
   const live = computed(() => goals.value.filter((g) => g.status !== 'cancelled'));
-  const pillars = computed(() => live.value.filter((g) => g.kind === 'pillar').sort(compareGoals));
+  // Grouped by discipline (in switcher order) when all are shown, then by position.
+  const disciplineRank = (id: string | null) => disciplineList.value.findIndex((d) => d.id === id);
+  const pillars = computed(() =>
+    live.value
+      .filter((g) => g.kind === 'pillar')
+      .sort(
+        (a, b) => disciplineRank(a.discipline) - disciplineRank(b.discipline) || compareGoals(a, b),
+      ),
+  );
 
   // "6 pillars · 18 objectives · 65 key results · 204 actions"
   const counts = computed(() =>
