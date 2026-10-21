@@ -7,14 +7,13 @@
     <ul class="border-rule border-t">
       <li v-for="(task, i) in tasks" :key="i" class="border-rule border-b">
         <label
-          class="flex items-start gap-3 px-1 py-2.5 text-sm"
-          :class="editable ? 'hover:bg-ink/[0.03] cursor-pointer' : ''"
+          class="hover:bg-ink/[0.03] flex cursor-pointer items-start gap-3 px-1 py-2.5 text-sm"
         >
           <input
             type="checkbox"
             class="checkbox-input mt-0.5"
             :checked="task.done"
-            :disabled="!editable || saving"
+            :disabled="saving"
             @change="toggle(i)"
           />
           <span class="flex-1" :class="task.done ? 'text-ink-2 line-through' : 'text-ink'">
@@ -24,9 +23,6 @@
         </label>
       </li>
     </ul>
-    <p v-if="!editable" class="field-hint mt-2">
-      Owners and contributors tick tasks off; progress follows.
-    </p>
     <p v-if="error" class="field-error" role="alert">Couldn't save: {{ error }}</p>
   </section>
 </template>
@@ -37,7 +33,7 @@
   import type { Goal } from '@/types/goal';
   import { errorMessage } from '@/utils/errors';
 
-  const props = defineProps<{ goal: Goal; editable: boolean }>();
+  const props = defineProps<{ goal: Goal }>();
 
   const tasks = computed(() => props.goal.tasks);
   const doneCount = computed(() => tasks.value.filter((t) => t.done).length);

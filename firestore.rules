@@ -7,11 +7,9 @@ service cloud.firestore {
         && request.auth.token.email_verified
         && request.auth.token.email.matches('.*@company[.]com$');   // TODO(domain): real company domain
     }
-    function admin() { return member() && request.auth.token.admin == true; }
     function goalPath(id) { return /databases/$(db)/documents/goals/$(id); }
     function goal(id) { return get(goalPath(id)).data; }
     function userExists(uid) { return exists(/databases/$(db)/documents/users/$(uid)); }
-    function editor(g) { return admin() || request.auth.uid in g.ownerIds || request.auth.uid in g.contributorIds; }
     // Keep in sync with TEAMS in src/utils/hierarchy.ts and the Team type.
     function teamsOk(ts) {
       return ts is list && ts.size() <= 7 && ts.toSet().size() == ts.size()
@@ -111,8 +109,7 @@ service cloud.firestore {
       return d.kind != 'pillar'
         && validParent(d)
         && d.parentId != goalId
-        && !(goalId in goal(d.parentId).ancestorIds)
-        && (admin() || (d.kind in ['key_result','action'] && editor(goal(d.parentId))));
+        && !(goalId in goal(d.parentId).ancestorIds);
     }
 
     function roadmapKeys() { return ['slug','cycle','title','description','ownerIds']; }
@@ -151,31 +148,27 @@ service cloud.firestore {
 
     match /goals/{goalId} {
       allow read: if member();
-      // GOAL-2: admins create anything; owners/contributors add key results and actions under their goals.
+      // GOAL-2: a shared team roadmap: every member can add, edit and move anything.
       allow create: if member()
         && validGoal(request.resource.data)
         && validCreate(request.resource.data)
-        && validParent(request.resource.data)
-        && (admin()
-            || (request.resource.data.kind in ['key_result','action']
-                && editor(goal(request.resource.data.parentId))));
+        && validParent(request.resource.data);
       allow update: if member()
-        && editor(resource.data)
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(serverKeys())
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(immutableKeys())
         && validGoal(request.resource.data)
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['parentId','ancestorIds'])
             || validMove(goalId, request.resource.data));
-      // GOAL-10: admins remove mistakes: nothing below it and no update ever applied.
+      // GOAL-10: any member removes a mistake: nothing below it and no update ever applied.
       // Real work that stops is cancelled instead (GOAL-7) and kept.
       // ponytail: childCount lags a new child by a trigger run; a race can orphan that child,
       // which the tree then shows at the root.
-      allow delete: if admin() && resource.data.childCount == 0 && resource.data.lastUpdateAt == null;
+      allow delete: if member() && resource.data.childCount == 0 && resource.data.lastUpdateAt == null;
 
-      // UPD-1: editors post updates; this is the only way a goal's status changes (GOAL-4).
+      // UPD-1: any member posts updates; this is the only way a goal's status changes (GOAL-4).
       match /updates/{updateId} {
         allow read: if member();
-        allow create: if member() && editor(goal(goalId))
+        allow create: if member()
           && request.resource.data.keys().hasAll(updateKeys())
           && request.resource.data.keys().hasOnly(updateKeys())
           && request.resource.data.authorId == request.auth.uid
@@ -213,8 +206,8 @@ service cloud.firestore {
     // Roadmaps: the team's own plans, outside the goal tree; strategy items join one through roadmapId.
     match /roadmaps/{roadmapId} {
       allow read: if member();
-      allow create: if admin() && validRoadmap(request.resource.data);
-      allow update: if (admin() || (member() && request.auth.uid in resource.data.ownerIds))
+      allow create: if member() && validRoadmap(request.resource.data);
+      allow update: if member()
         && validRoadmap(request.resource.data)
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['slug','cycle']);
       allow delete: if false;

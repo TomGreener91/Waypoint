@@ -45,7 +45,7 @@ The Firebase CLI is a dev dependency. Use `npx firebase …` (or the npm scripts
 ```sh
 npm run emulators                              # terminal 1
 npm run seed -- seed/strategy-2027.yaml        # terminal 2: sample 2027 tree + 4 fake accounts
-npm run set-admin -- head.of.dev@company.com   # make one of them an admin
+npm run set-admin -- head.of.dev@company.com   # optional: the admin claim gates nothing today
 npm run dev                                    # then open http://localhost:26353
 ```
 
@@ -80,13 +80,9 @@ Or click **Sign in with Google**. The emulator's popup lists existing fake accou
 
 Security Rules only let in verified emails on the company domain. Anyone else sees **Access denied** (AUTH-2): try **Add new account** with a `@gmail.com` address.
 
-What each account can do:
+Everyone signed in on the domain can do everything: add, edit, move, tick tasks, post updates, and delete mistakes (items with nothing below them and no updates). Owners show who is accountable; they don't restrict anyone.
 
-- **Admin**: create pillars and objectives, and edit anything.
-- **Owner or contributor of a goal**: edit it, tick its tasks, and add key results or actions under it.
-- **Everyone else on the domain**: read everything.
-
-### Making a user an admin
+### The admin claim (not used today)
 
 `npm run set-admin -- someone@company.com`, or in the Emulator UI:
 

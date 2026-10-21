@@ -1,5 +1,5 @@
 <template>
-  <section class="page max-w-4xl">
+  <section class="page max-w-6xl">
     <header class="page-head">
       <div>
         <h1>Needs attention</h1>

@@ -252,9 +252,10 @@ describe('goal create (GOAL-1, GOAL-2, GOAL-5)', () => {
     );
   });
 
-  it('stops members creating pillars or objectives', async () => {
-    await assertFails(setDoc(doc(bob(), 'goals', 'Pnew'), newGoal()));
-    await assertFails(
+  it('lets any member create pillars and objectives; outsiders never', async () => {
+    await assertSucceeds(setDoc(doc(bob(), 'goals', 'Pnew'), newGoal()));
+    await assertFails(setDoc(doc(eve(), 'goals', 'Pnew2'), newGoal()));
+    await assertSucceeds(
       setDoc(
         doc(bob(), 'goals', 'Onew'),
         newGoal({ kind: 'objective', parentId: 'P', ancestorIds: ['P'] }),
@@ -284,8 +285,8 @@ describe('goal create (GOAL-1, GOAL-2, GOAL-5)', () => {
     );
   });
 
-  it("stops members adding children under goals they don't edit", async () => {
-    await assertFails(setDoc(doc(dave(), 'goals', 'Knew'), objectiveChild()));
+  it('lets any member add children anywhere', async () => {
+    await assertSucceeds(setDoc(doc(dave(), 'goals', 'Knew'), objectiveChild()));
   });
 
   it('enforces allowed parent kinds and ancestors', async () => {
@@ -402,8 +403,9 @@ describe('goal update and delete (GOAL-4, ROLL-3)', () => {
     );
   });
 
-  it('stops other members editing', async () => {
-    await assertFails(updateDoc(doc(dave(), 'goals', 'O'), { title: 'Mine now' }));
+  it('lets any member edit; outsiders never', async () => {
+    await assertSucceeds(updateDoc(doc(dave(), 'goals', 'O'), { title: 'Shared' }));
+    await assertFails(updateDoc(doc(eve(), 'goals', 'O'), { title: 'Mine now' }));
   });
 
   it('never lets clients write server fields', async () => {
@@ -425,16 +427,16 @@ describe('goal update and delete (GOAL-4, ROLL-3)', () => {
     await assertFails(updateDoc(doc(bob(), 'goals', 'O'), { ownerIds: ['bob', 'nobody'] }));
   });
 
-  it('lets only admins delete, and only goals with nothing below and no updates', async () => {
+  it('lets members delete only goals with nothing below and no updates', async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       const db = ctx.firestore() as unknown as Firestore;
       await updateDoc(doc(db, 'goals', 'K'), { childCount: 1 });
       await updateDoc(doc(db, 'goals', 'O2'), { lastUpdateAt: Timestamp.now() });
     });
-    await assertFails(deleteDoc(doc(bob(), 'goals', 'I'))); // its owner, but not an admin
-    await assertFails(deleteDoc(doc(admin(), 'goals', 'K'))); // has a child
-    await assertFails(deleteDoc(doc(admin(), 'goals', 'O2'))); // has had an update
-    await assertSucceeds(deleteDoc(doc(admin(), 'goals', 'I')));
+    await assertFails(deleteDoc(doc(eve(), 'goals', 'I'))); // not a member
+    await assertFails(deleteDoc(doc(dave(), 'goals', 'K'))); // has a child
+    await assertFails(deleteDoc(doc(dave(), 'goals', 'O2'))); // has had an update
+    await assertSucceeds(deleteDoc(doc(dave(), 'goals', 'I')));
   });
 
   it("doesn't let clients set childCount", async () => {
@@ -449,19 +451,15 @@ describe('move (GOAL-7)', () => {
     );
   });
 
-  it("stops moves under goals you don't edit, unless you're an admin", async () => {
+  it('lets any member move items under any valid parent', async () => {
     const toO2 = { parentId: 'O2', ancestorIds: ['P', 'O2'] };
-    await assertFails(updateDoc(doc(bob(), 'goals', 'I'), toO2));
-    await assertSucceeds(updateDoc(doc(admin(), 'goals', 'I'), toO2));
+    await assertSucceeds(updateDoc(doc(bob(), 'goals', 'I'), toO2));
   });
 
-  it('lets only admins move objectives, and never pillars', async () => {
+  it('moves objectives between pillars, but never pillars', async () => {
     const toP2 = { parentId: 'P2', ancestorIds: ['P2'] };
-    await assertFails(updateDoc(doc(bob(), 'goals', 'O'), toP2));
-    await assertSucceeds(updateDoc(doc(admin(), 'goals', 'O'), toP2));
-    await assertFails(
-      updateDoc(doc(admin(), 'goals', 'P'), { parentId: 'P2', ancestorIds: ['P2'] }),
-    );
+    await assertSucceeds(updateDoc(doc(bob(), 'goals', 'O'), toP2));
+    await assertFails(updateDoc(doc(bob(), 'goals', 'P'), { parentId: 'P2', ancestorIds: ['P2'] }));
   });
 
   it('enforces parent kinds and correct ancestors', async () => {
@@ -481,8 +479,8 @@ describe('updates (UPD-1, UPD-4)', () => {
     await assertSucceeds(post(admin(), 'O', update({ authorId: 'alice' })));
   });
 
-  it('stops other members and outsiders posting', async () => {
-    await assertFails(post(dave(), 'O', update({ authorId: 'dave' })));
+  it('lets any member post, but not outsiders', async () => {
+    await assertSucceeds(post(dave(), 'O', update({ authorId: 'dave' })));
     await assertFails(post(eve(), 'O', update({ authorId: 'eve' })));
   });
 
@@ -558,12 +556,13 @@ describe('actions, tasks and roadmaps', () => {
       ...over,
     });
 
-  it('lets key result editors add actions, under a key result or an objective', async () => {
+  it('lets members add actions, under a key result or an objective', async () => {
     await assertSucceeds(setDoc(doc(bob(), 'goals', 'A1'), action()));
     await assertSucceeds(
       setDoc(doc(carol(), 'goals', 'A2'), action({ parentId: 'O', ancestorIds: ['P', 'O'] })),
     );
-    await assertFails(setDoc(doc(dave(), 'goals', 'A3'), action()));
+    await assertSucceeds(setDoc(doc(dave(), 'goals', 'A3'), action()));
+    await assertFails(setDoc(doc(eve(), 'goals', 'A4'), action()));
   });
 
   it('keeps actions out of pillars and key results out of key results', async () => {
@@ -578,10 +577,11 @@ describe('actions, tasks and roadmaps', () => {
     );
   });
 
-  it('lets editors tick tasks, capped at 30', async () => {
+  it('lets members tick tasks, capped at 30', async () => {
     const task = { title: 'Upgrade dependencies', due: '2027-01', done: true };
     await assertSucceeds(updateDoc(doc(carol(), 'goals', 'O'), { tasks: [task] }));
-    await assertFails(updateDoc(doc(dave(), 'goals', 'O'), { tasks: [task] }));
+    await assertSucceeds(updateDoc(doc(dave(), 'goals', 'O'), { tasks: [task] }));
+    await assertFails(updateDoc(doc(eve(), 'goals', 'O'), { tasks: [task] }));
     await assertFails(
       updateDoc(doc(bob(), 'goals', 'O'), { tasks: Array.from({ length: 31 }, () => task) }),
     );
@@ -603,17 +603,18 @@ describe('roadmaps', () => {
     await assertFails(getDoc(doc(eve(), 'roadmaps', 'RM')));
   });
 
-  it('lets only admins create, with valid fields and owners', async () => {
-    await assertSucceeds(setDoc(doc(admin(), 'roadmaps', 'RM2'), roadmap({ slug: 'two' })));
-    await assertFails(setDoc(doc(carol(), 'roadmaps', 'RM3'), roadmap({ slug: 'three' })));
+  it('lets any member create, with valid fields and owners', async () => {
+    await assertSucceeds(setDoc(doc(carol(), 'roadmaps', 'RM2'), roadmap({ slug: 'two' })));
+    await assertFails(setDoc(doc(eve(), 'roadmaps', 'RM3'), roadmap({ slug: 'three' })));
     await assertFails(setDoc(doc(admin(), 'roadmaps', 'RM4'), roadmap({ ownerIds: [] })));
     await assertFails(setDoc(doc(admin(), 'roadmaps', 'RM5'), roadmap({ title: '' })));
   });
 
-  it('lets owners and admins edit, but not slug or cycle; never delete', async () => {
+  it('lets any member edit, but not slug or cycle; never delete', async () => {
     await assertSucceeds(updateDoc(doc(carol(), 'roadmaps', 'RM'), { description: 'x' }));
     await assertSucceeds(updateDoc(doc(admin(), 'roadmaps', 'RM'), { title: 'Renamed' }));
-    await assertFails(updateDoc(doc(dave(), 'roadmaps', 'RM'), { description: 'y' }));
+    await assertSucceeds(updateDoc(doc(dave(), 'roadmaps', 'RM'), { description: 'y' }));
+    await assertFails(updateDoc(doc(eve(), 'roadmaps', 'RM'), { description: 'z' }));
     await assertFails(updateDoc(doc(carol(), 'roadmaps', 'RM'), { stages: [] }));
     await assertFails(updateDoc(doc(carol(), 'roadmaps', 'RM'), { slug: 'other' }));
     await assertFails(deleteDoc(doc(admin(), 'roadmaps', 'RM')));

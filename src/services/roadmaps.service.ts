@@ -35,7 +35,7 @@ const slugify = (title: string) =>
     .replace(/^-|-$/g, '')
     .slice(0, 50);
 
-/** Creates a roadmap (admins). */
+/** Creates a roadmap. */
 export async function createRoadmap(cycle: string, fields: RoadmapEditable): Promise<string> {
   const ref = await addDoc(roadmaps, {
     ...fields,
@@ -45,7 +45,7 @@ export async function createRoadmap(cycle: string, fields: RoadmapEditable): Pro
   return ref.id;
 }
 
-/** Saves a roadmap's title, description and owners (admins and its owners). */
+/** Saves a roadmap's title, description and owners. */
 export function updateRoadmap(id: string, fields: RoadmapEditable): Promise<void> {
   return updateDoc(doc(roadmaps, id), { ...fields });
 }

@@ -9,7 +9,7 @@
 
     <header class="border-rule bg-paper/95 sticky top-0 z-40 border-b backdrop-blur-sm">
       <nav
-        class="mx-auto flex h-14 max-w-6xl items-stretch justify-between gap-4 px-4 sm:px-6"
+        class="mx-auto flex h-14 max-w-[88rem] items-stretch justify-between gap-4 px-4 sm:px-6 lg:px-10"
         aria-label="Main"
       >
         <div class="flex min-w-0 items-stretch gap-4 sm:gap-8">

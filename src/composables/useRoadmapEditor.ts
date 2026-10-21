@@ -7,22 +7,20 @@ import { DEFAULT_CYCLE } from '@/stores/goals.store';
 import { useRoadmapsStore } from '@/stores/roadmaps.store';
 import { errorMessage } from '@/utils/errors';
 
-/** Drives RoadmapEditView: new roadmap (admins) or edit (admins and its owners). */
+/** Drives RoadmapEditView: new roadmap or edit (any member). */
 export function useRoadmapEditor() {
   const route = useRoute();
   const router = useRouter();
   const roadmapsStore = useRoadmapsStore();
   const { loaded } = storeToRefs(roadmapsStore);
-  const { uid, isAdmin } = storeToRefs(useAuthStore());
+  const { uid } = storeToRefs(useAuthStore());
 
   const existing = computed(() =>
     typeof route.params.id === 'string' ? roadmapsStore.byId.get(route.params.id) : undefined,
   );
   const problem = computed(() => {
-    if (route.name === 'roadmap-new') return isAdmin.value ? null : 'Only admins can add roadmaps.';
-    if (!existing.value) return 'That roadmap doesn’t exist.';
-    const owner = uid.value !== null && existing.value.ownerIds.includes(uid.value);
-    return isAdmin.value || owner ? null : 'Only its owners or an admin can edit this roadmap.';
+    if (route.name === 'roadmap-new' || existing.value) return null;
+    return 'That roadmap doesn’t exist.';
   });
 
   const title = ref('');

@@ -1,5 +1,5 @@
 <template>
-  <section class="page max-w-3xl">
+  <section class="page max-w-4xl">
     <header class="page-head">
       <div class="flex items-center gap-4">
         <UserAvatar :user="profile" size="md" decorative />
@@ -7,7 +7,6 @@
           <h1 class="text-2xl md:text-3xl">{{ profile?.name ?? 'Profile' }}</h1>
           <p class="text-ink-2 mt-1 flex items-center gap-2 text-sm">
             {{ profile?.email }}
-            <span v-if="isAdmin" class="tag">Admin</span>
           </p>
         </div>
       </div>
@@ -50,7 +49,7 @@
   import { TEAM_LABELS, TEAMS } from '@/utils/hierarchy';
 
   const authStore = useAuthStore();
-  const { profile, isAdmin } = storeToRefs(authStore);
+  const { profile } = storeToRefs(authStore);
 
   const teams = ref<Team[]>([...(profile.value?.teams ?? [])]);
   const sorted = (list: Team[]) => TEAMS.filter((t) => list.includes(t)).join();

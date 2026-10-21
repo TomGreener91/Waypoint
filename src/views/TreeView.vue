@@ -29,13 +29,7 @@
 
     <div v-else-if="loaded && goals.length === 0" class="empty-state">
       <h2 class="text-ink">No strategy for {{ cycle }} yet</h2>
-      <p class="mt-2">
-        {{
-          isAdmin
-            ? 'Add the first pillar, or load the strategy with npm run seed.'
-            : 'An admin needs to add the strategy first.'
-        }}
-      </p>
+      <p class="mt-2">Add the first pillar, or load the strategy with npm run seed.</p>
     </div>
 
     <template v-else-if="loaded">
@@ -81,7 +75,6 @@
               Open
             </RouterLink>
             <RouterLink
-              v-if="canEdit(activeGoal)"
               class="btn-quiet"
               :to="{ name: 'goal-edit', params: { id: activeGoal.id } }"
             >
@@ -146,18 +139,15 @@
 
 <script setup lang="ts">
   import { computed } from 'vue';
-  import { storeToRefs } from 'pinia';
   import AppIcon from '@/components/AppIcon.vue';
   import GoalFilters from '@/components/goal/GoalFilters.vue';
   import GoalNode from '@/components/goal/GoalNode.vue';
   import PillarOverview from '@/components/goal/PillarOverview.vue';
   import { useGoalPermissions } from '@/composables/useGoalPermissions';
   import { useStrategyTree } from '@/composables/useStrategyTree';
-  import { useAuthStore } from '@/stores/auth.store';
   import { compareGoals, KIND_LABELS, LEVELS } from '@/utils/hierarchy';
 
-  const { isAdmin } = storeToRefs(useAuthStore());
-  const { canEdit, creatableKinds } = useGoalPermissions();
+  const { creatableKinds } = useGoalPermissions();
   const {
     goals,
     cycle,

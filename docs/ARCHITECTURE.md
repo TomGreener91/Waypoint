@@ -161,10 +161,10 @@ export const metricProgress = (m: Metric): number =>
 
 - **Members** (verified email on the company domain) read everything; nobody else reads anything (AUTH-2).
 - **Users** create and edit only their own profile; only `name`, `photoURL` and `teams` change after creation (AUTH-3).
-- **Goals**: admins create pillars and objectives; owners and contributors add key results and actions under goals they edit (GOAL-2). Shape, parent kinds, types, owners (who must exist), teams, tasks and the roadmap (which must exist) are validated (GOAL-1, GOAL-3, GOAL-5, GOAL-9, ROAD-2). Server fields start at fixed defaults and are never client-written afterwards (ROLL-3). `slug`, `cycle` and `kind` are fixed; moves follow the create rules under the new parent (GOAL-7). Only admins delete, and only a goal with `childCount == 0` and no applied update (GOAL-10).
-- **Updates**: editors post; status and value are fixed once posted; the author can reword for 24h; never deleted (UPD-1, UPD-4).
+- **Goals**: any member creates, edits and moves anything (GOAL-2); the rules check shape and structure, not who. Shape, parent kinds, types, owners (who must exist), teams, tasks and the roadmap (which must exist) are validated (GOAL-1, GOAL-3, GOAL-5, GOAL-9, ROAD-2). Server fields start at fixed defaults and are never client-written afterwards (ROLL-3). `slug`, `cycle` and `kind` are fixed; moves follow the create rules under the new parent (GOAL-7). Any member deletes, but only a goal with `childCount == 0` and no applied update (GOAL-10).
+- **Updates**: any member posts; status and value are fixed once posted; the author can reword for 24h; never deleted (UPD-1, UPD-4).
 - **Comments**: any member comments on an existing update; authors can delete their own within 24h; no edits (COM-1).
-- **Roadmaps**: admins create; admins and the roadmap's owners edit; never deleted, because goals point at them (ROAD-1).
+- **Roadmaps**: any member creates and edits; never deleted, because goals point at them (ROAD-1).
 - Everything else is denied.
 
 ## Frontend structure
@@ -233,6 +233,7 @@ The template's CSP blocks Firebase. Add:
 | 8   | Levels defined in one config (`LEVELS`)     | Deeper or differently classified levels are a config change | Levels need per-team or per-cycle variations       |
 | 9   | Tasks are a checklist, not a level          | Steps inside an action don't need owners, status or updates | Tasks need their own owners or history             |
 | 10  | Self-hosted fonts (`@fontsource`)           | A crafted look without a CDN; the CSP allows only `'self'`  | Bundle size matters more than the type             |
+| 11  | Everyone edits everything                   | A shared team roadmap; ownership is a label, not a lock     | Mistakes or vandalism need an audit trail (HIST-1) |
 
 ## Visual language
 

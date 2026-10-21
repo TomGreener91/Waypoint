@@ -8,7 +8,7 @@
           form; its Due quarter decides the column, so progress on the tree moves the route along.
         </p>
       </div>
-      <RouterLink v-if="isAdmin" class="btn-action" :to="{ name: 'roadmap-new' }">
+      <RouterLink class="btn-action" :to="{ name: 'roadmap-new' }">
         <AppIcon name="plus" /> New roadmap
       </RouterLink>
     </header>
@@ -16,7 +16,7 @@
     <p v-if="error" class="alert-error mb-4" role="alert">Couldn't load roadmaps: {{ error }}</p>
     <div v-if="!loaded" class="text-ink-2" aria-busy="true">Loading…</div>
     <p v-else-if="!roadmaps.length" class="empty-state">
-      No roadmaps yet.{{ isAdmin ? ' Add one, or load them with npm run seed.' : '' }}
+      No roadmaps yet. Add one, or load them with npm run seed.
     </p>
 
     <template v-else>
@@ -51,11 +51,7 @@
                 {{ itemsOf(r.id).length }} item{{ itemsOf(r.id).length === 1 ? '' : 's' }}
               </p>
             </div>
-            <RouterLink
-              v-if="canEditRoadmap(r)"
-              class="btn-quiet"
-              :to="{ name: 'roadmap-edit', params: { id: r.id } }"
-            >
+            <RouterLink class="btn-quiet" :to="{ name: 'roadmap-edit', params: { id: r.id } }">
               <AppIcon name="pencil" /> Edit<span class="sr-only"> {{ r.title }}</span>
             </RouterLink>
           </div>
@@ -105,22 +101,17 @@
   import { storeToRefs } from 'pinia';
   import AppIcon from '@/components/AppIcon.vue';
   import StatusChip from '@/components/goal/StatusChip.vue';
-  import { useAuthStore } from '@/stores/auth.store';
   import { useGoalsStore } from '@/stores/goals.store';
   import { useRoadmapsStore } from '@/stores/roadmaps.store';
   import { useUsersStore } from '@/stores/users.store';
-  import type { Goal, Roadmap } from '@/types/goal';
+  import type { Goal } from '@/types/goal';
   import { compareGoals, QUARTERS, quarterLabel, TYPE_LABELS } from '@/utils/hierarchy';
 
   const goalsStore = useGoalsStore();
   const { goals, cycle } = storeToRefs(goalsStore);
   const { sorted: roadmaps, loaded, error } = storeToRefs(useRoadmapsStore());
   const { byId: usersById } = storeToRefs(useUsersStore());
-  const { uid, isAdmin } = storeToRefs(useAuthStore());
   onMounted(() => goalsStore.start());
-
-  const canEditRoadmap = (r: Roadmap) =>
-    isAdmin.value || (uid.value !== null && r.ownerIds.includes(uid.value));
 
   // Items on each roadmap, in outline order; cancelled ones drop out.
   const byRoadmap = computed(() => {

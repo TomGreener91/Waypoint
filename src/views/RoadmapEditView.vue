@@ -1,5 +1,5 @@
 <template>
-  <section class="page max-w-4xl">
+  <section class="page max-w-5xl">
     <RouterLink :to="{ name: 'roadmaps' }" class="back-link">
       <AppIcon name="arrow-left" :size="14" /> Roadmaps
     </RouterLink>

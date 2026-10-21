@@ -18,7 +18,7 @@ export function useGoalEditor() {
   const goalsStore = useGoalsStore();
   const { goals, byId, cycle, loaded } = storeToRefs(goalsStore);
   const { uid, profile } = storeToRefs(useAuthStore());
-  const { canEdit, creatableKinds } = useGoalPermissions();
+  const { creatableKinds } = useGoalPermissions();
 
   const saving = ref(false);
   const saveError = ref<string | null>(null);
@@ -37,10 +37,7 @@ export function useGoalEditor() {
 
   const problem = computed(() => {
     if (route.name === 'goal-edit') {
-      if (!goal.value) return 'That goal doesn’t exist.';
-      return canEdit(goal.value)
-        ? null
-        : 'Only the owner, contributors or an admin can edit this goal.';
+      return goal.value ? null : 'That goal doesn’t exist.';
     }
     if (parentId.value && !parent.value) return 'The parent goal doesn’t exist.';
     if (!kind.value || !creatableKinds(parent.value ?? null).includes(kind.value)) {

@@ -22,7 +22,7 @@ A lightweight internal web app that turns the yearly strategy into **structured,
 
 | Persona                               | Needs                                                                                               |
 | ------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| **Head of Dev/UX (admin)**            | Define pillars and objectives, see the whole picture, spot risk early, run quarterly/yearly reviews |
+| **Head of Dev/UX**                    | Define pillars and objectives, see the whole picture, spot risk early, run quarterly/yearly reviews |
 | **Goal owner** (lead/senior)          | Post short regular updates, link work, keep KRs current with minimal effort                         |
 | **Team member**                       | Understand what matters this year and how their work contributes                                    |
 | **Stakeholder** (product, leadership) | Check where the goals they care about stand, in one place, whenever they need to                    |
@@ -73,7 +73,7 @@ A lightweight internal web app that turns the yearly strategy into **structured,
 - Hosted on **Firebase** (Hosting, Auth, Firestore, Functions); Blaze plan required to deploy Cloud Functions.
 - Built from the team Vue 3 + TS + Vite + Pinia + Tailwind template.
 - User count is small (under 100), so cost and scale are not drivers; simplicity and maintainability are.
-- All company users can read everything; editing is restricted.
+- All company users can read and edit everything: it is a shared team roadmap. Owners are a label for who is accountable, not a lock.
 
 ## 7. Risks
 
@@ -87,6 +87,5 @@ A lightweight internal web app that turns the yearly strategy into **structured,
 ## 8. Open questions
 
 - Company email domain(s) to allow?
-- Who besides the Heads of Dev/UX should be admin?
 - Default update cadence: actions once by their due quarter, project key results fortnightly, the rest roll up. Right for the team?
 - Owners for every action and key result (seeded as "Unassigned" until the review, decision 1).

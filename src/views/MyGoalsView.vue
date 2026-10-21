@@ -1,5 +1,5 @@
 <template>
-  <section class="page max-w-4xl">
+  <section class="page max-w-6xl">
     <header class="page-head">
       <div>
         <h1>My goals</h1>
@@ -18,8 +18,8 @@
     <p v-if="error" class="alert-error mb-4" role="alert">Couldn't load goals: {{ error }}</p>
     <div v-if="!loaded" class="text-ink-2" aria-busy="true">Loading…</div>
     <p v-else-if="mine.length === 0" class="empty-state">
-      You don't own or contribute to anything in {{ cycle }} yet. Ask an admin or a goal's owner to
-      add you.
+      You don't own or contribute to anything in {{ cycle }} yet. Add yourself as an owner or
+      contributor from any item's edit form.
     </p>
     <ul v-else class="border-rule border-t">
       <GoalListItem

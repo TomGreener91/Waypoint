@@ -26,7 +26,7 @@
       <header
         class="border-rule mt-5 flex flex-col gap-x-8 gap-y-5 border-b pb-6 lg:flex-row lg:items-start lg:justify-between"
       >
-        <div class="max-w-3xl min-w-0 flex-1">
+        <div class="max-w-4xl min-w-0 flex-1">
           <p class="flex flex-wrap items-center gap-2">
             <span class="tag">{{ KIND_LABELS[goal.kind] }}</span>
             <span v-if="goal.type" class="tag">
@@ -63,7 +63,7 @@
             </span>
           </div>
         </div>
-        <div v-if="editable" class="flex shrink-0 flex-wrap gap-2 lg:max-w-sm lg:justify-end">
+        <div class="flex shrink-0 flex-wrap gap-2 lg:max-w-sm lg:justify-end">
           <button type="button" class="btn-action" @click="panel = { type: 'update' }">
             <AppIcon name="plus" /> Post update
           </button>
@@ -90,7 +90,7 @@
             v-if="deletable"
             type="button"
             class="btn-quiet text-status-bad"
-            title="Only for mistakes: nothing below it and no updates yet"
+            title="For mistakes: only when nothing is below it and it has no updates"
             @click="remove"
           >
             <AppIcon name="x" /> Delete
@@ -152,7 +152,7 @@
             <p class="text-ink max-w-prose whitespace-pre-line">{{ goal.description }}</p>
           </section>
 
-          <GoalTaskList v-if="goal.tasks.length" :goal="goal" :editable="editable" />
+          <GoalTaskList v-if="goal.tasks.length" :goal="goal" />
 
           <section v-if="goal.metric" aria-labelledby="metric-heading">
             <h2 id="metric-heading" class="section-title">Measure</h2>
@@ -273,7 +273,6 @@
     owners,
     contributors,
     links,
-    editable,
     targets,
     roadmap,
     shownProgress,

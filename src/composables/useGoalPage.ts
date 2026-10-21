@@ -4,7 +4,6 @@ import { useRoute, useRouter } from 'vue-router';
 import { useGoalActivity } from '@/composables/useGoalActivity';
 import { useGoalPermissions } from '@/composables/useGoalPermissions';
 import { deleteGoal } from '@/services/goals.service';
-import { useAuthStore } from '@/stores/auth.store';
 import { useGoalsStore } from '@/stores/goals.store';
 import { useRoadmapsStore } from '@/stores/roadmaps.store';
 import { useUsersStore } from '@/stores/users.store';
@@ -20,7 +19,7 @@ export function useGoalPage() {
   const goalsStore = useGoalsStore();
   const { goals, byId, loaded } = storeToRefs(goalsStore);
   const { byId: usersById } = storeToRefs(useUsersStore());
-  const { canEdit, moveTargets } = useGoalPermissions();
+  const { moveTargets } = useGoalPermissions();
 
   const goal = computed(() =>
     typeof route.params.id === 'string' ? byId.value.get(route.params.id) : undefined,
@@ -38,14 +37,11 @@ export function useGoalPage() {
   );
   // Only ever link out to http(s), whatever ended up in the data.
   const links = computed(() => goal.value?.links.filter((l) => isWebUrl(l.url)) ?? []);
-  const editable = computed(() => !!goal.value && canEdit(goal.value));
 
-  // GOAL-10: admins can delete a mistake: nothing below it and no update yet (rules enforce it).
+  // GOAL-10: anyone can delete a mistake: nothing below it and no update yet (rules enforce it).
   const router = useRouter();
-  const { isAdmin } = storeToRefs(useAuthStore());
   const deletable = computed(
     () =>
-      isAdmin.value &&
       !!goal.value &&
       goal.value.lastUpdateAt === null &&
       !goals.value.some((g) => g.parentId === goal.value?.id),
@@ -104,7 +100,6 @@ export function useGoalPage() {
     owners,
     contributors,
     links,
-    editable,
     targets,
     roadmap,
     shownProgress,
