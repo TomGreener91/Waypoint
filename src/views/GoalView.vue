@@ -84,6 +84,9 @@
           <RouterLink class="btn-quiet" :to="{ name: 'goal-edit', params: { id: goal.id } }">
             <AppIcon name="pencil" /> Edit
           </RouterLink>
+          <button type="button" class="btn-quiet" @click="startLinking">
+            <AppIcon name="link" /> Link
+          </button>
           <button
             v-if="targets.length"
             type="button"
@@ -166,6 +169,8 @@
             <p class="text-ink max-w-prose whitespace-pre-line">{{ goal.description }}</p>
           </section>
 
+          <GoalRelated :goal="goal" />
+
           <GoalTaskList v-if="goal.tasks.length" :goal="goal" />
 
           <section v-if="goal.metric" aria-labelledby="metric-heading">
@@ -219,8 +224,6 @@
               </li>
             </ul>
           </section>
-
-          <GoalRelated :goal="goal" />
 
           <section aria-labelledby="updates-heading">
             <h2 id="updates-heading" class="section-title">
@@ -329,6 +332,13 @@
     },
     { immediate: true },
   );
+
+  /** Jumps to the Related section and puts the cursor in its search. */
+  function startLinking(): void {
+    const input = document.getElementById('related-search');
+    input?.scrollIntoView({ block: 'center' });
+    input?.focus({ preventScroll: true });
+  }
 
   // Close any open panel when navigating between goals.
   watch(

@@ -33,8 +33,8 @@
 
   // Matches the owners in seed/strategy-2027.yaml (the seed creates them as Google accounts).
   const DEV_ACCOUNTS = [
-    { email: 'head.of.dev@company.com', name: 'Head Of Dev', note: 'owns pillars 1, 2, 5, 6' },
-    { email: 'head.of.ux@company.com', name: 'Head Of Ux', note: 'owns pillars 3 and 4' },
+    { email: 'head.of.dev@company.com', name: 'Head Of Dev', note: 'owns the Dev pillars' },
+    { email: 'head.of.ux@company.com', name: 'Head Of Ux', note: 'owns the UX pillars' },
     { email: 'dev.lead@company.com', name: 'Dev Lead', note: 'owns nothing yet' },
     { email: 'ux.lead@company.com', name: 'Ux Lead', note: 'owns nothing yet' },
     { email: 'outsider@gmail.com', name: 'Outsider', note: 'tests Access denied' },

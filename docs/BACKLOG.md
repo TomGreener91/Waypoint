@@ -72,14 +72,14 @@ Outcome: the team uses Waypoint as the source of truth for the 2027 strategy. No
 
 Outcome: Dev, UX, Vis (and any discipline added later) each run their own strategy in Waypoint, with related work linked across them.
 
-| Story                                                                     | Reqs   | Done                   |
-| ------------------------------------------------------------------------- | ------ | ---------------------- |
-| Disciplines collection, pillar discipline, numbering per discipline       | DISC-1 | ✓                      |
-| Home page of disciplines; each discipline under /d/:discipline; switcher  | DISC-2 | ✓                      |
-| Roadmaps belong to a discipline; items from any discipline can join       | ROAD-1 | ✓                      |
-| Related items across disciplines on the goal page and tree                | DISC-3 | ✓                      |
-| Split the joint 2027 document into Dev (pillars 1, 2, 5, 6) and UX (3, 4) | DISC-1 | ✓ (to check in review) |
-| Vis loads its own strategy                                                | DISC-1 | needs the Vis team     |
+| Story                                                                                                                          | Reqs           | Done                   |
+| ------------------------------------------------------------------------------------------------------------------------------ | -------------- | ---------------------- |
+| Disciplines collection, pillar discipline, numbering per discipline                                                            | DISC-1         | ✓                      |
+| Home page of disciplines; each discipline under /d/:discipline; switcher                                                       | DISC-2         | ✓                      |
+| Roadmaps belong to a discipline; items from any discipline can join                                                            | ROAD-1         | ✓                      |
+| Related items across disciplines on the goal page and tree                                                                     | DISC-3         | ✓                      |
+| Dev keeps the six pillars of the 2027 document; UX gets a drafted six-pillar strategy that mirrors them, with 17 related links | DISC-1, DISC-3 | ✓ (UX draft to review) |
+| Vis loads its own strategy                                                                                                     | DISC-1         | needs the Vis team     |
 
 ## M5+: Later
 

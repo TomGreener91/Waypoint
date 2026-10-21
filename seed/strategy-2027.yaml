@@ -4,8 +4,10 @@
 # quick wins) > action, with tasks as a checklist on an action. Owners are placeholders until the
 # review assigns them (decision 1): pillars go to the heads of Dev and UX, everything else to
 # unassigned@company.com. Effort is rough days for projects; size follows from it. An item
-# sits on at most one roadmap, in the column of its targetQuarter. The order of each list is the
-# outline order; the app numbers items from it (2.3.1.4 = 4th action of key result 2.3.1).
+# sits on at most one roadmap, in the column of its targetQuarter. Dev holds the strategy document's
+# six pillars; UX has a drafted strategy of its own that mirrors them, linked where they cross
+# over. The order of each list is the outline order; the app numbers items from it (2.3.1.4 is
+# the 4th action of key result 2.3.1).
 cycle: '2027'
 disciplines:
   - id: dev
@@ -1275,11 +1277,11 @@ goals:
       automation do the repeat work.
   - slug: p3
     kind: pillar
-    discipline: ux
+    discipline: dev
     title: Visible quality
     criteria: Every project has a quality scorecard the business can read
     owners:
-      - head.of.ux@company.com
+      - head.of.dev@company.com
     teams:
       - dev
       - ux
@@ -1572,11 +1574,11 @@ goals:
       the visual quality, so it is valued and protected.
   - slug: p4
     kind: pillar
-    discipline: ux
+    discipline: dev
     title: One delivery team
     criteria: Dev, UX, Vis and Creative run one process, from joint discovery to retro
     owners:
-      - head.of.ux@company.com
+      - head.of.dev@company.com
     teams:
       - dev
       - ux
@@ -2832,3 +2834,412 @@ goals:
       Use AI to write less code by hand and ship more polished, secure work faster, with the
       skills, guardrails and human review that make it safe. This pillar turns the practical-AI
       theme from 2026 into measured work.
+  - slug: ux-p1
+    kind: pillar
+    discipline: ux
+    title: Evidence-led design
+    criteria:
+      Every significant design decision on a complex project traces back to research or data the
+      business can see
+    description:
+      Decisions about what we build come from users and data, not opinion. Picks up decision
+      8 (Design with evidence) from the 2027 review.
+    owners:
+      - head.of.ux@company.com
+    teams:
+      - ux
+      - ui
+    children:
+      - slug: ux-o1-1
+        kind: objective
+        title: Research before we build
+        criteria:
+          Discovery research on 100% of complex projects from Q2; a findings library the business
+          can browse by Q4
+        owners:
+          - unassigned@company.com
+        children:
+          - slug: ux-k1-1-1
+            kind: key_result
+            type: practice
+            title: Discovery research on every complex project
+            criteria: Research plan and readout on 100% of complex projects from Q2 (baseline in Q1)
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+          - slug: ux-k1-1-2
+            kind: key_result
+            type: project
+            title: Research findings library live
+            criteria: Library with the first 15 findings, tagged by sector and platform
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q3
+            effortDays: 8
+      - slug: ux-o1-2
+        kind: objective
+        title: Measure what users actually do
+        criteria: Success measures and analytics agreed at kickoff on every web project by Q3
+        owners:
+          - unassigned@company.com
+        children:
+          - slug: ux-k1-2-1
+            kind: key_result
+            type: measure
+            title: Success measures set at kickoff
+            criteria: Measures template in the kickoff; used on 100% of new web projects from Q3
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q3
+          - slug: ux-k1-2-2
+            kind: key_result
+            type: quick_wins
+            title: Post-launch usage reviews
+            criteria: Usage review six weeks after launch on 3 projects, findings shared with the team
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+  - slug: ux-p2
+    kind: pillar
+    discipline: ux
+    title: One design system
+    criteria: Designers and developers build from the same components and tokens, in Figma and in code
+    description:
+      'The UX side of Build once, reuse: the design system lives in Figma and in code, and
+      they match.'
+    owners:
+      - head.of.ux@company.com
+    teams:
+      - ux
+      - ui
+    children:
+      - slug: ux-o2-1
+        kind: objective
+        title: Figma and code in step
+        criteria: Shared tokens and a Figma library that matches design system v2 by Q4
+        owners:
+          - unassigned@company.com
+        children:
+          - slug: ux-k2-1-1
+            kind: key_result
+            type: project
+            title: Design tokens agreed with Dev
+            criteria:
+              Colour, type, spacing and radius tokens in Figma, wired into the web starter (with Dev
+              2.1.3)
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q3
+            effortDays: 10
+            related:
+              - k2-1-3
+          - slug: ux-k2-1-2
+            kind: key_result
+            type: project
+            title: Figma library matches design system v2
+            criteria:
+              The 10 v2 components in Figma with usage notes, matching the coded versions (with Dev
+              2.1.4)
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+            effortDays: 15
+            related:
+              - k2-1-4
+      - slug: ux-o2-2
+        kind: objective
+        title: Patterns for real-time work
+        criteria: A UI kit for Unity and Unreal interfaces in use on 2 projects by Q4
+        owners:
+          - unassigned@company.com
+        children:
+          - slug: ux-k2-2-1
+            kind: key_result
+            type: project
+            title: Real-time UI kit
+            criteria:
+              Menus, HUD and spatial UI patterns for Unity and Unreal, used on 2 projects (with Dev
+              2.3.2)
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+            effortDays: 12
+            related:
+              - k2-3-2
+          - slug: ux-k2-2-2
+            kind: key_result
+            type: quick_wins
+            title: Patterns for immersive platforms
+            criteria: Igloo, VR and AR patterns with dos and don'ts, next to the "which platform when" guide
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q3
+            related:
+              - k1-3-1
+  - slug: ux-p3
+    kind: pillar
+    discipline: ux
+    title: Accessible by default
+    criteria: Accessibility is designed in from the first sketch, not fixed before launch
+    description:
+      'The UX side of Visible quality: accessibility starts in design and is tested with real
+      people.'
+    owners:
+      - head.of.ux@company.com
+    teams:
+      - ux
+      - ui
+    children:
+      - slug: ux-o3-1
+        kind: objective
+        title: Accessibility in every design
+        criteria: Accessibility notes on 100% of handoffs from Q2; no critical issues found after build
+        owners:
+          - unassigned@company.com
+        children:
+          - slug: ux-k3-1-1
+            kind: key_result
+            type: practice
+            title: Accessibility notes in every handoff
+            criteria: Annotation kit in Figma, used on 100% of handoffs from Q2
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q2
+            related:
+              - k3-2-3
+          - slug: ux-k3-1-2
+            kind: key_result
+            type: quick_wins
+            title: Spatial accessibility guidance for designers
+            criteria: Design guidance for Unity and Unreal interfaces (with Dev 3.2.2)
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q2
+            related:
+              - k3-2-2
+      - slug: ux-o3-2
+        kind: objective
+        title: Testing with real people
+        criteria: Two sessions with assistive-technology users by Q4, fixes closed
+        owners:
+          - unassigned@company.com
+        children:
+          - slug: ux-k3-2-1
+            kind: key_result
+            type: project
+            title: Assistive-technology sessions run
+            criteria: Two sessions run and reported; fixes closed (with Dev 3.2.5)
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+            effortDays: 6
+            related:
+              - k3-2-5
+          - slug: ux-k3-2-2
+            kind: key_result
+            type: measure
+            title: Accessibility on the quality scorecard
+            criteria: Accessibility line on the scorecard for every Beta project (with Dev 3.1.3)
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+            related:
+              - k3-1-3
+  - slug: ux-p4
+    kind: pillar
+    discipline: ux
+    title: One delivery team
+    criteria: UX, Dev and Vis share one way of working, so nothing is lost between design and build
+    description: 'The UX side of One delivery team: UX leads discovery and stays with the work until it ships.'
+    owners:
+      - head.of.ux@company.com
+    teams:
+      - ux
+      - ui
+    children:
+      - slug: ux-o4-1
+        kind: objective
+        title: Handoffs that hold
+        criteria:
+          Design QA on 100% of builds before Beta; rework from missed design intent halved by Q4
+          (baseline in Q1)
+        owners:
+          - unassigned@company.com
+        children:
+          - slug: ux-k4-1-1
+            kind: key_result
+            type: practice
+            title: Handoff spec and design QA in place
+            criteria: Handoff checklist and a design QA pass before Beta on every project (with Dev 4.2.3)
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q2
+            related:
+              - k4-2-3
+          - slug: ux-k4-1-2
+            kind: key_result
+            type: measure
+            title: Design rework measured
+            criteria: Baseline in Q1; rework from missed design intent halved by Q4
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+      - slug: ux-o4-2
+        kind: objective
+        title: UX stays through delivery
+        criteria: UX lead retained through Beta on 100% of projects
+        owners:
+          - unassigned@company.com
+        children:
+          - slug: ux-k4-2-1
+            kind: key_result
+            type: quick_wins
+            title: UX-cut protocol in use
+            criteria: Protocol signed off with Dev and Creative and used whenever UX is cut (with Dev 4.1.2)
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q2
+            related:
+              - k4-1-2
+          - slug: ux-k4-2-2
+            kind: key_result
+            type: practice
+            title: UX leads joint discovery
+            criteria: UX leads joint discovery with Dev and Vis on every complex project (with Dev 4.1.1)
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q2
+            related:
+              - k4-1-1
+  - slug: ux-p5
+    kind: pillar
+    discipline: ux
+    title: Craft and capability
+    criteria: Every designer can lead on web and real-time work, and the team learns from each other
+    description: 'The UX side of Capability and growth: no single point of failure in design skills.'
+    owners:
+      - head.of.ux@company.com
+    teams:
+      - ux
+      - ui
+    children:
+      - slug: ux-o5-1
+        kind: objective
+        title: Skills across web and real-time
+        criteria: Every designer has shipped on web and on one real-time platform by Q4
+        owners:
+          - unassigned@company.com
+        children:
+          - slug: ux-k5-1-1
+            kind: key_result
+            type: measure
+            title: UX skills matrix baselined and re-run
+            criteria: Baseline in Q1 alongside Dev's matrix; re-run in Q4 (with Dev 5.1.1)
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+            related:
+              - k5-1-1
+          - slug: ux-k5-1-2
+            kind: key_result
+            type: quick_wins
+            title: Real-time design training
+            criteria: 'Two sessions: designing for Unity and Unreal, and designing for XR'
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q3
+      - slug: ux-o5-2
+        kind: objective
+        title: Critique and sharing
+        criteria: Fortnightly design critique from Q1; one case study each quarter
+        owners:
+          - unassigned@company.com
+        children:
+          - slug: ux-k5-2-1
+            kind: key_result
+            type: practice
+            title: Fortnightly design critique
+            criteria: Critique held fortnightly from Q1, with Dev and Vis invited
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+          - slug: ux-k5-2-2
+            kind: key_result
+            type: practice
+            title: UX case studies for the pitch library
+            criteria: One UX case study each quarter in the pitch library (with Dev 1.1.1)
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+            related:
+              - k1-1-1
+  - slug: ux-p6
+    kind: pillar
+    discipline: ux
+    title: AI in the design process
+    criteria: AI speeds up research and design, with the same guardrails as development
+    description: 'The UX side of AI-enabled development: faster research and prototypes, safely.'
+    owners:
+      - head.of.ux@company.com
+    teams:
+      - ux
+      - ui
+    children:
+      - slug: ux-o6-1
+        kind: objective
+        title: AI-assisted research
+        criteria: Research synthesis time halved on 2 projects with no loss of quality
+        owners:
+          - unassigned@company.com
+        children:
+          - slug: ux-k6-1-1
+            kind: key_result
+            type: project
+            title: AI research routine in use
+            criteria:
+              Routine for transcripts, synthesis and citation checks used on 2 projects (with Dev 6.2.2;
+              backlog R5)
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q3
+            effortDays: 8
+            related:
+              - k6-2-2
+          - slug: ux-k6-1-2
+            kind: key_result
+            type: quick_wins
+            title: Consent and data rules for AI in research
+            criteria: Rules agreed in line with Dev's AI guidelines (with Dev 6.3.1)
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q1
+            related:
+              - k6-3-1
+      - slug: ux-o6-2
+        kind: objective
+        title: Faster prototypes
+        criteria: AI-assisted prototypes used on 2 pursuits, with time to first prototype measured
+        owners:
+          - unassigned@company.com
+        children:
+          - slug: ux-k6-2-1
+            kind: key_result
+            type: project
+            title: Rapid prototype method shared with Dev
+            criteria: Designers use the rapid prototype playbook on 2 pursuits (with Dev 6.2.1)
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q4
+            effortDays: 10
+            related:
+              - k6-2-1
+          - slug: ux-k6-2-2
+            kind: key_result
+            type: quick_wins
+            title: AI tools for design agreed
+            criteria: Approved AI tools for design and what client data may go in (with Dev 6.1.1)
+            owners:
+              - unassigned@company.com
+            targetQuarter: Q2
+            related:
+              - k6-1-1
