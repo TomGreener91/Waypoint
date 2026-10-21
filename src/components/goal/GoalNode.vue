@@ -58,7 +58,12 @@
       <span class="truncate" :class="[TITLE[goal.kind], dimmed ? 'text-ink-2' : 'text-ink']">
         {{ goal.title }}
       </span>
-      <span v-if="goal.type" class="tag hidden lg:inline-flex" aria-hidden="true">
+      <span
+        v-if="goal.type"
+        class="tag hidden lg:inline-flex"
+        aria-hidden="true"
+        :title="TYPE[goal.type].hint"
+      >
         {{ TYPE_LABELS[goal.type]
         }}<span v-if="goal.effortDays !== null" class="normal-case">· {{ goal.effortDays }}d</span>
       </span>
@@ -106,7 +111,7 @@
   import ProgressBar from '@/components/goal/ProgressBar.vue';
   import StatusChip from '@/components/goal/StatusChip.vue';
   import type { Goal, GoalKind, UserProfile } from '@/types/goal';
-  import { KIND_LABELS, LEVEL, sizeOf, STATUS_LABELS, TYPE_LABELS } from '@/utils/hierarchy';
+  import { KIND_LABELS, LEVEL, sizeOf, STATUS_LABELS, TYPE, TYPE_LABELS } from '@/utils/hierarchy';
 
   const props = defineProps<{
     goal: Goal;

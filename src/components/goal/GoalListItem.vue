@@ -8,7 +8,9 @@
       <span class="min-w-0">
         <span class="text-ink block group-hover:underline">{{ goal.title }}</span>
         <span class="text-ink-2 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-          <span class="tag">{{ goal.type ? TYPE_LABELS[goal.type] : KIND_LABELS[goal.kind] }}</span>
+          <span class="tag" :title="goal.type ? TYPE[goal.type].hint : undefined">{{
+            goal.type ? TYPE_LABELS[goal.type] : KIND_LABELS[goal.kind]
+          }}</span>
           <span v-if="note">{{ note }}</span>
           <span v-if="ownerNames">{{ ownerNames }}</span>
           <span v-if="goal.roadmapId" class="text-accent-ink inline-flex items-center gap-1">
@@ -34,7 +36,7 @@
   import StatusChip from '@/components/goal/StatusChip.vue';
   import type { Goal } from '@/types/goal';
   import { daysOverdue, dueText } from '@/utils/dates';
-  import { KIND_LABELS, TYPE_LABELS } from '@/utils/hierarchy';
+  import { KIND_LABELS, TYPE, TYPE_LABELS } from '@/utils/hierarchy';
 
   defineProps<{ goal: Goal; note?: string; ownerNames?: string }>();
 </script>

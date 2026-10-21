@@ -83,7 +83,9 @@
                     <span class="code text-xs">{{
                       g.progress === null ? '–' : `${Math.round(g.progress)}%`
                     }}</span>
-                    <span v-if="g.type" class="tag">{{ TYPE_LABELS[g.type] }}</span>
+                    <span v-if="g.type" class="tag" :title="TYPE[g.type].hint">{{
+                      TYPE_LABELS[g.type]
+                    }}</span>
                   </span>
                 </li>
               </ul>
@@ -105,7 +107,7 @@
   import { useRoadmapsStore } from '@/stores/roadmaps.store';
   import { useUsersStore } from '@/stores/users.store';
   import type { Goal } from '@/types/goal';
-  import { compareGoals, QUARTERS, quarterLabel, TYPE_LABELS } from '@/utils/hierarchy';
+  import { compareGoals, QUARTERS, quarterLabel, TYPE, TYPE_LABELS } from '@/utils/hierarchy';
 
   const goalsStore = useGoalsStore();
   const { goals, cycle } = storeToRefs(goalsStore);

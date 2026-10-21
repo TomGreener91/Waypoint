@@ -28,7 +28,7 @@
         </div>
       </div>
 
-      <div v-if="form.level.types.length" class="max-w-sm">
+      <div v-if="form.level.types.length" class="max-w-2xl">
         <label for="type" class="field-label">
           Type
           <span v-if="!form.level.typeRequired" class="text-ink-2 font-normal">(optional)</span>
@@ -36,19 +36,42 @@
         <select
           id="type"
           v-model="form.type.value"
-          class="field-input"
+          class="field-input max-w-sm"
           :aria-invalid="!!errors.type"
           :aria-describedby="errors.type ? 'type-error' : 'type-hint'"
         >
           <option :value="null" :disabled="form.level.typeRequired">
             {{ form.level.typeRequired ? 'Choose a type…' : 'No type' }}
           </option>
-          <option v-for="t in form.level.types" :key="t" :value="t">{{ TYPE_LABELS[t] }}</option>
+          <option v-for="t in form.level.types" :key="t" :value="t" :title="TYPE[t].hint">
+            {{ TYPE_LABELS[t] }}
+          </option>
         </select>
         <p v-if="errors.type" id="type-error" class="field-error">{{ errors.type }}</p>
         <p v-else id="type-hint" class="field-hint">
-          {{ form.type.value ? TYPE[form.type.value].hint : 'How this piece of work behaves.' }}
+          {{
+            form.type.value
+              ? TYPE[form.type.value].hint
+              : 'Pick the one that best describes the work.'
+          }}
         </p>
+        <details class="mt-2 text-sm">
+          <summary
+            class="text-ink-2 hover:text-ink cursor-pointer underline underline-offset-[3px]"
+          >
+            What do the types mean?
+          </summary>
+          <dl class="border-rule divide-rule mt-2 divide-y border-y">
+            <div
+              v-for="t in form.level.types"
+              :key="t"
+              class="grid gap-x-4 gap-y-0.5 py-2 sm:grid-cols-[9rem_minmax(0,1fr)]"
+            >
+              <dt class="text-ink font-medium">{{ TYPE_LABELS[t] }}</dt>
+              <dd class="text-ink-2">{{ TYPE[t].hint }}</dd>
+            </div>
+          </dl>
+        </details>
       </div>
 
       <div>

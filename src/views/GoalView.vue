@@ -29,7 +29,7 @@
         <div class="max-w-4xl min-w-0 flex-1">
           <p class="flex flex-wrap items-center gap-2">
             <span class="tag">{{ KIND_LABELS[goal.kind] }}</span>
-            <span v-if="goal.type" class="tag">
+            <span v-if="goal.type" class="tag" :title="TYPE[goal.type].hint">
               {{ TYPE_LABELS[goal.type]
               }}<span v-if="goal.effortDays !== null" class="normal-case">
                 · {{ goal.effortDays }} days, {{ sizeOf(goal.effortDays)?.toLowerCase() }}</span
@@ -184,9 +184,12 @@
                 >
                   <span v-if="c.code" class="code w-16 shrink-0">{{ c.code }}</span>
                   <span class="text-ink min-w-0 flex-1 group-hover:underline">{{ c.title }}</span>
-                  <span v-if="c.type" class="tag hidden sm:inline-flex">{{
-                    TYPE_LABELS[c.type]
-                  }}</span>
+                  <span
+                    v-if="c.type"
+                    class="tag hidden sm:inline-flex"
+                    :title="TYPE[c.type].hint"
+                    >{{ TYPE_LABELS[c.type] }}</span
+                  >
                   <span
                     v-if="c.roadmapId"
                     class="text-accent-ink"
@@ -260,6 +263,7 @@
     KIND_ORDER,
     LEVEL,
     quarterLabel,
+    TYPE,
     sizeOf,
     STATUS_LABELS,
     TYPE_LABELS,
