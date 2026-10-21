@@ -4,9 +4,11 @@ import { useRoute, useRouter } from 'vue-router';
 import { useGoalFilters } from '@/composables/useGoalFilters';
 import { useGoalTree } from '@/composables/useGoalTree';
 import { useTreeNavigation } from '@/composables/useTreeNavigation';
+import { swapOrder } from '@/services/goals.service';
 import { useGoalsStore } from '@/stores/goals.store';
 import { useUsersStore } from '@/stores/users.store';
 import type { UserProfile } from '@/types/goal';
+import { errorMessage } from '@/utils/errors';
 
 /** TreeView wiring: cycle data → filters (VIEW-2) → tree (VIEW-1) → keyboard model (NFR-3). */
 export function useStrategyTree() {
@@ -29,7 +31,37 @@ export function useStrategyTree() {
   // Enter opens the goal page; arrows, Space, Home and End stay in the tree.
   /** Opens a goal page (Enter or double-click on a row). */
   const openGoal = (id: string) => void router.push({ name: 'goal', params: { id } });
-  const nav = useTreeNavigation(roots, treeEl, openGoal);
+  const nav = useTreeNavigation(roots, treeEl, openGoal, (id, step) => void reorder(id, step));
+
+  /** The visible siblings around a goal in the outline, and where it sits among them. */
+  const siblingsOf = (id: string) => {
+    const items = nav.visible.value;
+    const me = items.find((v) => v.node.goal.id === id);
+    const sibs = me ? items.filter((v) => v.parentId === me.parentId && v.level === me.level) : [];
+    return { sibs, index: me ? sibs.indexOf(me) : -1 };
+  };
+  const canMove = (id: string | null, step: -1 | 1): boolean => {
+    if (!id) return false;
+    const { sibs, index } = siblingsOf(id);
+    return index >= 0 && !!sibs[index + step];
+  };
+
+  const reorderError = ref<string | null>(null);
+  const reorderNote = ref('');
+  /** Swaps a goal with the sibling above (-1) or below (1); the outline numbers follow. */
+  async function reorder(id: string, step: -1 | 1): Promise<void> {
+    const { sibs, index } = siblingsOf(id);
+    const me = sibs[index];
+    const other = sibs[index + step];
+    if (!me || !other) return;
+    reorderError.value = null;
+    try {
+      await swapOrder(me.node.goal, other.node.goal);
+      reorderNote.value = `Moved ${step < 0 ? 'up' : 'down'}: ${me.node.goal.title}`;
+    } catch (e) {
+      reorderError.value = errorMessage(e);
+    }
+  }
 
   const activeGoal = computed(() =>
     nav.tabbableId.value ? byId.value.get(nav.tabbableId.value) : undefined,
@@ -59,6 +91,10 @@ export function useStrategyTree() {
     roots,
     activeGoal,
     openGoal,
+    canMove,
+    reorder,
+    reorderError,
+    reorderNote,
     ...filtering,
     ...nav,
   };

@@ -41,7 +41,9 @@ export interface Goal {
   cycle: string; // '2027'
   kind: GoalKind;
   type: GoalType | null; // only where the level defines types
-  code: string; // outline number, e.g. '2.3.1.4'; '' when unnumbered
+  order: number; // position among its siblings (1, 2, 3…); the outline number comes from this
+  /** Outline number, e.g. '2.3.1.4'. Derived by the app from order and parentage; never stored. */
+  code: string;
   parentId: string | null;
   ancestorIds: string[]; // root → parent; for subtree queries
   title: string;
@@ -72,7 +74,6 @@ export interface Goal {
 export type GoalEditable = Pick<
   Goal,
   | 'title'
-  | 'code'
   | 'type'
   | 'description'
   | 'criteria'

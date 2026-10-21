@@ -48,7 +48,7 @@ const newGoal = (over: Record<string, unknown> = {}) => ({
   cycle: '2027',
   kind: 'pillar',
   type: null,
-  code: '',
+  order: 1,
   parentId: null,
   ancestorIds: [],
   title: 'New goal',
@@ -342,14 +342,14 @@ describe('goal create (GOAL-1, GOAL-2, GOAL-5)', () => {
     await assertFails(setDoc(doc(bob(), 'goals', 'A5'), action('epic')));
   });
 
-  it('validates code, criteria, effort and cadence', async () => {
+  it('validates order, criteria, effort and cadence', async () => {
     await assertSucceeds(
       setDoc(
         doc(bob(), 'goals', 'Knew'),
-        objectiveChild({ code: '1.1.9', criteria: '2 pursuits (from 0)', effortDays: 12 }),
+        objectiveChild({ order: 9, criteria: '2 pursuits (from 0)', effortDays: 12 }),
       ),
     );
-    await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ code: 'x'.repeat(21) })));
+    await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ order: '9' })));
     await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ effortDays: -1 })));
     await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ effortDays: '10' })));
     await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ cadence: 'hourly' })));

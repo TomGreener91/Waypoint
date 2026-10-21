@@ -4,6 +4,7 @@ import type { Unsubscribe } from 'firebase/firestore';
 import { listenCycle } from '@/services/goals.service';
 import type { Goal } from '@/types/goal';
 import { errorMessage } from '@/utils/errors';
+import { withCodes } from '@/utils/hierarchy';
 
 export const DEFAULT_CYCLE = '2027';
 
@@ -27,7 +28,7 @@ export const useGoalsStore = defineStore('goals', () => {
     stop = listenCycle(
       cycle.value,
       (next) => {
-        goals.value = next;
+        goals.value = withCodes(next);
         loading.value = false;
         loaded.value = true;
         error.value = null;

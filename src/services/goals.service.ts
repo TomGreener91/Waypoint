@@ -8,6 +8,7 @@ import {
   serverTimestamp,
   updateDoc,
   where,
+  writeBatch,
   type Unsubscribe,
 } from 'firebase/firestore';
 import { db } from '@/services/firebase';
@@ -35,15 +36,17 @@ const slugify = (title: string) =>
     .replace(/^-|-$/g, '')
     .slice(0, 50);
 
-/** Creates a goal under `parent` (null for a pillar) with the server fields at their required defaults. */
+/** Creates a goal under `parent` (null for a pillar) at position `order`, server fields at their defaults. */
 export async function createGoal(
   kind: GoalKind,
   parent: Goal | null,
   cycle: string,
   fields: GoalEditable,
+  order: number,
 ): Promise<string> {
   const ref = await addDoc(goals, {
     ...fields,
+    order,
     slug: `${slugify(fields.title) || 'goal'}-${Math.random().toString(36).slice(2, 7)}`,
     cycle,
     kind,
@@ -76,10 +79,19 @@ export function saveTasks(id: string, tasks: GoalTask[]): Promise<void> {
   return updateDoc(doc(goals, id), { tasks });
 }
 
-/** Re-parents a goal (GOAL-7); a Function then fixes its descendants' ancestorIds. */
-export function moveGoal(goal: Goal, newParent: Goal): Promise<void> {
+/** Re-parents a goal to position `order` (GOAL-7); a Function then fixes its descendants' ancestorIds. */
+export function moveGoal(goal: Goal, newParent: Goal, order: number): Promise<void> {
   return updateDoc(doc(goals, goal.id), {
     parentId: newParent.id,
     ancestorIds: [...newParent.ancestorIds, newParent.id],
+    order,
   });
+}
+
+/** Swaps two siblings' positions in one write, so their outline numbers trade places. */
+export function swapOrder(a: Goal, b: Goal): Promise<void> {
+  const batch = writeBatch(db);
+  batch.update(doc(goals, a.id), { order: b.order });
+  batch.update(doc(goals, b.id), { order: a.order });
+  return batch.commit();
 }

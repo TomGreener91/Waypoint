@@ -41,7 +41,6 @@ function toSeed(g: Goal): Record<string, unknown> {
   return {
     slug: g.slug,
     kind: g.kind,
-    ...(g.code && { code: g.code }),
     ...(g.type && { type: g.type }),
     title: g.title,
     ...(g.criteria && { criteria: g.criteria }),

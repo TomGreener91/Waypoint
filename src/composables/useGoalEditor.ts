@@ -7,7 +7,7 @@ import { useAuthStore } from '@/stores/auth.store';
 import { useGoalsStore } from '@/stores/goals.store';
 import type { GoalEditable, GoalKind } from '@/types/goal';
 import { errorMessage } from '@/utils/errors';
-import { defaultCadence, KIND_LABELS, LEVEL, nextCode } from '@/utils/hierarchy';
+import { defaultCadence, KIND_LABELS, LEVEL, nextOrder } from '@/utils/hierarchy';
 
 const param = (v: unknown) => (typeof v === 'string' ? v : undefined);
 
@@ -58,17 +58,8 @@ export function useGoalEditor() {
     // Required types start on the first option; optional ones start empty.
     const level = LEVEL[kind.value];
     const type = level.typeRequired ? (level.types[0] ?? null) : null;
-    const siblings = goals.value.filter((g) => g.parentId === (parent.value?.id ?? null));
     return {
       title: '',
-      // Suggest the next free number under the parent, e.g. 2.3.1 → 2.3.1.5.
-      code:
-        parent.value && !parent.value.code
-          ? ''
-          : nextCode(
-              parent.value?.code ?? '',
-              siblings.map((s) => s.code),
-            ),
       type,
       description: '',
       criteria: '',
@@ -89,6 +80,13 @@ export function useGoalEditor() {
     };
   });
 
+  /** The outline number it has (editing) or will get (new items go last under the parent). */
+  const outlineCode = computed(() => {
+    if (goal.value) return goal.value.code;
+    const siblings = goals.value.filter((g) => g.parentId === (parent.value?.id ?? null)).length;
+    return parent.value ? `${parent.value.code}.${siblings + 1}` : String(siblings + 1);
+  });
+
   onMounted(() => goalsStore.start());
 
   /** Creates or updates, then returns to the tree focused on the goal. */
@@ -102,7 +100,13 @@ export function useGoalEditor() {
         id = goal.value.id;
         await updateGoal(id, value);
       } else {
-        id = await createGoal(kind.value, parent.value ?? null, cycle.value, value);
+        id = await createGoal(
+          kind.value,
+          parent.value ?? null,
+          cycle.value,
+          value,
+          nextOrder(goals.value, parent.value?.id ?? null),
+        );
       }
       await router.push({ name: 'goal', params: { id } });
     } catch (e) {
@@ -112,5 +116,18 @@ export function useGoalEditor() {
     }
   }
 
-  return { loaded, goal, parent, kind, backTo, problem, heading, initial, saving, saveError, save };
+  return {
+    loaded,
+    goal,
+    parent,
+    kind,
+    backTo,
+    problem,
+    heading,
+    initial,
+    outlineCode,
+    saving,
+    saveError,
+    save,
+  };
 }

@@ -41,7 +41,6 @@ interface SeedTask {
 interface SeedGoal {
   slug: string;
   kind: GoalKind;
-  code?: string;
   type?: GoalType;
   title: string;
   owner?: string;
@@ -271,9 +270,11 @@ let writes = 0;
 let created = 0;
 let updated = 0;
 
+// Position comes from the order in the YAML; the outline number (2.3.1.4) follows from it.
 function upsert(
   goal: SeedGoal,
   parent: { id: string; ancestorIds: string[]; teams: Team[] } | null,
+  order: number,
 ) {
   const existingId = existing.get(goal.slug);
   const id = existingId ?? db.collection('goals').doc().id;
@@ -285,7 +286,7 @@ function upsert(
     cycle,
     kind: goal.kind,
     type,
-    code: goal.code ?? '',
+    order,
     parentId: parent?.id ?? null,
     ancestorIds,
     title: goal.title,
@@ -330,9 +331,9 @@ function upsert(
     created++;
   }
   writes++;
-  (goal.children ?? []).forEach((child) => upsert(child, { id, ancestorIds, teams }));
+  (goal.children ?? []).forEach((child, i) => upsert(child, { id, ancestorIds, teams }, i + 1));
 }
-(data.goals as SeedGoal[]).forEach((g) => upsert(g, null));
+(data.goals as SeedGoal[]).forEach((g, i) => upsert(g, null, i + 1));
 for (const batch of batches) await batch.commit();
 
 logger.info(

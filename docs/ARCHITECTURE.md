@@ -37,7 +37,7 @@ The levels are defined once, in `src/utils/hierarchy.ts` (`LEVELS`), and everyth
 | Key result | objective             | `project`, `quick_wins`             | How we know            | optional metric; effort   |
 | Action     | key result, objective | `quick_win`, `strategic` (optional) | What the business sees | task checklist (up to 30) |
 
-Every node carries an outline `code` (2.3.1.4 = pillar 2, objective 3, key result 1, action 4); siblings sort by it. Projects carry rough `effortDays` (size: Small < 8, Medium 8–20, Major > 20). Types live in a `TYPES` registry (label, hint, whether they carry effort) and each level lists the ones it offers, with `typeRequired` saying whether one must be picked; the form shows them as a dropdown. Adding a level or a type is a change to `LEVELS`/`TYPES`, `typeOk()` in the rules and the `GoalType` union, not to the views. Each tree row shows its level as a tag (Obj, KR, Act) as well as its code.
+Every node stores its `order` among its siblings, and the app derives the outline number from that (`withCodes`: 2.3.1.4 = pillar 2, objective 3, key result 1, action 4). Nothing stores or types a number, so there are no duplicates; links use the fixed document ID, so reordering or moving only changes the label. Cancelled items keep their number; deleting a mistake closes the gap. Projects carry rough `effortDays` (size: Small < 8, Medium 8–20, Major > 20). Types live in a `TYPES` registry (label, hint, whether they carry effort) and each level lists the ones it offers, with `typeRequired` saying whether one must be picked; the form shows them as a dropdown. Adding a level or a type is a change to `LEVELS`/`TYPES`, `typeOk()` in the rules and the `GoalType` union, not to the views. Each tree row shows its level as a tag (Obj, KR, Act) as well as its code.
 
 ```ts
 // src/types/goal.ts (functions/src/types.ts mirrors this; keep in sync)
@@ -73,7 +73,8 @@ export interface Goal {
   cycle: string; // '2027'
   kind: GoalKind;
   type: GoalType | null; // key results only
-  code: string; // outline id, e.g. '2.3.1'
+  order: number; // position among siblings
+  code: string; // derived in the app from order and parentage; never stored
   parentId: string | null;
   ancestorIds: string[]; // root → parent; for subtree queries
   title: string;
@@ -183,7 +184,7 @@ src/
   stores/
     auth.store.ts  users.store.ts  goals.store.ts  roadmaps.store.ts
   utils/
-    hierarchy.ts             LEVELS config, labels, sorting, outline codes
+    hierarchy.ts             LEVELS config, labels, sorting, withCodes (outline numbers)
   composables/
     useGoalTree.ts           flat list → tree
     useGoalFilters.ts        filters synced to the route query (VIEW-2)

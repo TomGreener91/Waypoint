@@ -25,7 +25,6 @@ const toNumber = (value: string) => (value.trim() === '' ? NaN : Number(value));
 export function useGoalForm(kind: GoalKind, initial: GoalEditable) {
   const level = LEVEL[kind];
   const title = ref(initial.title);
-  const code = ref(initial.code);
   const type = ref<GoalType | null>(initial.type);
   const description = ref(initial.description);
   const criteria = ref(initial.criteria);
@@ -61,7 +60,6 @@ export function useGoalForm(kind: GoalKind, initial: GoalEditable) {
     const e: Record<string, string> = {};
     if (!title.value.trim()) e.title = 'Enter a title.';
     else if (title.value.trim().length > 200) e.title = 'Keep the title under 200 characters.';
-    if (code.value.trim().length > 20) e.code = 'Keep the code under 20 characters.';
     if (type.value && !level.types.includes(type.value)) {
       e.type = `That type isn't offered for a ${level.label.toLowerCase()}.`;
     } else if (level.typeRequired && !type.value) {
@@ -100,7 +98,6 @@ export function useGoalForm(kind: GoalKind, initial: GoalEditable) {
   function toValue(): GoalEditable {
     return {
       title: title.value.trim(),
-      code: code.value.trim(),
       type: level.types.length ? type.value : null,
       description: description.value.trim(),
       criteria: criteria.value.trim(),
@@ -140,7 +137,6 @@ export function useGoalForm(kind: GoalKind, initial: GoalEditable) {
   return {
     level,
     title,
-    code,
     type,
     description,
     criteria,

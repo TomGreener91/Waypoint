@@ -32,7 +32,7 @@ service cloud.firestore {
     function immutableKeys() { return ['slug','cycle','kind']; }
     function goalKeys() {
       return immutableKeys()
-        .concat(['type','code','parentId','ancestorIds','title','description','criteria','ownerIds','contributorIds','teams','targetQuarter','effortDays','tags','links','cadence','metric','tasks','roadmapId'])
+        .concat(['type','order','parentId','ancestorIds','title','description','criteria','ownerIds','contributorIds','teams','targetQuarter','effortDays','tags','links','cadence','metric','tasks','roadmapId'])
         .concat(serverKeys());
     }
     function updateKeys() {
@@ -63,7 +63,7 @@ service cloud.firestore {
         && d.title is string && d.title.size() > 0 && d.title.size() <= 200
         && d.description is string && d.description.size() <= 5000
         && d.criteria is string && d.criteria.size() <= 1000
-        && d.code is string && d.code.size() <= 20
+        && d.order is number
         && typeOk(d.kind, d.type)
         && (d.effortDays == null || (d.effortDays is number && d.effortDays >= 0 && d.effortDays <= 1000))
         && ownersOk(d.ownerIds)

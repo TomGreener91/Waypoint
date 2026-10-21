@@ -56,6 +56,10 @@
         </div>
       </div>
       <p class="sr-only" aria-live="polite">{{ visibleGoals.length }} goals shown</p>
+      <p class="sr-only" aria-live="polite">{{ reorderNote }}</p>
+      <p v-if="reorderError" class="alert-error mb-3" role="alert">
+        Couldn't reorder: {{ reorderError }}
+      </p>
 
       <p v-if="roots.length === 0" class="empty-state">No goals match these filters.</p>
 
@@ -80,6 +84,26 @@
             >
               <AppIcon name="pencil" /> Edit
             </RouterLink>
+            <span class="flex gap-1" role="group" aria-label="Reorder">
+              <button
+                type="button"
+                class="btn-quiet px-2"
+                :disabled="!canMove(activeGoal.id, -1)"
+                title="Move up (Alt+↑)"
+                @click="reorder(activeGoal.id, -1)"
+              >
+                <AppIcon name="arrow-up" /><span class="sr-only">Move up</span>
+              </button>
+              <button
+                type="button"
+                class="btn-quiet px-2"
+                :disabled="!canMove(activeGoal.id, 1)"
+                title="Move down (Alt+↓)"
+                @click="reorder(activeGoal.id, 1)"
+              >
+                <AppIcon name="arrow-down" /><span class="sr-only">Move down</span>
+              </button>
+            </span>
             <RouterLink
               v-for="kind in creatableKinds(activeGoal)"
               :key="kind"
@@ -131,6 +155,10 @@
           <span><kbd class="kbd">→</kbd> <kbd class="kbd">←</kbd> open or fold</span>
           <span><kbd class="kbd">Enter</kbd> or double-click to open the page</span>
           <span><kbd class="kbd">Home</kbd> <kbd class="kbd">End</kbd> jump</span>
+          <span
+            ><kbd class="kbd">Alt</kbd> + <kbd class="kbd">↑</kbd>
+            <kbd class="kbd">↓</kbd> reorder</span
+          >
         </p>
       </template>
     </template>
@@ -176,6 +204,10 @@
     focusNode,
     onKeydown,
     openGoal,
+    canMove,
+    reorder,
+    reorderError,
+    reorderNote,
   } = useStrategyTree();
 
   const live = computed(() => goals.value.filter((g) => g.status !== 'cancelled'));

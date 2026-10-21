@@ -211,18 +211,31 @@ export function sizeOf(days: number | null): 'Small' | 'Medium' | 'Major' | null
 export const compareTitles = (a: string, b: string): number =>
   a.localeCompare(b, undefined, { numeric: true });
 
-/** Sibling order: by outline code when both have one, then level, then title. */
-export function compareGoals(a: Pick<Goal, 'code' | 'kind' | 'title'>, b: typeof a): number {
-  if (a.code && b.code) return compareTitles(a.code, b.code);
+/** Sibling order: by position, then level and title for ties. */
+export function compareGoals(a: Pick<Goal, 'order' | 'kind' | 'title'>, b: typeof a): number {
+  if (a.order !== b.order) return a.order - b.order;
   return KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || compareTitles(a.title, b.title);
 }
 
-/** Next free outline code under a parent, e.g. '2.3.1' → '2.3.1.5'. */
-export function nextCode(parentCode: string, siblingCodes: string[]): string {
-  const prefix = parentCode ? `${parentCode}.` : '';
-  const used = siblingCodes
-    .filter((c) => c.startsWith(prefix))
-    .map((c) => Number(c.slice(prefix.length).split('.')[0]))
-    .filter((n) => Number.isInteger(n));
-  return `${prefix}${used.length ? Math.max(...used) + 1 : 1}`;
+/**
+ * Numbers the outline from position: pillar 2's third objective is 2.3, its first key result
+ * 2.3.1, and so on. Cancelled items keep their number so cancelling never renumbers siblings.
+ * A goal whose parent isn't in the list gets no number.
+ */
+export function withCodes(goals: Goal[]): Goal[] {
+  const children = new Map<string | null, Goal[]>();
+  for (const g of goals) children.set(g.parentId, [...(children.get(g.parentId) ?? []), g]);
+  const codes = new Map<string, string>();
+  const walk = (parentId: string | null, prefix: string) =>
+    (children.get(parentId) ?? []).sort(compareGoals).forEach((g, i) => {
+      const code = `${prefix}${i + 1}`;
+      codes.set(g.id, code);
+      walk(g.id, `${code}.`);
+    });
+  walk(null, '');
+  return goals.map((g) => ({ ...g, code: codes.get(g.id) ?? '' }));
 }
+
+/** The position for a new last child of `parentId` (moves and additions go to the end). */
+export const nextOrder = (goals: Goal[], parentId: string | null): number =>
+  Math.max(0, ...goals.filter((g) => g.parentId === parentId).map((g) => g.order)) + 1;

@@ -26,6 +26,7 @@
         :users="users"
         :submit-label="goal ? 'Save changes' : `Create ${KIND_LABELS[kind].toLowerCase()}`"
         :saving="saving"
+        :outline-code="outlineCode"
         @submit="save"
         @cancel="router.push(backTo)"
       />
@@ -44,6 +45,18 @@
 
   const router = useRouter();
   const { sorted: users } = storeToRefs(useUsersStore());
-  const { loaded, goal, parent, kind, backTo, problem, heading, initial, saving, saveError, save } =
-    useGoalEditor();
+  const {
+    loaded,
+    goal,
+    parent,
+    kind,
+    backTo,
+    problem,
+    heading,
+    initial,
+    outlineCode,
+    saving,
+    saveError,
+    save,
+  } = useGoalEditor();
 </script>

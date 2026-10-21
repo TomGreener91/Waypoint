@@ -7,16 +7,11 @@
 
       <div class="grid gap-4 sm:grid-cols-[8rem_1fr]">
         <div>
-          <label for="code" class="field-label">Code</label>
-          <input
-            id="code"
-            v-model="form.code.value"
-            class="field-input font-mono"
-            placeholder="2.3.1"
-            maxlength="20"
-            aria-describedby="code-hint"
-          />
-          <p id="code-hint" class="field-hint">Its place in the outline.</p>
+          <p class="field-label">Number</p>
+          <p class="text-ink py-2 font-mono text-sm" aria-describedby="code-hint">
+            {{ outlineCode || '–' }}
+          </p>
+          <p id="code-hint" class="field-hint">Set by its place in the outline.</p>
         </div>
         <div>
           <label for="title" class="field-label">Title</label>
@@ -255,6 +250,8 @@
     users: UserProfile[];
     submitLabel: string;
     saving: boolean;
+    /** Its outline number, worked out from position (read-only). */
+    outlineCode?: string;
   }>();
   const emit = defineEmits<{ submit: [value: GoalEditable]; cancel: [] }>();
 

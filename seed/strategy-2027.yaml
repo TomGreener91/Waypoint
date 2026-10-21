@@ -4,7 +4,8 @@
 # quick wins) > action, with tasks as a checklist on an action. Owners are placeholders until the
 # review assigns them (decision 1): pillars go to the heads of Dev and UX, everything else to
 # unassigned@company.com. Effort is rough days for projects; size follows from it. An item
-# sits on at most one roadmap, in the column of its targetQuarter.
+# sits on at most one roadmap, in the column of its targetQuarter. The order of each list is the
+# outline order; the app numbers items from it (2.3.1.4 = 4th action of key result 2.3.1).
 cycle: '2027'
 roadmaps:
   - slug: roadmap-2027
@@ -33,7 +34,6 @@ roadmaps:
 goals:
   - slug: p1
     kind: pillar
-    code: '1'
     title: Specialist partner
     criteria: Dev and UX are in every high-value pitch, with proof ready to show
     owners:
@@ -44,14 +44,12 @@ goals:
     children:
       - slug: o1-1
         kind: objective
-        code: '1.1'
         title: Win work with proof, not promises
         owners:
           - unassigned@company.com
         children:
           - slug: k1-1-1
             kind: key_result
-            code: 1.1.1
             type: project
             title: Pitch library v1 live, then refreshed
             criteria: 10 or more items by Q1 (from 0); 2 more added by Q4
@@ -63,7 +61,6 @@ goals:
             children:
               - slug: a1-1-1-1
                 kind: action
-                code: 1.1.1.1
                 title: Audit existing demos, reels and case-study clips and list the gaps
                 criteria: Inventory of what we have and what is missing
                 owners:
@@ -71,7 +68,6 @@ goals:
                 targetQuarter: Q1
               - slug: a1-1-1-2
                 kind: action
-                code: 1.1.1.2
                 title: Agree the library structure and tagging with business development
                 criteria: Agreed structure
                 owners:
@@ -79,7 +75,6 @@ goals:
                 targetQuarter: Q1
               - slug: a1-1-1-3
                 kind: action
-                code: 1.1.1.3
                 title: Publish pitch library v1 with at least 10 items
                 criteria: Library live and shared
                 owners:
@@ -87,7 +82,6 @@ goals:
                 targetQuarter: Q1
               - slug: a1-1-1-4
                 kind: action
-                code: 1.1.1.4
                 title: Add two new case studies or demos to the library
                 criteria: Library refreshed
                 owners:
@@ -95,7 +89,6 @@ goals:
                 targetQuarter: Q4
               - slug: a1-1-1-5
                 kind: action
-                code: 1.1.1.5
                 title: Review library use with business development and retire stale items
                 criteria: Usage review notes
                 owners:
@@ -103,7 +96,6 @@ goals:
                 targetQuarter: Q4
           - slug: k1-1-2
             kind: key_result
-            code: 1.1.2
             type: project
             title: Demo environment live on its own infrastructure
             criteria: Live in Q1; uptime reported monthly from Q2
@@ -114,7 +106,6 @@ goals:
             children:
               - slug: a1-1-2-1
                 kind: action
-                code: 1.1.2.1
                 title: Set up the demo environment on dedicated infrastructure, separate from client staging
                 criteria: Demos run from a stable place
                 owners:
@@ -122,7 +113,6 @@ goals:
                 targetQuarter: Q1
               - slug: a1-1-2-2
                 kind: action
-                code: 1.1.2.2
                 title: Add uptime monitoring and alerts to the demo environment
                 criteria: Uptime figure reported monthly
                 owners:
@@ -130,7 +120,6 @@ goals:
                 targetQuarter: Q2
           - slug: k1-1-3
             kind: key_result
-            code: 1.1.3
             type: project
             title: Rapid-response pitch kit used on live pursuits
             criteria: Kit used on 2 live pursuits (from 0)
@@ -142,7 +131,6 @@ goals:
             children:
               - slug: a1-1-3-1
                 kind: action
-                code: 1.1.3.1
                 title: 'Write the rapid-response pitch kit playbook: roles and a 5-day proof-of-concept plan'
                 criteria: One-page playbook agreed with business development
                 owners:
@@ -150,7 +138,6 @@ goals:
                 targetQuarter: Q2
               - slug: a1-1-3-2
                 kind: action
-                code: 1.1.3.2
                 title: Build a reusable web proof-of-concept scaffold for pitches
                 criteria: Scaffold ready to clone
                 owners:
@@ -158,7 +145,6 @@ goals:
                 targetQuarter: Q2
               - slug: a1-1-3-3
                 kind: action
-                code: 1.1.3.3
                 title: Use the kit on a first live pursuit and capture lessons
                 criteria: Pitch demo delivered, lessons note
                 owners:
@@ -166,7 +152,6 @@ goals:
                 targetQuarter: Q3
               - slug: a1-1-3-4
                 kind: action
-                code: 1.1.3.4
                 title: Use the kit on a second pursuit and update the playbook
                 criteria: Second demo, playbook v2
                 owners:
@@ -177,14 +162,12 @@ goals:
           rapid-response kit used on 2 pursuits by Q3.
       - slug: o1-2
         kind: objective
-        code: '1.2'
         title: R&D that leads to something usable
         owners:
           - unassigned@company.com
         children:
           - slug: k1-2-1
             kind: key_result
-            code: 1.2.1
             type: quick_wins
             title: Every research piece starts with a hypothesis and exit criteria
             criteria: 100% of R&D, from Q1
@@ -194,7 +177,6 @@ goals:
             children:
               - slug: a1-2-1-1
                 kind: action
-                code: 1.2.1.1
                 title: 'Create the one-page R&D template: hypothesis, exit criteria, time-box'
                 criteria: Template in use
                 owners:
@@ -202,7 +184,6 @@ goals:
                 targetQuarter: Q1
               - slug: a1-2-1-2
                 kind: action
-                code: 1.2.1.2
                 title: 'Set up a shared R&D sandbox: repository template, asset pipeline, benchmark log'
                 criteria: Sandbox ready for new research
                 owners:
@@ -210,7 +191,6 @@ goals:
                 targetQuarter: Q1
               - slug: a1-2-1-3
                 kind: action
-                code: 1.2.1.3
                 title: Score the research backlog and agree the top four for 2027
                 criteria: Ranked list signed off
                 owners:
@@ -218,7 +198,6 @@ goals:
                 targetQuarter: Q1
           - slug: k1-2-2
             kind: key_result
-            code: 1.2.2
             type: project
             title: R1 Cesium and Gaussian splatting decided
             criteria: Go/no-go note signed off
@@ -233,7 +212,6 @@ goals:
             children:
               - slug: a1-2-2-1
                 kind: action
-                code: 1.2.2.1
                 title: Close out R1 with a go/no-go note
                 criteria: Decision and findings summary
                 owners:
@@ -250,7 +228,6 @@ goals:
                     due: 2027-03
           - slug: k1-2-3
             kind: key_result
-            code: 1.2.3
             type: project
             title: R2 WebGPU and WebGL showcase published
             criteria: Demo plus benchmark table
@@ -265,7 +242,6 @@ goals:
             children:
               - slug: a1-2-3-1
                 kind: action
-                code: 1.2.3.1
                 title: Complete R2 and publish benchmarks
                 criteria: Demo plus benchmark table
                 owners:
@@ -282,7 +258,6 @@ goals:
                     due: 2027-06
           - slug: k1-2-4
             kind: key_result
-            code: 1.2.4
             type: project
             title: R3 Web AR decided
             criteria: Prototype and go/no-go note
@@ -297,7 +272,6 @@ goals:
             children:
               - slug: a1-2-4-1
                 kind: action
-                code: 1.2.4.1
                 title: Write the hypothesis and exit criteria for R3
                 criteria: Signed-off research plan
                 owners:
@@ -310,7 +284,6 @@ goals:
                     due: 2027-06
               - slug: a1-2-4-2
                 kind: action
-                code: 1.2.4.2
                 title: Prototype R3 and write the go/no-go note
                 criteria: Prototype and decision
                 owners:
@@ -325,7 +298,6 @@ goals:
                     due: 2027-09
           - slug: k1-2-5
             kind: key_result
-            code: 1.2.5
             type: project
             title: R4 Electron and Capacitor packaging decided
             criteria: Prototype and go/no-go note
@@ -340,7 +312,6 @@ goals:
             children:
               - slug: a1-2-5-1
                 kind: action
-                code: 1.2.5.1
                 title: Complete R4 with a go/no-go note
                 criteria: Prototype and decision
                 owners:
@@ -359,7 +330,6 @@ goals:
                     due: 2027-12
           - slug: k1-2-6
             kind: key_result
-            code: 1.2.6
             type: quick_wins
             title: R&D shared with the whole team every quarter
             criteria: 4 team playbacks held; findings library published
@@ -369,7 +339,6 @@ goals:
             children:
               - slug: a1-2-6-1
                 kind: action
-                code: 1.2.6.1
                 title: Hold the Q1 team playback of R&D
                 criteria: Team playback
                 owners:
@@ -377,7 +346,6 @@ goals:
                 targetQuarter: Q1
               - slug: a1-2-6-2
                 kind: action
-                code: 1.2.6.2
                 title: Hold the Q2 team playback of R&D
                 criteria: Team playback
                 owners:
@@ -385,7 +353,6 @@ goals:
                 targetQuarter: Q2
               - slug: a1-2-6-3
                 kind: action
-                code: 1.2.6.3
                 title: Hold the Q3 team playback of R&D
                 criteria: Team playback
                 owners:
@@ -393,7 +360,6 @@ goals:
                 targetQuarter: Q3
               - slug: a1-2-6-4
                 kind: action
-                code: 1.2.6.4
                 title: Hold the Q4 team playback of R&D
                 criteria: Team playback
                 owners:
@@ -401,7 +367,6 @@ goals:
                 targetQuarter: Q4
               - slug: a1-2-6-5
                 kind: action
-                code: 1.2.6.5
                 title: 'Publish the R&D findings library: benchmarks and reusable components'
                 criteria: One searchable library
                 owners:
@@ -412,14 +377,12 @@ goals:
           quarter.
       - slug: o1-3
         kind: objective
-        code: '1.3'
         title: A clear immersive offer (Igloo, VR, AR)
         owners:
           - unassigned@company.com
         children:
           - slug: k1-3-1
             kind: key_result
-            code: 1.3.1
             type: quick_wins
             title: '"Which platform when" guide in use when scoping'
             criteria: Guide v1 published and reviewed with Creative, Vis and business development
@@ -429,7 +392,6 @@ goals:
             children:
               - slug: a1-3-1-1
                 kind: action
-                code: 1.3.1.1
                 title: 'Draft the "which platform when" matrix: Web, Unity, Unreal, Igloo, VR, AR'
                 criteria: Draft for review
                 owners:
@@ -437,7 +399,6 @@ goals:
                 targetQuarter: Q1
               - slug: a1-3-1-2
                 kind: action
-                code: 1.3.1.2
                 title: Review the matrix with Creative, Vis and business development; publish v1
                 criteria: Guide used when scoping
                 owners:
@@ -445,7 +406,6 @@ goals:
                 targetQuarter: Q1
           - slug: k1-3-2
             kind: key_result
-            code: 1.3.2
             type: project
             title: Igloo guidance pack published and checked on the real rig
             criteria: 3 documents published; test report with defects logged
@@ -456,7 +416,6 @@ goals:
             children:
               - slug: a1-3-2-1
                 kind: action
-                code: 1.3.2.1
                 title: Document Igloo wall setups and calibration steps
                 criteria: Published doc
                 owners:
@@ -464,7 +423,6 @@ goals:
                 targetQuarter: Q2
               - slug: a1-3-2-2
                 kind: action
-                code: 1.3.2.2
                 title: Document the Igloo content pipeline and performance targets
                 criteria: Published doc
                 owners:
@@ -472,7 +430,6 @@ goals:
                 targetQuarter: Q2
               - slug: a1-3-2-3
                 kind: action
-                code: 1.3.2.3
                 title: Write the Igloo install and test checklist
                 criteria: Published checklist
                 owners:
@@ -480,7 +437,6 @@ goals:
                 targetQuarter: Q2
               - slug: a1-3-2-4
                 kind: action
-                code: 1.3.2.4
                 title: Validate the guidance on a real rig and log defects
                 criteria: Test report
                 owners:
@@ -488,7 +444,6 @@ goals:
                 targetQuarter: Q3
           - slug: k1-3-3
             kind: key_result
-            code: 1.3.3
             type: project
             title: Igloo showcase demo in the pitch library
             criteria: Demo built and walked through with business development
@@ -500,7 +455,6 @@ goals:
             children:
               - slug: a1-3-3-1
                 kind: action
-                code: 1.3.3.1
                 title: Storyboard the Igloo showcase demo with Vis and Motion
                 criteria: Agreed storyboard
                 owners:
@@ -508,7 +462,6 @@ goals:
                 targetQuarter: Q3
               - slug: a1-3-3-2
                 kind: action
-                code: 1.3.3.2
                 title: Build the Igloo showcase demo
                 criteria: Demo ready to run
                 owners:
@@ -516,7 +469,6 @@ goals:
                 targetQuarter: Q4
               - slug: a1-3-3-3
                 kind: action
-                code: 1.3.3.3
                 title: Add the demo to the pitch library and walk business development through it
                 criteria: Demo in the library
                 owners:
@@ -527,7 +479,6 @@ goals:
       win-work teams cannot get elsewhere, backed by proof the business can show.'
   - slug: p2
     kind: pillar
-    code: '2'
     title: Build once, reuse
     criteria: New web, Unity and Unreal projects start from a maintained framework
     owners:
@@ -538,14 +489,12 @@ goals:
     children:
       - slug: o2-1
         kind: objective
-        code: '2.1'
         title: Web starter and design system
         owners:
           - unassigned@company.com
         children:
           - slug: k2-1-1
             kind: key_result
-            code: 2.1.1
             type: quick_wins
             title: Starter use measured
             criteria: Baseline recorded in Q1; 80% of new web projects start from the starter by Q4
@@ -555,7 +504,6 @@ goals:
             children:
               - slug: a2-1-1-1
                 kind: action
-                code: 2.1.1.1
                 title: Add "starter used?" to the kickoff template and record the baseline
                 criteria: Baseline adoption figure
                 owners:
@@ -563,7 +511,6 @@ goals:
                 targetQuarter: Q1
           - slug: k2-1-2
             kind: key_result
-            code: 2.1.2
             type: project
             title: Web starter refreshed and released as v1.0
             criteria: Clean audit, setup guide, changelog and bundle budget in CI
@@ -575,7 +522,6 @@ goals:
             children:
               - slug: a2-1-2-1
                 kind: action
-                code: 2.1.2.1
                 title: Upgrade web starter dependencies and clear audit warnings
                 criteria: Clean audit
                 owners:
@@ -590,7 +536,6 @@ goals:
                     due: 2027-01
               - slug: a2-1-2-2
                 kind: action
-                code: 2.1.2.2
                 title: Refresh the web starter README and setup guide
                 criteria: Setup guide
                 owners:
@@ -601,7 +546,6 @@ goals:
                     due: 2027-02
               - slug: a2-1-2-3
                 kind: action
-                code: 2.1.2.3
                 title: Add a changelog and versioning policy to the web starter
                 criteria: Policy and first changelog
                 owners:
@@ -612,7 +556,6 @@ goals:
                     due: 2027-03
               - slug: a2-1-2-4
                 kind: action
-                code: 2.1.2.4
                 title: Add a bundle-size budget check to the web starter CI
                 criteria: Oversized builds fail the check
                 owners:
@@ -625,7 +568,6 @@ goals:
                     due: 2027-05
           - slug: k2-1-3
             kind: key_result
-            code: 2.1.3
             type: project
             title: Design tokens shared with Figma and wired into the web starter
             criteria: Token file v1; starter themed from tokens
@@ -637,7 +579,6 @@ goals:
             children:
               - slug: a2-1-3-1
                 kind: action
-                code: 2.1.3.1
                 title: 'Audit the design system: component inventory and gap list'
                 criteria: Audit report
                 owners:
@@ -650,7 +591,6 @@ goals:
                     due: 2027-05
               - slug: a2-1-3-2
                 kind: action
-                code: 2.1.3.2
                 title: Define design tokens shared with Figma
                 criteria: Token file v1
                 owners:
@@ -661,7 +601,6 @@ goals:
                     due: 2027-06
               - slug: a2-1-3-3
                 kind: action
-                code: 2.1.3.3
                 title: Wire the tokens into the web starter
                 criteria: Starter themed from tokens
                 owners:
@@ -674,7 +613,6 @@ goals:
                     due: 2027-08
           - slug: k2-1-4
             kind: key_result
-            code: 2.1.4
             type: project
             title: Design system v2 released
             criteria: 10 components built and tested; docs site live
@@ -686,7 +624,6 @@ goals:
             children:
               - slug: a2-1-4-1
                 kind: action
-                code: 2.1.4.1
                 title: 'Design system v2: build and test the first 5 components'
                 criteria: Five released components
                 owners:
@@ -699,7 +636,6 @@ goals:
                     due: 2027-09
               - slug: a2-1-4-2
                 kind: action
-                code: 2.1.4.2
                 title: 'Design system v2: build and test the next 5 components'
                 criteria: Ten released components
                 owners:
@@ -712,7 +648,6 @@ goals:
                     due: 2027-11
               - slug: a2-1-4-3
                 kind: action
-                code: 2.1.4.3
                 title: Publish the design-system documentation site
                 criteria: Live docs site
                 owners:
@@ -726,14 +661,12 @@ goals:
           design system v2 released with 10 components by Q4.
       - slug: o2-2
         kind: objective
-        code: '2.2'
         title: Unity starters
         owners:
           - unassigned@company.com
         children:
           - slug: k2-2-1
             kind: key_result
-            code: 2.2.1
             type: project
             title: Unity base template released
             criteria: One agreed baseline; template repo with a sample scene
@@ -745,7 +678,6 @@ goals:
             children:
               - slug: a2-2-1-1
                 kind: action
-                code: 2.2.1.1
                 title: 'Agree the shared Unity project baseline: version, render pipeline, packages, folder layout'
                 criteria: One-page baseline
                 owners:
@@ -758,7 +690,6 @@ goals:
                     due: 2027-02
               - slug: a2-2-1-2
                 kind: action
-                code: 2.2.1.2
                 title: Build the Unity base project template from that baseline
                 criteria: Template repo
                 owners:
@@ -769,7 +700,6 @@ goals:
                     due: 2027-03
           - slug: k2-2-2
             kind: key_result
-            code: 2.2.2
             type: project
             title: XR starter v1 released
             criteria: Tested on 2 headsets; README
@@ -781,7 +711,6 @@ goals:
             children:
               - slug: a2-2-2-1
                 kind: action
-                code: 2.2.2.1
                 title: 'XR starter: set up the project with OpenXR and a rig prefab'
                 criteria: Project opens and runs in headset
                 owners:
@@ -794,7 +723,6 @@ goals:
                     due: 2027-03
               - slug: a2-2-2-2
                 kind: action
-                code: 2.2.2.2
                 title: 'XR starter: add locomotion and interaction samples'
                 criteria: Sample scene
                 owners:
@@ -807,7 +735,6 @@ goals:
                     due: 2027-05
               - slug: a2-2-2-3
                 kind: action
-                code: 2.2.2.3
                 title: 'XR starter: write the README and test on two headsets'
                 criteria: Tested build, setup doc
                 owners:
@@ -820,7 +747,6 @@ goals:
                     due: 2027-06
           - slug: k2-2-3
             kind: key_result
-            code: 2.2.3
             type: project
             title: AR starter v1 released
             criteria: Tested on iOS and Android; README
@@ -832,7 +758,6 @@ goals:
             children:
               - slug: a2-2-3-1
                 kind: action
-                code: 2.2.3.1
                 title: 'AR starter: set up the project with AR Foundation'
                 criteria: Project builds to a device
                 owners:
@@ -845,7 +770,6 @@ goals:
                     due: 2027-06
               - slug: a2-2-3-2
                 kind: action
-                code: 2.2.3.2
                 title: 'AR starter: add plane detection and placement samples'
                 criteria: Sample scene
                 owners:
@@ -858,7 +782,6 @@ goals:
                     due: 2027-06
               - slug: a2-2-3-3
                 kind: action
-                code: 2.2.3.3
                 title: 'AR starter: write the README and test on iOS and Android'
                 criteria: Tested build, setup doc
                 owners:
@@ -871,7 +794,6 @@ goals:
                     due: 2027-07
           - slug: k2-2-4
             kind: key_result
-            code: 2.2.4
             type: project
             title: Igloo starter v1 released
             criteria: Calibration sample and install notes
@@ -883,7 +805,6 @@ goals:
             children:
               - slug: a2-2-4-1
                 kind: action
-                code: 2.2.4.1
                 title: 'Igloo starter: set up the multi-display project and camera rig'
                 criteria: Project runs on the Igloo layout
                 owners:
@@ -894,7 +815,6 @@ goals:
                     due: 2027-05
               - slug: a2-2-4-2
                 kind: action
-                code: 2.2.4.2
                 title: 'Igloo starter: add calibration and warping settings'
                 criteria: Calibration sample
                 owners:
@@ -907,7 +827,6 @@ goals:
                     due: 2027-08
               - slug: a2-2-4-3
                 kind: action
-                code: 2.2.4.3
                 title: 'Igloo starter: write the README and install notes'
                 criteria: Setup doc
                 owners:
@@ -918,7 +837,6 @@ goals:
                     due: 2027-08
           - slug: k2-2-5
             kind: key_result
-            code: 2.2.5
             type: project
             title: Digital twin starter v1 released
             criteria: Sample data adapter and Cesium sample; README
@@ -930,7 +848,6 @@ goals:
             children:
               - slug: a2-2-5-1
                 kind: action
-                code: 2.2.5.1
                 title: 'Twin starter: set up the project with a data adapter interface'
                 criteria: Project with sample data adapter
                 owners:
@@ -943,7 +860,6 @@ goals:
                     due: 2027-09
               - slug: a2-2-5-2
                 kind: action
-                code: 2.2.5.2
                 title: 'Twin starter: add the Cesium terrain and map sample'
                 criteria: Sample scene
                 owners:
@@ -954,7 +870,6 @@ goals:
                     due: 2027-10
               - slug: a2-2-5-3
                 kind: action
-                code: 2.2.5.3
                 title: 'Twin starter: write the README and test'
                 criteria: Tested build, setup doc
                 owners:
@@ -970,14 +885,12 @@ goals:
           scene and tested build by Q4.
       - slug: o2-3
         kind: objective
-        code: '2.3'
         title: Unreal framework
         owners:
           - unassigned@company.com
         children:
           - slug: k2-3-1
             kind: key_result
-            code: 2.3.1
             type: project
             title: Unreal framework v1.0 released (foundation)
             criteria: Base project, camera system, layer system, master materials and lighting rigs
@@ -989,7 +902,6 @@ goals:
             children:
               - slug: a2-3-1-1
                 kind: action
-                code: 2.3.1.1
                 title: Agree the Unreal framework scope and engine version policy
                 criteria: One-page scope
                 owners:
@@ -1002,7 +914,6 @@ goals:
                     due: 2027-04
               - slug: a2-3-1-2
                 kind: action
-                code: 2.3.1.2
                 title: Create the base Unreal project with plugins, folder layout and naming rules
                 criteria: Template repo
                 owners:
@@ -1015,7 +926,6 @@ goals:
                     due: 2027-06
               - slug: a2-3-1-3
                 kind: action
-                code: 2.3.1.3
                 title: Build the camera system
                 criteria: Camera system sample
                 owners:
@@ -1028,7 +938,6 @@ goals:
                     due: 2027-07
               - slug: a2-3-1-4
                 kind: action
-                code: 2.3.1.4
                 title: Build the layer system
                 criteria: Layer system sample
                 owners:
@@ -1041,7 +950,6 @@ goals:
                     due: 2027-07
               - slug: a2-3-1-5
                 kind: action
-                code: 2.3.1.5
                 title: Add master materials and a material instance library
                 criteria: Material library
                 owners:
@@ -1054,7 +962,6 @@ goals:
                     due: 2027-08
               - slug: a2-3-1-6
                 kind: action
-                code: 2.3.1.6
                 title: Add reusable lighting rigs
                 criteria: Lighting presets
                 owners:
@@ -1065,7 +972,6 @@ goals:
                     due: 2027-09
               - slug: a2-3-1-7
                 kind: action
-                code: 2.3.1.7
                 title: Release framework v1.0 with a README and changelog
                 criteria: v1.0 tag
                 owners:
@@ -1078,7 +984,6 @@ goals:
                     due: 2027-09
           - slug: k2-3-2
             kind: key_result
-            code: 2.3.2
             type: project
             title: Unreal framework v1.1 released (interface and budgets)
             criteria: CommonUI starter, performance budgets and setup guide
@@ -1090,7 +995,6 @@ goals:
             children:
               - slug: a2-3-2-1
                 kind: action
-                code: 2.3.2.1
                 title: Add a CommonUI starter with input handling
                 criteria: UI sample
                 owners:
@@ -1103,7 +1007,6 @@ goals:
                     due: 2027-10
               - slug: a2-3-2-2
                 kind: action
-                code: 2.3.2.2
                 title: Add performance budgets and a profiling checklist
                 criteria: Budget doc
                 owners:
@@ -1116,7 +1019,6 @@ goals:
                     due: 2027-11
               - slug: a2-3-2-3
                 kind: action
-                code: 2.3.2.3
                 title: Write the full setup guide
                 criteria: Setup guide
                 owners:
@@ -1127,7 +1029,6 @@ goals:
                     due: 2027-11
               - slug: a2-3-2-4
                 kind: action
-                code: 2.3.2.4
                 title: Release framework v1.1 with a changelog
                 criteria: v1.1 tag
                 owners:
@@ -1138,7 +1039,6 @@ goals:
                     due: 2027-12
           - slug: k2-3-3
             kind: key_result
-            code: 2.3.3
             type: project
             title: Framework used to start one real project
             criteria: Pilot project started; feedback logged
@@ -1150,7 +1050,6 @@ goals:
             children:
               - slug: a2-3-3-1
                 kind: action
-                code: 2.3.3.1
                 title: Start one real project from the framework and log feedback
                 criteria: Pilot project started
                 owners:
@@ -1164,14 +1063,12 @@ goals:
         criteria: Unreal framework v1.0 released by Q3, v1.1 by Q4, and used to start one real project by Q4.
       - slug: o2-4
         kind: objective
-        code: '2.4'
         title: Automate the repeat work
         owners:
           - unassigned@company.com
         children:
           - slug: k2-4-1
             kind: key_result
-            code: 2.4.1
             type: quick_wins
             title: Time saved by automation is measured
             criteria: Hours saved logged monthly from Q1; year-end report
@@ -1181,7 +1078,6 @@ goals:
             children:
               - slug: a2-4-1-1
                 kind: action
-                code: 2.4.1.1
                 title: Log the top 10 repeat tasks and estimate hours spent on each
                 criteria: Ranked list
                 owners:
@@ -1189,7 +1085,6 @@ goals:
                 targetQuarter: Q1
               - slug: a2-4-1-2
                 kind: action
-                code: 2.4.1.2
                 title: Start the monthly hours-saved log
                 criteria: First monthly figure
                 owners:
@@ -1197,7 +1092,6 @@ goals:
                 targetQuarter: Q1
               - slug: a2-4-1-3
                 kind: action
-                code: 2.4.1.3
                 title: Report year-end hours saved and agree what is reinvested
                 criteria: Savings report
                 owners:
@@ -1205,7 +1099,6 @@ goals:
                 targetQuarter: Q4
           - slug: k2-4-2
             kind: key_result
-            code: 2.4.2
             type: project
             title: New projects scaffolded by one command with shared CI templates
             criteria: Scaffold command and web CI templates in use
@@ -1216,7 +1109,6 @@ goals:
             children:
               - slug: a2-4-2-1
                 kind: action
-                code: 2.4.2.1
                 title: Automate project scaffolding from the starters with a single command
                 criteria: Scaffold command
                 owners:
@@ -1229,7 +1121,6 @@ goals:
                     due: 2027-05
               - slug: a2-4-2-2
                 kind: action
-                code: 2.4.2.2
                 title: Add shared CI templates for web builds and checks
                 criteria: CI template
                 owners:
@@ -1240,7 +1131,6 @@ goals:
                     due: 2027-06
           - slug: k2-4-3
             kind: key_result
-            code: 2.4.3
             type: project
             title: Unity and Unreal builds run automatically
             criteria: First automated Unity build in Q3; Unreal nightly builds in Q4
@@ -1252,7 +1142,6 @@ goals:
             children:
               - slug: a2-4-3-1
                 kind: action
-                code: 2.4.3.1
                 title: 'Plan the Unity and Unreal build server: requirements and cost'
                 criteria: Costed proposal
                 owners:
@@ -1265,7 +1154,6 @@ goals:
                     due: 2027-06
               - slug: a2-4-3-2
                 kind: action
-                code: 2.4.3.2
                 title: Stand up the build server and run the first automated Unity build
                 criteria: Build server live
                 owners:
@@ -1278,7 +1166,6 @@ goals:
                     due: 2027-09
               - slug: a2-4-3-3
                 kind: action
-                code: 2.4.3.3
                 title: Add automated Unreal builds and artefact storage
                 criteria: Nightly builds
                 owners:
@@ -1295,7 +1182,6 @@ goals:
       automation do the repeat work.
   - slug: p3
     kind: pillar
-    code: '3'
     title: Visible quality
     criteria: Every project has a quality scorecard the business can read
     owners:
@@ -1306,14 +1192,12 @@ goals:
     children:
       - slug: o3-1
         kind: objective
-        code: '3.1'
         title: A quality scorecard for every project
         owners:
           - unassigned@company.com
         children:
           - slug: k3-1-1
             kind: key_result
-            code: 3.1.1
             type: quick_wins
             title: Scorecard and gate checklists defined for all three platforms
             criteria: Scorecard format; checklists for web, Unity and Unreal
@@ -1323,7 +1207,6 @@ goals:
             children:
               - slug: a3-1-1-1
                 kind: action
-                code: 3.1.1.1
                 title:
                   'Define the one-page quality scorecard: performance, accessibility, security, code review,
                   gate results'
@@ -1333,7 +1216,6 @@ goals:
                 targetQuarter: Q1
               - slug: a3-1-1-2
                 kind: action
-                code: 3.1.1.2
                 title: Name the data source and owner for each scorecard line
                 criteria: Source list
                 owners:
@@ -1341,7 +1223,6 @@ goals:
                 targetQuarter: Q1
               - slug: a3-1-1-3
                 kind: action
-                code: 3.1.1.3
                 title: Write Discovery and Alpha gate checklists for web
                 criteria: Checklists in use
                 owners:
@@ -1349,7 +1230,6 @@ goals:
                 targetQuarter: Q1
               - slug: a3-1-1-4
                 kind: action
-                code: 3.1.1.4
                 title: Write Beta and release-candidate gate checklists for web
                 criteria: Checklists in use
                 owners:
@@ -1357,7 +1237,6 @@ goals:
                 targetQuarter: Q1
               - slug: a3-1-1-5
                 kind: action
-                code: 3.1.1.5
                 title: Write gate checklists for Unity
                 criteria: Unity checklists
                 owners:
@@ -1365,7 +1244,6 @@ goals:
                 targetQuarter: Q2
               - slug: a3-1-1-6
                 kind: action
-                code: 3.1.1.6
                 title: Write gate checklists for Unreal
                 criteria: Unreal checklists
                 owners:
@@ -1373,7 +1251,6 @@ goals:
                 targetQuarter: Q2
           - slug: k3-1-2
             kind: key_result
-            code: 3.1.2
             type: project
             title: Scorecard piloted and revised
             criteria: 2 live projects scored; scorecard v2
@@ -1385,7 +1262,6 @@ goals:
             children:
               - slug: a3-1-2-1
                 kind: action
-                code: 3.1.2.1
                 title: Create the scorecard template in the project folder
                 criteria: Template ready to copy
                 owners:
@@ -1393,7 +1269,6 @@ goals:
                 targetQuarter: Q2
               - slug: a3-1-2-2
                 kind: action
-                code: 3.1.2.2
                 title: Pilot the scorecard on a first live project
                 criteria: One completed scorecard
                 owners:
@@ -1401,7 +1276,6 @@ goals:
                 targetQuarter: Q3
               - slug: a3-1-2-3
                 kind: action
-                code: 3.1.2.3
                 title: Pilot the scorecard on a second live project
                 criteria: Second completed scorecard
                 owners:
@@ -1409,7 +1283,6 @@ goals:
                 targetQuarter: Q3
               - slug: a3-1-2-4
                 kind: action
-                code: 3.1.2.4
                 title: Review pilot feedback and revise the scorecard
                 criteria: Scorecard v2
                 owners:
@@ -1417,7 +1290,6 @@ goals:
                 targetQuarter: Q3
           - slug: k3-1-3
             kind: key_result
-            code: 3.1.3
             type: quick_wins
             title: Scorecard on every project reaching Beta
             criteria: 100% of Beta projects; summary in the monthly team playback
@@ -1427,7 +1299,6 @@ goals:
             children:
               - slug: a3-1-3-1
                 kind: action
-                code: 3.1.3.1
                 title: Include a scorecard summary in the monthly team playback
                 criteria: Regular quality report
                 owners:
@@ -1435,7 +1306,6 @@ goals:
                 targetQuarter: Q4
               - slug: a3-1-3-2
                 kind: action
-                code: 3.1.3.2
                 title: Complete a scorecard on every project reaching Beta
                 criteria: 100% coverage figure
                 owners:
@@ -1445,14 +1315,12 @@ goals:
           release-candidate gate without a hotfix.
       - slug: o3-2
         kind: objective
-        code: '3.2'
         title: Accessibility and performance by default
         owners:
           - unassigned@company.com
         children:
           - slug: k3-2-1
             kind: key_result
-            code: 3.2.1
             type: project
             title: Automated accessibility and performance checks on production web builds
             criteria: 100% of builds checked in CI; failing checks block a pull request
@@ -1464,7 +1332,6 @@ goals:
             children:
               - slug: a3-2-1-1
                 kind: action
-                code: 3.2.1.1
                 title: Add automated accessibility checks to the web starter CI
                 criteria: Failing checks block a pull request
                 owners:
@@ -1472,7 +1339,6 @@ goals:
                 targetQuarter: Q1
               - slug: a3-2-1-2
                 kind: action
-                code: 3.2.1.2
                 title: Add automated performance checks with a Lighthouse budget
                 criteria: Budget enforced in CI
                 owners:
@@ -1480,7 +1346,6 @@ goals:
                 targetQuarter: Q1
           - slug: k3-2-2
             kind: key_result
-            code: 3.2.2
             type: quick_wins
             title: Spatial accessibility checklist v1 published
             criteria: Unity and Unreal checklists
@@ -1490,7 +1355,6 @@ goals:
             children:
               - slug: a3-2-2-1
                 kind: action
-                code: 3.2.2.1
                 title: Publish the spatial accessibility checklist v1 for Unity
                 criteria: Unity checklist
                 owners:
@@ -1498,7 +1362,6 @@ goals:
                 targetQuarter: Q2
               - slug: a3-2-2-2
                 kind: action
-                code: 3.2.2.2
                 title: Publish the spatial accessibility checklist v1 for Unreal
                 criteria: Unreal checklist
                 owners:
@@ -1506,7 +1369,6 @@ goals:
                 targetQuarter: Q2
           - slug: k3-2-3
             kind: key_result
-            code: 3.2.3
             type: project
             title: Shared accessible components audited and fixed
             criteria: Audit report; fix list closed
@@ -1517,7 +1379,6 @@ goals:
             children:
               - slug: a3-2-3-1
                 kind: action
-                code: 3.2.3.1
                 title: 'Audit shared accessible components: modals, tabs, forms, navigation'
                 criteria: Audit results and fix list
                 owners:
@@ -1525,7 +1386,6 @@ goals:
                 targetQuarter: Q2
               - slug: a3-2-3-2
                 kind: action
-                code: 3.2.3.2
                 title: Fix the issues from the component audit
                 criteria: Fix list closed
                 owners:
@@ -1533,7 +1393,6 @@ goals:
                 targetQuarter: Q3
           - slug: k3-2-4
             kind: key_result
-            code: 3.2.4
             type: project
             title: Unreal keyboard and gamepad navigation prototyped
             criteria: Working prototype and findings
@@ -1544,7 +1403,6 @@ goals:
             children:
               - slug: a3-2-4-1
                 kind: action
-                code: 3.2.4.1
                 title: Prototype Unreal keyboard and gamepad navigation using CommonUI
                 criteria: Working prototype
                 owners:
@@ -1552,7 +1410,6 @@ goals:
                 targetQuarter: Q3
               - slug: a3-2-4-2
                 kind: action
-                code: 3.2.4.2
                 title: Write up the Unreal navigation findings and add them to the framework
                 criteria: Findings note
                 owners:
@@ -1560,7 +1417,6 @@ goals:
                 targetQuarter: Q3
           - slug: k3-2-5
             kind: key_result
-            code: 3.2.5
             type: project
             title: Assistive-technology session run on a live product
             criteria: Session report; fixes closed
@@ -1571,7 +1427,6 @@ goals:
             children:
               - slug: a3-2-5-1
                 kind: action
-                code: 3.2.5.1
                 title: Plan an assistive-technology usability session on one live product
                 criteria: Session plan and recruits
                 owners:
@@ -1579,7 +1434,6 @@ goals:
                 targetQuarter: Q3
               - slug: a3-2-5-2
                 kind: action
-                code: 3.2.5.2
                 title: Run the assistive-technology session and report
                 criteria: Session report
                 owners:
@@ -1587,7 +1441,6 @@ goals:
                 targetQuarter: Q4
               - slug: a3-2-5-3
                 kind: action
-                code: 3.2.5.3
                 title: Raise and close the fixes from the session
                 criteria: Fixes closed
                 owners:
@@ -1602,7 +1455,6 @@ goals:
       the visual quality, so it is valued and protected.
   - slug: p4
     kind: pillar
-    code: '4'
     title: One delivery team
     criteria: Dev, UX, Vis and Creative run one process, from joint discovery to retro
     owners:
@@ -1613,14 +1465,12 @@ goals:
     children:
       - slug: o4-1
         kind: objective
-        code: '4.1'
         title: Joint discovery and clear ownership
         owners:
           - unassigned@company.com
         children:
           - slug: k4-1-1
             kind: key_result
-            code: 4.1.1
             type: quick_wins
             title: Joint discovery on complex projects
             criteria: Kickoff template in use; 100% of complex projects from Q2
@@ -1630,7 +1480,6 @@ goals:
             children:
               - slug: a4-1-1-1
                 kind: action
-                code: 4.1.1.1
                 title: 'Create a joint discovery kickoff template: runtime budgets, pre-mortem, starter used'
                 criteria: Template ready
                 owners:
@@ -1638,7 +1487,6 @@ goals:
                 targetQuarter: Q1
               - slug: a4-1-1-2
                 kind: action
-                code: 4.1.1.2
                 title: Run joint discovery on the first complex project
                 criteria: Discovery held, notes shared
                 owners:
@@ -1646,7 +1494,6 @@ goals:
                 targetQuarter: Q2
           - slug: k4-1-2
             kind: key_result
-            code: 4.1.2
             type: quick_wins
             title: Decision owners and the UX-cut protocol agreed
             criteria: Responsibility matrix and signed-off protocol
@@ -1656,7 +1503,6 @@ goals:
             children:
               - slug: a4-1-2-1
                 kind: action
-                code: 4.1.2.1
                 title: Draft a one-page responsibility matrix with a decision owner per project phase
                 criteria: Draft matrix
                 owners:
@@ -1664,7 +1510,6 @@ goals:
                 targetQuarter: Q1
               - slug: a4-1-2-2
                 kind: action
-                code: 4.1.2.2
                 title: Review and sign off the responsibility matrix
                 criteria: Agreed matrix
                 owners:
@@ -1672,7 +1517,6 @@ goals:
                 targetQuarter: Q1
               - slug: a4-1-2-3
                 kind: action
-                code: 4.1.2.3
                 title: Draft the protocol for when UX or accessibility can be cut, and who decides
                 criteria: Draft protocol
                 owners:
@@ -1680,7 +1524,6 @@ goals:
                 targetQuarter: Q2
               - slug: a4-1-2-4
                 kind: action
-                code: 4.1.2.4
                 title: Sign off the protocol with Dev, UX and Creative leads
                 criteria: Signed-off protocol
                 owners:
@@ -1688,7 +1531,6 @@ goals:
                 targetQuarter: Q2
           - slug: k4-1-3
             kind: key_result
-            code: 4.1.3
             type: quick_wins
             title: A retro after every major launch
             criteria: Retro template; first retro in Q3; actions reviewed in Q4
@@ -1698,7 +1540,6 @@ goals:
             children:
               - slug: a4-1-3-1
                 kind: action
-                code: 4.1.3.1
                 title: Create the post-launch retro template and action log
                 criteria: Template ready
                 owners:
@@ -1706,7 +1547,6 @@ goals:
                 targetQuarter: Q2
               - slug: a4-1-3-2
                 kind: action
-                code: 4.1.3.2
                 title: Hold the first post-launch retro and log the actions
                 criteria: Retro notes and action log
                 owners:
@@ -1714,7 +1554,6 @@ goals:
                 targetQuarter: Q3
               - slug: a4-1-3-3
                 kind: action
-                code: 4.1.3.3
                 title: Review retro actions and report what changed
                 criteria: Retro review
                 owners:
@@ -1722,7 +1561,6 @@ goals:
                 targetQuarter: Q4
           - slug: k4-1-4
             kind: key_result
-            code: 4.1.4
             type: quick_wins
             title: Common lexicon in use
             criteria: Around 30 shared terms published
@@ -1732,7 +1570,6 @@ goals:
             children:
               - slug: a4-1-4-1
                 kind: action
-                code: 4.1.4.1
                 title: 'Draft the common lexicon: around 30 shared terms'
                 criteria: Draft glossary
                 owners:
@@ -1740,7 +1577,6 @@ goals:
                 targetQuarter: Q3
               - slug: a4-1-4-2
                 kind: action
-                code: 4.1.4.2
                 title: Publish common lexicon v1
                 criteria: Shared glossary
                 owners:
@@ -1751,14 +1587,12 @@ goals:
           of projects.
       - slug: o4-2
         kind: objective
-        code: '4.2'
         title: Leaner scoping and better handoffs
         owners:
           - unassigned@company.com
         children:
           - slug: k4-2-1
             kind: key_result
-            code: 4.2.1
             type: quick_wins
             title: Scoping and estimate baselines recorded
             criteria: Scoping time and estimate versus actual for the last 10 projects
@@ -1768,7 +1602,6 @@ goals:
             children:
               - slug: a4-2-1-1
                 kind: action
-                code: 4.2.1.1
                 title: Baseline scoping time on the last 10 projects
                 criteria: Scoping baseline
                 owners:
@@ -1776,7 +1609,6 @@ goals:
                 targetQuarter: Q1
               - slug: a4-2-1-2
                 kind: action
-                code: 4.2.1.2
                 title: Baseline estimate versus actual hours on the last 10 projects
                 criteria: Estimate accuracy baseline
                 owners:
@@ -1784,7 +1616,6 @@ goals:
                 targetQuarter: Q1
           - slug: k4-2-2
             kind: key_result
-            code: 4.2.2
             type: quick_wins
             title: Standard briefs scoped within 48 hours
             criteria: 48 hours by Q3 (baseline set in Q1)
@@ -1794,7 +1625,6 @@ goals:
             children:
               - slug: a4-2-2-1
                 kind: action
-                code: 4.2.2.1
                 title: Define the complexity and risk score
                 criteria: Scoring guide
                 owners:
@@ -1802,7 +1632,6 @@ goals:
                 targetQuarter: Q2
               - slug: a4-2-2-2
                 kind: action
-                code: 4.2.2.2
                 title: Create the lean scoping template using the score
                 criteria: Template ready
                 owners:
@@ -1810,7 +1639,6 @@ goals:
                 targetQuarter: Q2
               - slug: a4-2-2-3
                 kind: action
-                code: 4.2.2.3
                 title: Create a standard requirements brief for Dev and UX intake
                 criteria: Brief template
                 owners:
@@ -1818,7 +1646,6 @@ goals:
                 targetQuarter: Q2
               - slug: a4-2-2-4
                 kind: action
-                code: 4.2.2.4
                 title: Pilot the scoping template and brief on three new briefs
                 criteria: Pilot feedback
                 owners:
@@ -1826,7 +1653,6 @@ goals:
                 targetQuarter: Q3
           - slug: k4-2-3
             kind: key_result
-            code: 4.2.3
             type: quick_wins
             title: Handoffs run live and delivered hours tracked against quotes
             criteria: Delivered hours within 15% of quote by Q4 (baseline set in Q1); 2 live handoffs
@@ -1836,7 +1662,6 @@ goals:
             children:
               - slug: a4-2-3-1
                 kind: action
-                code: 4.2.3.1
                 title: Create the Dev and UX handoff checklist
                 criteria: Checklist in use
                 owners:
@@ -1844,7 +1669,6 @@ goals:
                 targetQuarter: Q3
               - slug: a4-2-3-2
                 kind: action
-                code: 4.2.3.2
                 title: Run a live handoff session on the first project
                 criteria: Session held, notes shared
                 owners:
@@ -1852,7 +1676,6 @@ goals:
                 targetQuarter: Q3
               - slug: a4-2-3-3
                 kind: action
-                code: 4.2.3.3
                 title: Run a live handoff session on the second project
                 criteria: Session held, notes shared
                 owners:
@@ -1860,7 +1683,6 @@ goals:
                 targetQuarter: Q4
               - slug: a4-2-3-4
                 kind: action
-                code: 4.2.3.4
                 title: Compare scoping time and estimate accuracy with the baselines and report
                 criteria: Before and after report
                 owners:
@@ -1871,14 +1693,12 @@ goals:
           15% of quote by Q4 (baseline set in Q1).
       - slug: o4-3
         kind: objective
-        code: '4.3'
         title: Dev, UX and Vis as one connected core
         owners:
           - unassigned@company.com
         children:
           - slug: k4-3-1
             kind: key_result
-            code: 4.3.1
             type: quick_wins
             title: Vis joins discovery and review
             criteria: Vis lead in joint discovery on 100% of real-time projects from Q2
@@ -1888,7 +1708,6 @@ goals:
             children:
               - slug: a4-3-1-1
                 kind: action
-                code: 4.3.1.1
                 title: "Map today's handoffs between Vis, UX and Dev: where designs, assets and builds change hands"
                 criteria: Handoff map
                 owners:
@@ -1896,7 +1715,6 @@ goals:
                 targetQuarter: Q1
               - slug: a4-3-1-2
                 kind: action
-                code: 4.3.1.2
                 title: Add Vis to the kickoff template and the responsibility matrix
                 criteria: Updated template and matrix
                 owners:
@@ -1904,7 +1722,6 @@ goals:
                 targetQuarter: Q1
               - slug: a4-3-1-3
                 kind: action
-                code: 4.3.1.3
                 title: Have a Vis lead join joint discovery on complex projects
                 criteria: Vis present at discovery
                 owners:
@@ -1912,7 +1729,6 @@ goals:
                 targetQuarter: Q2
               - slug: a4-3-1-4
                 kind: action
-                code: 4.3.1.4
                 title: Set a shared review point where UX, Vis and Dev check designs and assets before build
                 criteria: Review point in the project plan
                 owners:
@@ -1920,7 +1736,6 @@ goals:
                 targetQuarter: Q2
           - slug: k4-3-2
             kind: key_result
-            code: 4.3.2
             type: project
             title: Shared asset spec and library in use
             criteria: Spec v2 in use on every real-time project by Q4
@@ -1931,7 +1746,6 @@ goals:
             children:
               - slug: a4-3-2-1
                 kind: action
-                code: 4.3.2.1
                 title:
                   'Agree a shared asset spec for Vis output into real-time builds: formats, naming, polygon and
                   texture budgets'
@@ -1941,7 +1755,6 @@ goals:
                 targetQuarter: Q1
               - slug: a4-3-2-2
                 kind: action
-                code: 4.3.2.2
                 title: Set up a shared asset library with versioning
                 criteria: Library live
                 owners:
@@ -1949,7 +1762,6 @@ goals:
                 targetQuarter: Q2
               - slug: a4-3-2-3
                 kind: action
-                code: 4.3.2.3
                 title: Pilot the asset spec on one real-time project
                 criteria: Pilot project and feedback
                 owners:
@@ -1957,7 +1769,6 @@ goals:
                 targetQuarter: Q3
               - slug: a4-3-2-4
                 kind: action
-                code: 4.3.2.4
                 title: Pair a Vis artist with a developer on one asset optimisation pass
                 criteria: Before and after asset sizes
                 owners:
@@ -1965,7 +1776,6 @@ goals:
                 targetQuarter: Q3
               - slug: a4-3-2-5
                 kind: action
-                code: 4.3.2.5
                 title: Review the pilot and publish asset spec v2
                 criteria: Asset spec v2
                 owners:
@@ -1973,7 +1783,6 @@ goals:
                 targetQuarter: Q4
           - slug: k4-3-3
             kind: key_result
-            code: 4.3.3
             type: quick_wins
             title: Asset budgets on the quality scorecard
             criteria: Scorecard line live for real-time projects
@@ -1983,7 +1792,6 @@ goals:
             children:
               - slug: a4-3-3-1
                 kind: action
-                code: 4.3.3.1
                 title: Add asset budget checks to the quality scorecard for real-time projects
                 criteria: Scorecard line added
                 owners:
@@ -2002,7 +1810,6 @@ goals:
       early when they are cheap to fix.
   - slug: p5
     kind: pillar
-    code: '5'
     title: Capability and growth
     criteria: No core stack depends on one person
     owners:
@@ -2013,14 +1820,12 @@ goals:
     children:
       - slug: o5-1
         kind: objective
-        code: '5.1'
         title: Skills coverage with no single points of failure
         owners:
           - unassigned@company.com
         children:
           - slug: k5-1-1
             kind: key_result
-            code: 5.1.1
             type: quick_wins
             title: Skills matrix baselined and re-run
             criteria: Baseline in Q1; before and after report in Q4
@@ -2030,7 +1835,6 @@ goals:
             children:
               - slug: a5-1-1-1
                 kind: action
-                code: 5.1.1.1
                 title: Build the skills matrix across the core stacks and accessibility
                 criteria: Matrix with a clear baseline
                 owners:
@@ -2038,7 +1842,6 @@ goals:
                 targetQuarter: Q1
               - slug: a5-1-1-2
                 kind: action
-                code: 5.1.1.2
                 title: Re-run the skills matrix
                 criteria: New matrix
                 owners:
@@ -2046,7 +1849,6 @@ goals:
                 targetQuarter: Q4
               - slug: a5-1-1-3
                 kind: action
-                code: 5.1.1.3
                 title: Report the movement since the baseline
                 criteria: Before and after comparison
                 owners:
@@ -2054,7 +1856,6 @@ goals:
                 targetQuarter: Q4
           - slug: k5-1-2
             kind: key_result
-            code: 5.1.2
             type: quick_wins
             title: No single points of failure in the core stacks
             criteria: Every core stack has 2 or more people able to deliver it by Q4
@@ -2064,7 +1865,6 @@ goals:
             children:
               - slug: a5-1-2-1
                 kind: action
-                code: 5.1.2.1
                 title: List every single-person dependency
                 criteria: Dependency list
                 owners:
@@ -2072,7 +1872,6 @@ goals:
                 targetQuarter: Q1
               - slug: a5-1-2-2
                 kind: action
-                code: 5.1.2.2
                 title: Agree a cover plan for each dependency
                 criteria: One-page plan
                 owners:
@@ -2080,7 +1879,6 @@ goals:
                 targetQuarter: Q1
               - slug: a5-1-2-3
                 kind: action
-                code: 5.1.2.3
                 title: Start a monthly cross-stack pairing rota
                 criteria: Rota running
                 owners:
@@ -2088,7 +1886,6 @@ goals:
                 targetQuarter: Q2
               - slug: a5-1-2-4
                 kind: action
-                code: 5.1.2.4
                 title: Check mid-year progress against the cover plan
                 criteria: Progress note
                 owners:
@@ -2096,7 +1893,6 @@ goals:
                 targetQuarter: Q3
           - slug: k5-1-3
             kind: key_result
-            code: 5.1.3
             type: project
             title: Internal Unreal guide published
             criteria: Guide v1
@@ -2107,7 +1903,6 @@ goals:
             children:
               - slug: a5-1-3-1
                 kind: action
-                code: 5.1.3.1
                 title: Write the internal Unreal guide v1
                 criteria: Guide published
                 owners:
@@ -2115,7 +1910,6 @@ goals:
                 targetQuarter: Q2
           - slug: k5-1-4
             kind: key_result
-            code: 5.1.4
             type: quick_wins
             title: Three lunch-and-learns delivered
             criteria: Unreal basics; cloud and GIS; Unity for web developers
@@ -2125,7 +1919,6 @@ goals:
             children:
               - slug: a5-1-4-1
                 kind: action
-                code: 5.1.4.1
                 title: 'Run lunch-and-learn 1: Unreal basics'
                 criteria: Session held
                 owners:
@@ -2133,7 +1926,6 @@ goals:
                 targetQuarter: Q2
               - slug: a5-1-4-2
                 kind: action
-                code: 5.1.4.2
                 title: 'Run lunch-and-learn 2: cloud and GIS basics'
                 criteria: Session held
                 owners:
@@ -2141,7 +1933,6 @@ goals:
                 targetQuarter: Q3
               - slug: a5-1-4-3
                 kind: action
-                code: 5.1.4.3
                 title: 'Run lunch-and-learn 3: Unity for web developers'
                 criteria: Session held
                 owners:
@@ -2152,14 +1943,12 @@ goals:
           deliver it by Q4.
       - slug: o5-2
         kind: objective
-        code: '5.2'
         title: Shared knowledge across disciplines
         owners:
           - unassigned@company.com
         children:
           - slug: k5-2-1
             kind: key_result
-            code: 5.2.1
             type: quick_wins
             title: Knowledge hub live
             criteria: Live in Q1 with the first 10 entries
@@ -2169,7 +1958,6 @@ goals:
             children:
               - slug: a5-2-1-1
                 kind: action
-                code: 5.2.1.1
                 title: Agree the knowledge hub structure
                 criteria: Agreed structure
                 owners:
@@ -2177,7 +1965,6 @@ goals:
                 targetQuarter: Q1
               - slug: a5-2-1-2
                 kind: action
-                code: 5.2.1.2
                 title: Add the first 10 entries to the hub
                 criteria: Hub live
                 owners:
@@ -2185,7 +1972,6 @@ goals:
                 targetQuarter: Q1
           - slug: k5-2-2
             kind: key_result
-            code: 5.2.2
             type: quick_wins
             title: Cross-team sessions each quarter
             criteria: One session each quarter from Q2
@@ -2195,7 +1981,6 @@ goals:
             children:
               - slug: a5-2-2-1
                 kind: action
-                code: 5.2.2.1
                 title: Run a "how dev works" session for Creative, Vis, Motion and PM
                 criteria: Session held, slides shared
                 owners:
@@ -2203,7 +1988,6 @@ goals:
                 targetQuarter: Q2
               - slug: a5-2-2-2
                 kind: action
-                code: 5.2.2.2
                 title: Write a one-page guide on why estimates take the time they do
                 criteria: Shared guide
                 owners:
@@ -2211,7 +1995,6 @@ goals:
                 targetQuarter: Q2
               - slug: a5-2-2-3
                 kind: action
-                code: 5.2.2.3
                 title: Run a "how Vis and Motion work" session for Dev
                 criteria: Session held, slides shared
                 owners:
@@ -2219,7 +2002,6 @@ goals:
                 targetQuarter: Q3
               - slug: a5-2-2-4
                 kind: action
-                code: 5.2.2.4
                 title: Run the Q4 cross-team session
                 criteria: Session held
                 owners:
@@ -2227,7 +2009,6 @@ goals:
                 targetQuarter: Q4
           - slug: k5-2-3
             kind: key_result
-            code: 5.2.3
             type: quick_wins
             title: Standards and onboarding built on the starters
             criteria: Blueprint standard published; onboarding checklist tested
@@ -2237,7 +2018,6 @@ goals:
             children:
               - slug: a5-2-3-1
                 kind: action
-                code: 5.2.3.1
                 title: 'Draft standards for logic built by non-developers: Blueprint naming and review'
                 criteria: Draft standard
                 owners:
@@ -2245,7 +2025,6 @@ goals:
                 targetQuarter: Q3
               - slug: a5-2-3-2
                 kind: action
-                code: 5.2.3.2
                 title: Publish the Blueprint standard
                 criteria: One-page standard
                 owners:
@@ -2253,7 +2032,6 @@ goals:
                 targetQuarter: Q4
               - slug: a5-2-3-3
                 kind: action
-                code: 5.2.3.3
                 title: Draft the new-joiner onboarding checklist built on the starters
                 criteria: Draft checklist
                 owners:
@@ -2261,7 +2039,6 @@ goals:
                 targetQuarter: Q4
               - slug: a5-2-3-4
                 kind: action
-                code: 5.2.3.4
                 title: Test the checklist by setting up each starter from scratch
                 criteria: Checklist ready for the next hire
                 owners:
@@ -2273,7 +2050,6 @@ goals:
       share knowledge and shrink the "magic box" effect.
   - slug: p6
     kind: pillar
-    code: '6'
     title: AI-enabled development
     criteria: AI is a safe, measured part of how we build, cutting the time spent writing code by hand
     owners:
@@ -2284,14 +2060,12 @@ goals:
     children:
       - slug: o6-1
         kind: objective
-        code: '6.1'
         title: Skills for building with AI
         owners:
           - unassigned@company.com
         children:
           - slug: k6-1-1
             kind: key_result
-            code: 6.1.1
             type: quick_wins
             title: AI skills baseline and approved tools agreed
             criteria: Survey done; approved tool list; skills target per person
@@ -2301,7 +2075,6 @@ goals:
             children:
               - slug: a6-1-1-1
                 kind: action
-                code: 6.1.1.1
                 title: Survey the team on current AI tool use, confidence and blockers
                 criteria: Survey results
                 owners:
@@ -2309,7 +2082,6 @@ goals:
                 targetQuarter: Q1
               - slug: a6-1-1-2
                 kind: action
-                code: 6.1.1.2
                 title: Agree the approved tools and what each is for
                 criteria: Approved tool list
                 owners:
@@ -2317,7 +2089,6 @@ goals:
                 targetQuarter: Q1
               - slug: a6-1-1-3
                 kind: action
-                code: 6.1.1.3
                 title: Set a skills target per person and a training plan
                 criteria: Training plan
                 owners:
@@ -2325,7 +2096,6 @@ goals:
                 targetQuarter: Q2
           - slug: k6-1-2
             kind: key_result
-            code: 6.1.2
             type: quick_wins
             title: Every developer trained on a hands-on AI workflow
             criteria: 4 workshops delivered; each developer attends at least 3
@@ -2336,7 +2106,6 @@ goals:
             children:
               - slug: a6-1-2-1
                 kind: action
-                code: 6.1.2.1
                 title: 'Run workshop 1: prompting and context for code'
                 criteria: Session held, notes shared
                 owners:
@@ -2344,7 +2113,6 @@ goals:
                 targetQuarter: Q2
               - slug: a6-1-2-2
                 kind: action
-                code: 6.1.2.2
                 title: 'Run workshop 2: agentic coding, reviewing AI output and debugging with AI'
                 criteria: Session held, notes shared
                 owners:
@@ -2352,7 +2120,6 @@ goals:
                 targetQuarter: Q2
               - slug: a6-1-2-3
                 kind: action
-                code: 6.1.2.3
                 title: 'Run workshop 3: AI for Unity and Unreal projects'
                 criteria: Session held, notes shared
                 owners:
@@ -2360,7 +2127,6 @@ goals:
                 targetQuarter: Q3
               - slug: a6-1-2-4
                 kind: action
-                code: 6.1.2.4
                 title: 'Run workshop 4: AI for UX research, handoff and accessibility checks'
                 criteria: Session held, notes shared
                 owners:
@@ -2368,7 +2134,6 @@ goals:
                 targetQuarter: Q3
           - slug: k6-1-3
             kind: key_result
-            code: 6.1.3
             type: project
             title: Shared prompt and skills library in use
             criteria: First 10 proven prompts and skills; pruned each quarter
@@ -2380,7 +2145,6 @@ goals:
             children:
               - slug: a6-1-3-1
                 kind: action
-                code: 6.1.3.1
                 title: Set up a shared library for prompts, project instructions and agent skills
                 criteria: Library live
                 owners:
@@ -2388,7 +2152,6 @@ goals:
                 targetQuarter: Q2
               - slug: a6-1-3-2
                 kind: action
-                code: 6.1.3.2
                 title: Add the first 10 proven prompts and skills for Vue, Unity and Unreal
                 criteria: Ten entries
                 owners:
@@ -2396,7 +2159,6 @@ goals:
                 targetQuarter: Q3
               - slug: a6-1-3-3
                 kind: action
-                code: 6.1.3.3
                 title: Name an owner and prune the library each quarter
                 criteria: Review routine in place
                 owners:
@@ -2404,7 +2166,6 @@ goals:
                 targetQuarter: Q4
           - slug: k6-1-4
             kind: key_result
-            code: 6.1.4
             type: quick_wins
             title: AI practice shared every month
             criteria: Monthly show-and-tell; skills reassessed in Q4
@@ -2414,7 +2175,6 @@ goals:
             children:
               - slug: a6-1-4-1
                 kind: action
-                code: 6.1.4.1
                 title: Start a monthly AI show-and-tell that covers failures as well as wins
                 criteria: First session held
                 owners:
@@ -2422,7 +2182,6 @@ goals:
                 targetQuarter: Q2
               - slug: a6-1-4-2
                 kind: action
-                code: 6.1.4.2
                 title: Publish a "what worked and what failed" digest
                 criteria: Shared digest
                 owners:
@@ -2430,7 +2189,6 @@ goals:
                 targetQuarter: Q3
               - slug: a6-1-4-3
                 kind: action
-                code: 6.1.4.3
                 title: Reassess skills against the Q2 targets
                 criteria: Before and after comparison
                 owners:
@@ -2438,7 +2196,6 @@ goals:
                 targetQuarter: Q4
               - slug: a6-1-4-4
                 kind: action
-                code: 6.1.4.4
                 title: Set AI skills targets for next year
                 criteria: Targets agreed
                 owners:
@@ -2449,14 +2206,12 @@ goals:
           survey baseline by Q4.
       - slug: o6-2
         kind: objective
-        code: '6.2'
         title: Rapid prototyping and better decisions
         owners:
           - unassigned@company.com
         children:
           - slug: k6-2-1
             kind: key_result
-            code: 6.2.1
             type: project
             title: Rapid prototype method used on pitches and discovery
             criteria: Playbook and kit ready; used on live work; time saved measured
@@ -2468,7 +2223,6 @@ goals:
             children:
               - slug: a6-2-1-1
                 kind: action
-                code: 6.2.1.1
                 title: 'Write the one-day and one-week AI prototype playbook: scope, tools, throwaway rules'
                 criteria: Playbook agreed
                 owners:
@@ -2476,7 +2230,6 @@ goals:
                 targetQuarter: Q1
               - slug: a6-2-1-2
                 kind: action
-                code: 6.2.1.2
                 title: Add AI agent setup and starter prompts to the pitch proof-of-concept scaffold (1.1.3.2)
                 criteria: Scaffold ready to clone
                 owners:
@@ -2484,7 +2237,6 @@ goals:
                 targetQuarter: Q2
               - slug: a6-2-1-3
                 kind: action
-                code: 6.2.1.3
                 title: Run a rapid prototype sprint on a live pursuit or discovery phase
                 criteria: Prototype shown to the client or team
                 owners:
@@ -2492,7 +2244,6 @@ goals:
                 targetQuarter: Q2
               - slug: a6-2-1-4
                 kind: action
-                code: 6.2.1.4
                 title: Review the sprint and measure time saved against the usual route
                 criteria: Review note
                 owners:
@@ -2500,7 +2251,6 @@ goals:
                 targetQuarter: Q3
               - slug: a6-2-1-5
                 kind: action
-                code: 6.2.1.5
                 title: Add the prototyping method to the joint discovery kickoff template
                 criteria: Updated template
                 owners:
@@ -2508,7 +2258,6 @@ goals:
                 targetQuarter: Q4
           - slug: k6-2-2
             kind: key_result
-            code: 6.2.2
             type: quick_wins
             title: AI-assisted research and decisions recorded on projects
             criteria: Decision log and research routine used on 2 live projects
@@ -2518,7 +2267,6 @@ goals:
             children:
               - slug: a6-2-2-1
                 kind: action
-                code: 6.2.2.1
                 title: 'Create a decision log template: options, AI input, human decision, reason'
                 criteria: Template ready
                 owners:
@@ -2526,7 +2274,6 @@ goals:
                 targetQuarter: Q2
               - slug: a6-2-2-2
                 kind: action
-                code: 6.2.2.2
                 title: 'Set up an AI-assisted research routine: sources, citation check, summary'
                 criteria: Routine documented
                 owners:
@@ -2534,7 +2281,6 @@ goals:
                 targetQuarter: Q3
               - slug: a6-2-2-3
                 kind: action
-                code: 6.2.2.3
                 title: Agree how AI is used in user research and synthesis, including consent and data rules
                 criteria: Agreed approach with UX
                 owners:
@@ -2542,7 +2288,6 @@ goals:
                 targetQuarter: Q3
               - slug: a6-2-2-4
                 kind: action
-                code: 6.2.2.4
                 title: Use the routine and the decision log on two live projects and record time saved
                 criteria: Two projects, time saved
                 owners:
@@ -2553,14 +2298,12 @@ goals:
           with time to first prototype measured against the usual route.
       - slug: o6-3
         kind: objective
-        code: '6.3'
         title: Guidelines, gotchas and human in the loop
         owners:
           - unassigned@company.com
         children:
           - slug: k6-3-1
             kind: key_result
-            code: 6.3.1
             type: quick_wins
             title: AI use guidelines v1 published
             criteria: Approved tools, data rules and allowed tasks signed off and briefed to the whole team
@@ -2571,7 +2314,6 @@ goals:
             children:
               - slug: a6-3-1-1
                 kind: action
-                code: 6.3.1.1
                 title: 'Draft the AI use guidelines: approved tools, allowed tasks, tasks that need approval'
                 criteria: Draft guidelines
                 owners:
@@ -2579,7 +2321,6 @@ goals:
                 targetQuarter: Q1
               - slug: a6-3-1-2
                 kind: action
-                code: 6.3.1.2
                 title: Agree what client and project data may go into which AI tools, checking client contracts
                 criteria: Data rules
                 owners:
@@ -2587,7 +2328,6 @@ goals:
                 targetQuarter: Q1
               - slug: a6-3-1-3
                 kind: action
-                code: 6.3.1.3
                 title: Review the draft with leadership and IT
                 criteria: Review notes
                 owners:
@@ -2595,7 +2335,6 @@ goals:
                 targetQuarter: Q1
               - slug: a6-3-1-4
                 kind: action
-                code: 6.3.1.4
                 title: Publish guidelines v1 and brief the whole team
                 criteria: Guidelines live
                 owners:
@@ -2603,7 +2342,6 @@ goals:
                 targetQuarter: Q1
           - slug: k6-3-2
             kind: key_result
-            code: 6.3.2
             type: project
             title: Human-in-the-loop review rules applied
             criteria:
@@ -2617,7 +2355,6 @@ goals:
             children:
               - slug: a6-3-2-1
                 kind: action
-                code: 6.3.2.1
                 title:
                   "Define the review rules: what AI can do alone, what needs a person's review, what needs
                   senior sign-off"
@@ -2627,7 +2364,6 @@ goals:
                 targetQuarter: Q1
               - slug: a6-3-2-2
                 kind: action
-                code: 6.3.2.2
                 title: Add an AI-assisted marker and checklist to the pull request template
                 criteria: Template updated
                 owners:
@@ -2635,7 +2371,6 @@ goals:
                 targetQuarter: Q2
               - slug: a6-3-2-3
                 kind: action
-                code: 6.3.2.3
                 title: 'Add AI checks to the gate checklists: licences, secrets, tests, accessibility'
                 criteria: Gate checklists updated
                 owners:
@@ -2643,7 +2378,6 @@ goals:
                 targetQuarter: Q2
               - slug: a6-3-2-4
                 kind: action
-                code: 6.3.2.4
                 title: Pilot the review rules on two live projects and adjust
                 criteria: Pilot feedback
                 owners:
@@ -2651,7 +2385,6 @@ goals:
                 targetQuarter: Q3
               - slug: a6-3-2-5
                 kind: action
-                code: 6.3.2.5
                 title: Publish review rules v2
                 criteria: Rules v2
                 owners:
@@ -2659,7 +2392,6 @@ goals:
                 targetQuarter: Q4
           - slug: k6-3-3
             kind: key_result
-            code: 6.3.3
             type: quick_wins
             title: Gotchas library maintained
             criteria: Log covers web, Unity, Unreal, UX and accessibility
@@ -2669,7 +2401,6 @@ goals:
             children:
               - slug: a6-3-3-1
                 kind: action
-                code: 6.3.3.1
                 title: 'Start the gotchas log: invented APIs, outdated patterns, licence and secrets risks'
                 criteria: Log live
                 owners:
@@ -2677,7 +2408,6 @@ goals:
                 targetQuarter: Q1
               - slug: a6-3-3-2
                 kind: action
-                code: 6.3.3.2
                 title: Add Unity and Unreal gotchas
                 criteria: Log updated
                 owners:
@@ -2685,7 +2415,6 @@ goals:
                 targetQuarter: Q2
               - slug: a6-3-3-3
                 kind: action
-                code: 6.3.3.3
                 title: Add UX and accessibility gotchas
                 criteria: Log updated
                 owners:
@@ -2693,7 +2422,6 @@ goals:
                 targetQuarter: Q4
           - slug: k6-3-4
             kind: key_result
-            code: 6.3.4
             type: project
             title: Security checks on AI-generated code run automatically
             criteria: Secret, dependency and static checks in the starter CI; one security review closed
@@ -2705,7 +2433,6 @@ goals:
             children:
               - slug: a6-3-4-1
                 kind: action
-                code: 6.3.4.1
                 title: Add secret scanning and dependency checks to the starter CI
                 criteria: Checks in CI
                 owners:
@@ -2713,7 +2440,6 @@ goals:
                 targetQuarter: Q2
               - slug: a6-3-4-2
                 kind: action
-                code: 6.3.4.2
                 title: Add static security analysis to the starter CI
                 criteria: Checks in CI
                 owners:
@@ -2721,7 +2447,6 @@ goals:
                 targetQuarter: Q3
               - slug: a6-3-4-3
                 kind: action
-                code: 6.3.4.3
                 title: Run a security review of one AI-assisted project and record the findings
                 criteria: Review report
                 owners:
@@ -2729,7 +2454,6 @@ goals:
                 targetQuarter: Q3
               - slug: a6-3-4-4
                 kind: action
-                code: 6.3.4.4
                 title: Fix the findings and update the guidelines
                 criteria: Findings closed
                 owners:
@@ -2740,14 +2464,12 @@ goals:
           by a person; no secrets or licence problems found in release candidates.
       - slug: o6-4
         kind: objective
-        code: '6.4'
         title: Faster, more polished delivery, measured
         owners:
           - unassigned@company.com
         children:
           - slug: k6-4-1
             kind: key_result
-            code: 6.4.1
             type: quick_wins
             title: Efficiency measured every quarter
             criteria: Baseline in Q1; reports in Q2, Q3 and Q4
@@ -2757,7 +2479,6 @@ goals:
             children:
               - slug: a6-4-1-1
                 kind: action
-                code: 6.4.1.1
                 title: 'Agree the measures: lead time, time to first prototype, review time, defects after release'
                 criteria: Measures agreed
                 owners:
@@ -2765,7 +2486,6 @@ goals:
                 targetQuarter: Q1
               - slug: a6-4-1-2
                 kind: action
-                code: 6.4.1.2
                 title: Record the baseline for each measure from the last 10 projects
                 criteria: Baseline report
                 owners:
@@ -2773,7 +2493,6 @@ goals:
                 targetQuarter: Q1
               - slug: a6-4-1-3
                 kind: action
-                code: 6.4.1.3
                 title: Publish the Q2 efficiency report
                 criteria: Report
                 owners:
@@ -2781,7 +2500,6 @@ goals:
                 targetQuarter: Q2
               - slug: a6-4-1-4
                 kind: action
-                code: 6.4.1.4
                 title: Publish the Q3 efficiency report
                 criteria: Report
                 owners:
@@ -2789,7 +2507,6 @@ goals:
                 targetQuarter: Q3
               - slug: a6-4-1-5
                 kind: action
-                code: 6.4.1.5
                 title: Publish the year-end efficiency report and set next year's targets
                 criteria: Report and targets
                 owners:
@@ -2797,7 +2514,6 @@ goals:
                 targetQuarter: Q4
           - slug: k6-4-2
             kind: key_result
-            code: 6.4.2
             type: project
             title: AI tooling built into the starters and CI
             criteria: Agent context files, AI test generation and first-pass review in place
@@ -2809,7 +2525,6 @@ goals:
             children:
               - slug: a6-4-2-1
                 kind: action
-                code: 6.4.2.1
                 title: Add agent instructions and project context files to the web starter
                 criteria: Starter updated
                 owners:
@@ -2822,7 +2537,6 @@ goals:
                     due: 2027-05
               - slug: a6-4-2-2
                 kind: action
-                code: 6.4.2.2
                 title: Add the same context files to the Unity base template and the Unreal framework
                 criteria: Templates updated
                 owners:
@@ -2835,7 +2549,6 @@ goals:
                     due: 2027-08
               - slug: a6-4-2-3
                 kind: action
-                code: 6.4.2.3
                 title: Add AI-assisted test generation to the web starter CI
                 criteria: Tests drafted automatically
                 owners:
@@ -2846,7 +2559,6 @@ goals:
                     due: 2027-08
               - slug: a6-4-2-4
                 kind: action
-                code: 6.4.2.4
                 title: Set up first-pass AI code review on pull requests, with human approval still required
                 criteria: Review comments on pull requests
                 owners:
@@ -2859,7 +2571,6 @@ goals:
                     due: 2027-09
               - slug: a6-4-2-5
                 kind: action
-                code: 6.4.2.5
                 title: Add AI-drafted release notes to the CI templates
                 criteria: Release notes drafted automatically
                 owners:
@@ -2870,7 +2581,6 @@ goals:
                     due: 2027-11
           - slug: k6-4-3
             kind: key_result
-            code: 6.4.3
             type: quick_wins
             title: AI spend tracked against time saved
             criteria: Budget agreed in Q1; tracked monthly from Q2
@@ -2880,7 +2590,6 @@ goals:
             children:
               - slug: a6-4-3-1
                 kind: action
-                code: 6.4.3.1
                 title: Agree the AI tool budget and who owns the licences
                 criteria: Budget and owner
                 owners:
@@ -2888,7 +2597,6 @@ goals:
                 targetQuarter: Q1
               - slug: a6-4-3-2
                 kind: action
-                code: 6.4.3.2
                 title: Track spend and usage monthly against hours saved
                 criteria: Monthly figure
                 owners:

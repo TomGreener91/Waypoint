@@ -9,8 +9,8 @@
         </option>
       </select>
       <p class="field-hint">
-        Everything under it moves too. Outline codes stay as they are; edit them afterwards if the
-        numbering should change.
+        Everything under it moves too. It goes last under its new parent and takes the next number
+        there.
       </p>
     </div>
     <p v-if="error" class="alert-error" role="alert">Couldn't move: {{ error }}</p>
@@ -25,14 +25,16 @@
 
 <script setup lang="ts">
   import { computed, ref } from 'vue';
+  import { storeToRefs } from 'pinia';
   import { moveGoal } from '@/services/goals.service';
+  import { useGoalsStore } from '@/stores/goals.store';
   import type { Goal, GoalKind } from '@/types/goal';
   import { errorMessage } from '@/utils/errors';
-  import { KIND_LABELS, LEVEL } from '@/utils/hierarchy';
+  import { KIND_LABELS, LEVEL, nextOrder } from '@/utils/hierarchy';
 
   const props = defineProps<{ goal: Goal; targets: Goal[] }>();
   const emit = defineEmits<{ done: [] }>();
-
+  const { goals } = storeToRefs(useGoalsStore());
   const targetId = ref('');
   const saving = ref(false);
   const error = ref<string | null>(null);
@@ -50,7 +52,7 @@
     saving.value = true;
     error.value = null;
     try {
-      await moveGoal(props.goal, target);
+      await moveGoal(props.goal, target, nextOrder(goals.value, target.id));
       emit('done');
     } catch (e) {
       error.value = errorMessage(e);

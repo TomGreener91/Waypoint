@@ -16,6 +16,8 @@ export function useTreeNavigation(
   roots: Ref<GoalTreeNode[]>,
   treeEl: Ref<HTMLElement | null>,
   onActivate?: (id: string) => void,
+  /** Alt+↑/↓: move the focused item up or down among its siblings. */
+  onReorder?: (id: string, step: -1 | 1) => void,
 ) {
   const expanded = ref(new Set<string>());
   const activeId = ref<string | null>(null);
@@ -100,6 +102,12 @@ export function useTreeNavigation(
     const hasChildren = current.node.children.length > 0;
     const isOpen = expanded.value.has(id);
     const go = (target: VisibleNode | undefined) => target && void focusNode(target.node.goal.id);
+
+    if (event.altKey && onReorder && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+      onReorder(id, event.key === 'ArrowUp' ? -1 : 1);
+      event.preventDefault();
+      return;
+    }
 
     switch (event.key) {
       case 'ArrowDown':
