@@ -3,43 +3,39 @@
     v-if="disciplines.length"
     class="border-control flex items-stretch overflow-hidden rounded-[5px] border text-sm"
     role="group"
-    aria-label="Discipline"
+    aria-label="Switch discipline"
   >
     <button
-      v-for="d in options"
+      v-for="d in disciplines"
       :key="d.id"
       type="button"
       class="discipline-option"
       :aria-pressed="selected === d.id"
-      :title="d.title"
-      @click="selected = d.id"
+      :title="d.name"
+      @click="open(d.id)"
     >
-      {{ d.label }}
+      {{ d.short }}
     </button>
-    <RouterLink
-      :to="{ name: 'disciplines' }"
-      class="text-ink-2 hover:text-ink hover:bg-ink/5 border-control flex items-center border-s px-2"
-      title="Add or rename disciplines"
-      aria-label="Manage disciplines"
-    >
-      <AppIcon name="plus" :size="14" />
-    </RouterLink>
   </div>
 </template>
 
 <script setup lang="ts">
-  import { computed } from 'vue';
   import { storeToRefs } from 'pinia';
-  import AppIcon from '@/components/AppIcon.vue';
-  import { ALL, useDisciplinesStore } from '@/stores/disciplines.store';
+  import { useRoute, useRouter } from 'vue-router';
+  import { useDisciplinesStore } from '@/stores/disciplines.store';
 
+  const route = useRoute();
+  const router = useRouter();
   const { sorted: disciplines, selected } = storeToRefs(useDisciplinesStore());
 
-  // Short labels keep the header compact; the full name shows on hover.
-  const options = computed(() => [
-    ...disciplines.value.map((d) => ({ id: d.id, label: d.short, title: d.name })),
-    { id: ALL, label: 'All', title: 'Every discipline together' },
-  ]);
+  // Pages that exist in every discipline; switching keeps you on the same one.
+  const SAME_PAGE = ['tree', 'roadmaps', 'attention', 'mine'];
+
+  /** Opens another discipline, on the same page when it has one, else its strategy. */
+  const open = (discipline: string) => {
+    const name = SAME_PAGE.includes(String(route.name)) ? String(route.name) : 'tree';
+    void router.push({ name, params: { discipline } });
+  };
 </script>
 
 <style>

@@ -1,6 +1,7 @@
 import type { RouteRecordRaw } from 'vue-router';
 import { createRouter, createWebHistory } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.store';
+import { useDisciplinesStore } from '@/stores/disciplines.store';
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -11,6 +12,7 @@ declare module 'vue-router' {
 
 // Lazy-loaded views (code-splitting-friendly)
 const LoginView = () => import('@/views/LoginView.vue');
+const HomeView = () => import('@/views/HomeView.vue');
 const TreeView = () => import('@/views/TreeView.vue');
 const GoalView = () => import('@/views/GoalView.vue');
 const GoalEditView = () => import('@/views/GoalEditView.vue');
@@ -23,15 +25,25 @@ const DisciplinesView = () => import('@/views/DisciplinesView.vue');
 
 const routes: RouteRecordRaw[] = [
   { path: '/login', name: 'login', component: LoginView, meta: { public: true } },
-  { path: '/', name: 'tree', component: TreeView },
-  { path: '/attention', name: 'attention', component: AttentionView },
-  { path: '/mine', name: 'mine', component: MyGoalsView },
+  // Home: every discipline. Each discipline's own space lives under /d/:discipline (DISC-2).
+  { path: '/', name: 'home', component: HomeView },
+  { path: '/d/:discipline', name: 'tree', component: TreeView },
+  { path: '/d/:discipline/roadmaps', name: 'roadmaps', component: RoadmapsView },
+  { path: '/d/:discipline/roadmaps/new', name: 'roadmap-new', component: RoadmapEditView },
+  { path: '/d/:discipline/roadmaps/:id/edit', name: 'roadmap-edit', component: RoadmapEditView },
+  { path: '/d/:discipline/attention', name: 'attention', component: AttentionView },
+  { path: '/d/:discipline/mine', name: 'mine', component: MyGoalsView },
+  // Older links land in the last discipline used, or on the home page.
+  ...['roadmaps', 'attention', 'mine'].map((page) => ({
+    path: `/${page}`,
+    redirect: () => {
+      const last = useDisciplinesStore().selected;
+      return last ? `/d/${last}/${page}` : '/';
+    },
+  })),
   { path: '/goals/new', name: 'goal-new', component: GoalEditView },
   { path: '/goals/:id', name: 'goal', component: GoalView },
   { path: '/goals/:id/edit', name: 'goal-edit', component: GoalEditView },
-  { path: '/roadmaps', name: 'roadmaps', component: RoadmapsView },
-  { path: '/roadmaps/new', name: 'roadmap-new', component: RoadmapEditView },
-  { path: '/roadmaps/:id/edit', name: 'roadmap-edit', component: RoadmapEditView },
   { path: '/profile', name: 'profile', component: ProfileView },
   { path: '/disciplines', name: 'disciplines', component: DisciplinesView },
   { path: '/:pathMatch(.*)*', redirect: '/' },
@@ -51,7 +63,13 @@ export const router = createRouter({
 router.beforeEach(async (to) => {
   const authStore = useAuthStore();
   await authStore.ready;
-  if (to.meta.public || authStore.status === 'signedIn') return true;
+  if (to.meta.public || authStore.status === 'signedIn') {
+    // The route says which discipline we're in; the header and views follow it.
+    if (typeof to.params.discipline === 'string') {
+      useDisciplinesStore().selected = to.params.discipline;
+    }
+    return true;
+  }
   return { name: 'login', query: to.fullPath === '/' ? {} : { redirect: to.fullPath } };
 });
 

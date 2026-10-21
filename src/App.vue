@@ -16,7 +16,7 @@
           <RouterLink
             to="/"
             class="text-ink flex shrink-0 items-center gap-2"
-            aria-label="Waypoint, strategy"
+            aria-label="Waypoint, all disciplines"
           >
             <AppLogo :size="22" />
             <span
@@ -25,24 +25,25 @@
               Waypoint
             </span>
           </RouterLink>
-          <ul
-            v-if="status === 'signedIn'"
-            class="-mb-px flex [scrollbar-width:none] items-stretch gap-4 overflow-x-auto text-sm whitespace-nowrap sm:gap-6"
-          >
-            <li v-for="item in NAV" :key="item.to" class="flex">
-              <RouterLink
-                :to="item.to"
-                class="nav-link"
-                :exact-active-class="item.exact ? 'is-active' : undefined"
-                :active-class="item.exact ? undefined : 'is-active'"
-              >
-                {{ item.label }}
-              </RouterLink>
-            </li>
-          </ul>
-          <div v-if="status === 'signedIn'" class="hidden items-center lg:flex">
-            <DisciplineSwitcher />
-          </div>
+          <!-- Inside a discipline: jump to another one, and its own tabs. -->
+          <template v-if="inDiscipline">
+            <div class="hidden items-center md:flex">
+              <DisciplineSwitcher />
+            </div>
+            <ul
+              class="-mb-px flex [scrollbar-width:none] items-stretch gap-4 overflow-x-auto text-sm whitespace-nowrap sm:gap-6"
+            >
+              <li v-for="item in nav" :key="item.name" class="flex">
+                <RouterLink
+                  :to="{ name: item.name, params: { discipline: selected } }"
+                  class="nav-link"
+                  :class="{ 'is-active': $route.name === item.name }"
+                >
+                  {{ item.label }}
+                </RouterLink>
+              </li>
+            </ul>
+          </template>
         </div>
 
         <div class="flex shrink-0 items-center gap-1 sm:gap-2">
@@ -83,21 +84,31 @@
 </template>
 
 <script lang="ts" setup>
-  import { onMounted, ref } from 'vue';
+  import { computed, onMounted, ref } from 'vue';
+  import { storeToRefs } from 'pinia';
+  import { useRoute } from 'vue-router';
   import AppIcon from '@/components/AppIcon.vue';
   import AppLogo from '@/components/AppLogo.vue';
   import DisciplineSwitcher from '@/components/DisciplineSwitcher.vue';
   import UserAvatar from '@/components/UserAvatar.vue';
   import { useSession } from '@/composables/useSession';
+  import { useDisciplinesStore } from '@/stores/disciplines.store';
 
   const { status, profile, signOut } = useSession();
 
-  const NAV = [
-    { to: '/', label: 'Strategy', exact: true },
-    { to: '/roadmaps', label: 'Roadmaps', exact: false },
-    { to: '/attention', label: 'Attention', exact: false },
-    { to: '/mine', label: 'My goals', exact: false },
+  const route = useRoute();
+  const { selected, current } = storeToRefs(useDisciplinesStore());
+  const nav = [
+    { name: 'tree', label: 'Strategy' },
+    { name: 'roadmaps', label: 'Roadmaps' },
+    { name: 'attention', label: 'Attention' },
+    { name: 'mine', label: 'My goals' },
   ];
+  // The home page and account pages sit above the disciplines, so they show no discipline tabs.
+  const ABOVE = ['home', 'disciplines', 'profile', 'login'];
+  const inDiscipline = computed(
+    () => status.value === 'signedIn' && !!current.value && !ABOVE.includes(String(route.name)),
+  );
 
   const isDark = ref(false);
 

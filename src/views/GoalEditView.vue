@@ -39,7 +39,9 @@
   import { useRouter } from 'vue-router';
   import AppIcon from '@/components/AppIcon.vue';
   import GoalForm from '@/components/goal/GoalForm.vue';
+  import { watch } from 'vue';
   import { useGoalEditor } from '@/composables/useGoalEditor';
+  import { useDisciplinesStore } from '@/stores/disciplines.store';
   import { useUsersStore } from '@/stores/users.store';
   import { KIND_LABELS } from '@/utils/hierarchy';
 
@@ -59,4 +61,12 @@
     saveError,
     save,
   } = useGoalEditor();
+  const disciplinesStore = useDisciplinesStore();
+  watch(
+    () => goal.value?.discipline ?? parent.value?.discipline,
+    (d) => {
+      if (d) disciplinesStore.selected = d;
+    },
+    { immediate: true },
+  );
 </script>

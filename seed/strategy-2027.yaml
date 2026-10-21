@@ -19,6 +19,7 @@ disciplines:
     short: VIS
 roadmaps:
   - slug: roadmap-2027
+    discipline: dev
     title: 2027 roadmap
     description:
       'The year at a glance: frameworks, starters, quality and AI work, by the quarter each
@@ -26,6 +27,7 @@ roadmaps:
     owners:
       - head.of.dev@company.com
   - slug: unreal-framework
+    discipline: dev
     title: Unreal framework
     description:
       'The shared Unreal base every new real-time project starts from: v1.0 foundation, v1.1
@@ -34,6 +36,7 @@ roadmaps:
     owners:
       - head.of.dev@company.com
   - slug: research
+    discipline: dev
     title: Research
     description:
       Time-boxed research pieces, each with a hypothesis and exit criteria, ending in a go or

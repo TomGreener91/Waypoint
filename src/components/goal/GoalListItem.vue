@@ -4,9 +4,7 @@
       :to="{ name: 'goal', params: { id: goal.id } }"
       class="group hover:bg-ink/[0.03] grid grid-cols-[4.5rem_minmax(0,1fr)] items-start gap-x-3 gap-y-1 py-3 pe-1 sm:grid-cols-[4.5rem_minmax(0,1fr)_9rem_7.5rem]"
     >
-      <span class="code pt-0.5">{{
-        (selected === ALL ? disciplinesStore.prefixed(goal) : goal.code) || '·'
-      }}</span>
+      <span class="code pt-0.5">{{ goal.code || '·' }}</span>
       <span class="min-w-0">
         <span class="text-ink block group-hover:underline">{{ goal.title }}</span>
         <span class="text-ink-2 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
@@ -35,14 +33,10 @@
 
 <script setup lang="ts">
   import AppIcon from '@/components/AppIcon.vue';
-  import { storeToRefs } from 'pinia';
   import StatusChip from '@/components/goal/StatusChip.vue';
-  import { ALL, useDisciplinesStore } from '@/stores/disciplines.store';
   import type { Goal } from '@/types/goal';
   import { daysOverdue, dueText } from '@/utils/dates';
   import { KIND_LABELS, TYPE, TYPE_LABELS } from '@/utils/hierarchy';
 
   defineProps<{ goal: Goal; note?: string; ownerNames?: string }>();
-  const disciplinesStore = useDisciplinesStore();
-  const { selected } = storeToRefs(disciplinesStore);
 </script>

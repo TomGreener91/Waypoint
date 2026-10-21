@@ -93,6 +93,7 @@ const objectiveChild = (over: Record<string, unknown> = {}) =>
 const roadmap = (over: Record<string, unknown> = {}) => ({
   slug: 'starters',
   cycle: '2027',
+  discipline: 'dev',
   title: 'Starters roadmap',
   description: '',
   ownerIds: ['carol'],
@@ -191,8 +192,8 @@ beforeEach(async () => {
     await setDoc(doc(db, 'goals', 'O', 'updates', 'Uold'), update({ createdAt: hoursAgo(25) }));
     await setDoc(doc(db, 'goals', 'O', 'comments', 'C1'), comment({ createdAt: hoursAgo(1) }));
     await setDoc(doc(db, 'goals', 'O', 'comments', 'Cold'), comment({ createdAt: hoursAgo(25) }));
-    await setDoc(doc(db, 'roadmaps', 'RM'), roadmap());
     await setDoc(doc(db, 'disciplines', 'dev'), { name: 'Development', short: 'DEV', order: 1 });
+    await setDoc(doc(db, 'roadmaps', 'RM'), roadmap());
     await setDoc(doc(db, 'other', 'o1'), { x: 1 });
   });
 });
@@ -677,6 +678,7 @@ describe('roadmaps', () => {
     await assertFails(setDoc(doc(eve(), 'roadmaps', 'RM3'), roadmap({ slug: 'three' })));
     await assertFails(setDoc(doc(admin(), 'roadmaps', 'RM4'), roadmap({ ownerIds: [] })));
     await assertFails(setDoc(doc(admin(), 'roadmaps', 'RM5'), roadmap({ title: '' })));
+    await assertFails(setDoc(doc(admin(), 'roadmaps', 'RM6'), roadmap({ discipline: 'nope' })));
   });
 
   it('lets any member edit, but not slug or cycle; never delete', async () => {

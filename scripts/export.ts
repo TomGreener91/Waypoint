@@ -85,6 +85,7 @@ const yaml =
         .sort((a, b) => compareTitles(a.title, b.title))
         .map((r) => ({
           slug: r.slug,
+          discipline: r.discipline,
           title: r.title,
           ...(r.description && { description: r.description }),
           owners: r.ownerIds.map(email),

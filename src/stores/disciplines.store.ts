@@ -5,15 +5,13 @@ import { listenDisciplines } from '@/services/disciplines.service';
 import type { Discipline, Goal } from '@/types/goal';
 import { errorMessage } from '@/utils/errors';
 
-/** 'all' shows every discipline together. */
-export const ALL = 'all';
 const STORAGE_KEY = 'waypoint.discipline';
 
 const readSaved = (): string => {
   try {
-    return localStorage.getItem(STORAGE_KEY) ?? ALL;
+    return localStorage.getItem(STORAGE_KEY) ?? '';
   } catch {
-    return ALL;
+    return '';
   }
 };
 
@@ -21,7 +19,10 @@ export const useDisciplinesStore = defineStore('disciplines', () => {
   const disciplines = ref<Discipline[]>([]);
   const loaded = ref(false);
   const error = ref<string | null>(null);
-  /** The discipline the views show; remembered per browser. */
+  /**
+   * The discipline being worked in. Set from the route (/d/:discipline) or the goal being viewed,
+   * and remembered per browser so old links and the header land somewhere sensible.
+   */
   const selected = ref<string>(readSaved());
   let stop: Unsubscribe | null = null;
 
@@ -31,9 +32,8 @@ export const useDisciplinesStore = defineStore('disciplines', () => {
   const byId = computed(() => new Map(disciplines.value.map((d) => [d.id, d])));
   const current = computed(() => byId.value.get(selected.value));
 
-  /** Whether a goal belongs in the current view. */
-  const shows = (goal: Pick<Goal, 'discipline'>): boolean =>
-    selected.value === ALL || goal.discipline === selected.value;
+  /** Whether a goal belongs to the discipline being worked in. */
+  const shows = (goal: Pick<Goal, 'discipline'>): boolean => goal.discipline === selected.value;
 
   /** "VIS 2.3.1": the outline number with its discipline, for lists that mix disciplines. */
   const prefixed = (goal: Pick<Goal, 'discipline' | 'code'>): string => {
@@ -43,16 +43,9 @@ export const useDisciplinesStore = defineStore('disciplines', () => {
 
   watch(selected, (id) => {
     try {
-      localStorage.setItem(STORAGE_KEY, id);
+      if (id) localStorage.setItem(STORAGE_KEY, id);
     } catch {
       // Storage blocked: the choice lasts for this visit only.
-    }
-  });
-
-  // A remembered discipline that no longer exists falls back to all.
-  watch([loaded, byId], () => {
-    if (loaded.value && selected.value !== ALL && !byId.value.has(selected.value)) {
-      selected.value = ALL;
     }
   });
 

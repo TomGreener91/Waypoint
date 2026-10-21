@@ -191,7 +191,9 @@
             aria-describedby="roadmap-hint"
           >
             <option value="">Not on a roadmap</option>
-            <option v-for="r in roadmaps" :key="r.id" :value="r.id">{{ r.title }}</option>
+            <optgroup v-for="g in roadmapGroups" :key="g.label" :label="g.label">
+              <option v-for="r in g.roadmaps" :key="r.id" :value="r.id">{{ r.title }}</option>
+            </optgroup>
           </select>
           <p id="roadmap-hint" class="field-hint">Shows in the Due column of that roadmap.</p>
         </div>
@@ -301,6 +303,15 @@
 
   const { cycle } = storeToRefs(useGoalsStore());
   const { sorted: disciplines } = storeToRefs(useDisciplinesStore());
+  // Roadmaps grouped under their discipline (an item can join a roadmap in any discipline).
+  const roadmapGroups = computed(() =>
+    disciplines.value
+      .map((d) => ({
+        label: d.name,
+        roadmaps: roadmaps.value.filter((r) => r.discipline === d.id),
+      }))
+      .filter((g) => g.roadmaps.length),
+  );
   const { sorted: roadmaps } = storeToRefs(useRoadmapsStore());
   const form = useGoalForm(props.kind, props.initial);
   const errors = form.errors;

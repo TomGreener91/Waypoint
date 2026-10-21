@@ -75,7 +75,8 @@ Outcome: Dev, UX, Vis (and any discipline added later) each run their own strate
 | Story                                                                     | Reqs   | Done                   |
 | ------------------------------------------------------------------------- | ------ | ---------------------- |
 | Disciplines collection, pillar discipline, numbering per discipline       | DISC-1 | ✓                      |
-| Header switcher; Strategy, Attention and My goals follow it               | DISC-2 | ✓                      |
+| Home page of disciplines; each discipline under /d/:discipline; switcher  | DISC-2 | ✓                      |
+| Roadmaps belong to a discipline; items from any discipline can join       | ROAD-1 | ✓                      |
 | Related items across disciplines on the goal page and tree                | DISC-3 | ✓                      |
 | Split the joint 2027 document into Dev (pillars 1, 2, 5, 6) and UX (3, 4) | DISC-1 | ✓ (to check in review) |
 | Vis loads its own strategy                                                | DISC-1 | needs the Vis team     |

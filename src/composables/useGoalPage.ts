@@ -58,7 +58,9 @@ export function useGoalPage() {
     try {
       await deleteGoal(g.id);
       await router.replace(
-        g.parentId ? { name: 'goal', params: { id: g.parentId } } : { name: 'tree' },
+        g.parentId
+          ? { name: 'goal', params: { id: g.parentId } }
+          : { name: 'tree', params: { discipline: g.discipline ?? '' } },
       );
     } catch (e) {
       deleteError.value = errorMessage(e);

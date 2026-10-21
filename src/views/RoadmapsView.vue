@@ -16,7 +16,8 @@
     <p v-if="error" class="alert-error mb-4" role="alert">Couldn't load roadmaps: {{ error }}</p>
     <div v-if="!loaded" class="text-ink-2" aria-busy="true">Loading…</div>
     <p v-else-if="!roadmaps.length" class="empty-state">
-      No roadmaps yet. Add one, or load them with npm run seed.
+      No roadmaps in {{ current?.name ?? 'this discipline' }} yet. Add one; items from any
+      discipline can join it.
     </p>
 
     <template v-else>
@@ -114,9 +115,13 @@
 
   const goalsStore = useGoalsStore();
   const { goals, cycle } = storeToRefs(goalsStore);
-  const { sorted: roadmaps, loaded, error } = storeToRefs(useRoadmapsStore());
-  const { byId: usersById } = storeToRefs(useUsersStore());
   const disciplinesStore = useDisciplinesStore();
+  const { current } = storeToRefs(disciplinesStore);
+  const { sorted: allRoadmaps, loaded, error } = storeToRefs(useRoadmapsStore());
+  const roadmaps = computed(() =>
+    allRoadmaps.value.filter((r) => r.discipline === disciplinesStore.selected),
+  );
+  const { byId: usersById } = storeToRefs(useUsersStore());
   onMounted(() => goalsStore.start());
 
   // Items on each roadmap, in outline order; cancelled ones drop out.

@@ -150,6 +150,7 @@ export interface Roadmap {
   id: string;
   slug: string;
   cycle: string;
+  discipline: string; // disciplines/{id} it belongs to; items from any discipline can join
   title: string;
   description: string;
   ownerIds: string[];

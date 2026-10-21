@@ -67,6 +67,7 @@ interface SeedGoal {
 
 interface SeedRoadmap {
   slug: string;
+  discipline: string;
   title: string;
   description?: string;
   owners: string[];
@@ -117,6 +118,8 @@ for (const [i, r] of seedRoadmaps.entries()) {
   const at = `roadmaps[${i}] (${r.slug ?? '?'})`;
   if (!r.slug || !r.title) problems.push(`${at}: needs slug and title`);
   if (!r.owners?.length) problems.push(`${at}: needs owners`);
+  if (!disciplineIds.has(r.discipline))
+    problems.push(`${at}: needs a discipline from \`disciplines\``);
   roadmapSlugs.add(r.slug);
   (r.owners ?? []).forEach((e) => emails.add(e.toLowerCase()));
 }
@@ -275,6 +278,7 @@ for (const r of seedRoadmaps) {
     .set({
       slug: r.slug,
       cycle,
+      discipline: r.discipline,
       title: r.title,
       description: r.description ?? '',
       ownerIds: [...new Set(r.owners.map(uidOf))],

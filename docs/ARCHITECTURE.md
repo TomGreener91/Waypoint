@@ -109,7 +109,7 @@ export interface Goal {
 ```text
 users/{uid}                       name, email, photoURL, teams
 goals/{goalId}                    Goal
-roadmaps/{roadmapId}              slug, cycle, title, description, ownerIds   (ROAD-1; one query per cycle)
+roadmaps/{roadmapId}              slug, cycle, discipline, title, description, ownerIds   (ROAD-1; one query per cycle)
 disciplines/{id}                  name, short (prefix such as VIS), order       (DISC-1; one small query)
 goals/{goalId}/updates/{id}       authorId, status, value?, summary, risks, decisions, learnings, createdAt
 goals/{goalId}/comments/{id}      updateId, authorId, body, createdAt   (COM-1; one listener per goal page)
@@ -212,6 +212,8 @@ seed/      strategy-2027.yaml
 tests/     rules.test.ts  rollup.test.ts
 firebase.json  firestore.rules  firestore.indexes.json  .firebaserc
 ```
+
+Routes: `/` lists the disciplines; each discipline lives under `/d/:discipline` (strategy, `roadmaps`, `attention`, `mine`), and the guard copies that param into the disciplines store, which the header and views follow. Goal pages stay at `/goals/:id` and set the store from the goal. Old `/roadmaps`, `/attention` and `/mine` links redirect into the last discipline used.
 
 Router guard: every route except `/login` requires a signed-in user; `/admin/*` (later) requires the admin claim.
 

@@ -64,6 +64,8 @@ export function useRoadmapEditor() {
     saving.value = true;
     saveError.value = null;
     const fields = {
+      // New roadmaps belong to the discipline you're in; existing ones keep theirs.
+      discipline: existing.value?.discipline ?? String(route.params.discipline),
       title: title.value.trim(),
       description: description.value.trim(),
       ownerIds: ownerIds.value,
@@ -71,7 +73,11 @@ export function useRoadmapEditor() {
     try {
       const id = existing.value?.id ?? (await createRoadmap(DEFAULT_CYCLE, fields));
       if (existing.value) await updateRoadmap(id, fields);
-      await router.push({ name: 'roadmaps', hash: `#${id}` });
+      await router.push({
+        name: 'roadmaps',
+        params: { discipline: fields.discipline },
+        hash: `#${id}`,
+      });
     } catch (e) {
       saveError.value = errorMessage(e);
     } finally {

@@ -11,7 +11,7 @@ import {
 import { db } from '@/services/firebase';
 import type { Roadmap } from '@/types/goal';
 
-export type RoadmapEditable = Pick<Roadmap, 'title' | 'description' | 'ownerIds'>;
+export type RoadmapEditable = Pick<Roadmap, 'discipline' | 'title' | 'description' | 'ownerIds'>;
 
 const roadmaps = collection(db, 'roadmaps');
 

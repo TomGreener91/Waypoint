@@ -60,18 +60,18 @@ IDs are referenced from `BACKLOG.md` and commit messages. **M** = MVP milestone 
 
 ### Disciplines (DISC)
 
-| ID     | Requirement   | Acceptance criteria                                                                                                                                                                                                               | M/L |
-| ------ | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
-| DISC-1 | Disciplines   | Each discipline (Dev, UX, Vis to start) has its own strategy. A pillar names its discipline and everything below inherits it; outline numbers restart per discipline. Members add or rename disciplines in the app; never deleted | M4  |
-| DISC-2 | Switcher      | A header switcher picks one discipline or All; Strategy, Attention and My goals follow it. The choice is remembered per browser and kept in the URL (`?d=`) so links share the view                                               | M4  |
-| DISC-3 | Related items | Any item can be related to up to 20 others in any discipline. A link is stored once and shows on both items, with the other item's discipline prefix (e.g. VIS 2.1), status and a link to it                                      | M4  |
+| ID     | Requirement        | Acceptance criteria                                                                                                                                                                                                                                                                                                              | M/L |
+| ------ | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| DISC-1 | Disciplines        | Each discipline (Dev, UX, Vis to start) has its own strategy. A pillar names its discipline and everything below inherits it; outline numbers restart per discipline. Members add or rename disciplines in the app; never deleted                                                                                                | M4  |
+| DISC-2 | Home and switching | The home page lists every discipline (size, status, progress, what needs attention, links to other disciplines). Opening one leads to its own space at `/d/:discipline` with Strategy, Roadmaps, Attention and My goals; a header switcher jumps to the same page in another discipline. Goal pages show their discipline's tabs | M4  |
+| DISC-3 | Related items      | Any item can be related to up to 20 others in any discipline. A link is stored once and shows on both items, with the other item's discipline prefix (e.g. VIS 2.1), status and a link to it                                                                                                                                     | M4  |
 
 ### Roadmaps (ROAD)
 
-| ID     | Requirement | Acceptance criteria                                                                                                                                     | M/L |
-| ------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
-| ROAD-1 | Roadmaps    | The team's own roadmaps (title, description, owners). Any member creates and edits; never deleted                                                       |
-| ROAD-2 | Membership  | A strategy item sits on at most one roadmap (`roadmapId`), chosen next to Due in its form. Due offers Q1–Q4 of the cycle or the following year (`next`) |
+| ID     | Requirement | Acceptance criteria                                                                                                                                                       | M/L |
+| ------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| ROAD-1 | Roadmaps    | The team's own roadmaps (title, description, owners), each belonging to a discipline. Any member creates and edits; never deleted. Items from any discipline can join one |
+| ROAD-2 | Membership  | A strategy item sits on at most one roadmap (`roadmapId`), chosen next to Due in its form. Due offers Q1–Q4 of the cycle or the following year (`next`)                   |
 
 ### Comments (COM)
 

@@ -1,6 +1,13 @@
 <template>
   <section class="page">
-    <RouterLink :to="{ name: 'tree', query: goal ? { focus: goal.id } : {} }" class="back-link">
+    <RouterLink
+      :to="{
+        name: 'tree',
+        params: { discipline: goal?.discipline ?? disciplinesStore.selected },
+        query: goal ? { focus: goal.id } : {},
+      }"
+      class="back-link"
+    >
       <AppIcon name="arrow-left" :size="14" /> Strategy
     </RouterLink>
 
@@ -40,7 +47,11 @@
             </span>
             <RouterLink
               v-if="roadmap"
-              :to="{ name: 'roadmaps', hash: `#${roadmap.id}` }"
+              :to="{
+                name: 'roadmaps',
+                params: { discipline: roadmap.discipline },
+                hash: `#${roadmap.id}`,
+              }"
               class="tag-route hover:underline"
             >
               <AppIcon name="route" :size="11" /> {{ roadmap.title
@@ -309,6 +320,15 @@
     const names = kinds.map((k) => LEVEL[k].plural.toLowerCase()).join(' and ');
     return names.charAt(0).toUpperCase() + names.slice(1);
   });
+
+  // Viewing a goal puts you in its discipline, so the header tabs lead back there.
+  watch(
+    () => goal.value?.discipline,
+    (d) => {
+      if (d) disciplinesStore.selected = d;
+    },
+    { immediate: true },
+  );
 
   // Close any open panel when navigating between goals.
   watch(

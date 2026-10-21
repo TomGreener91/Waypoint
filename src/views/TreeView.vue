@@ -17,6 +17,10 @@
       </RouterLink>
     </header>
 
+    <p v-if="disciplinesLoaded && !current" class="alert-error mb-4" role="alert">
+      There's no discipline called "{{ $route.params.discipline }}".
+      <RouterLink :to="{ name: 'home' }" class="link">See all disciplines</RouterLink>
+    </p>
     <p v-if="error" class="alert-error mb-4" role="alert">Couldn't load goals: {{ error }}</p>
 
     <div v-if="loading && !loaded" class="space-y-px" aria-busy="true" aria-label="Loading goals">
@@ -34,13 +38,7 @@
     </div>
 
     <template v-else-if="loaded">
-      <div class="mb-6 lg:hidden"><DisciplineSwitcher /></div>
-      <PillarOverview
-        v-if="!active && pillars.length > 1"
-        :pillars="pillars"
-        :show-discipline="!current"
-        @focus="showPillar"
-      />
+      <PillarOverview v-if="!active && pillars.length > 1" :pillars="pillars" @focus="showPillar" />
 
       <div class="mb-3 flex flex-wrap items-start justify-between gap-3">
         <GoalFilters
@@ -152,9 +150,6 @@
             :active="item.node.goal.id === tabbableId"
             :dimmed="active && !matches(item.node.goal)"
             :route-focus="onRoadmap"
-            :discipline-short="
-              !current ? disciplinesById.get(item.node.goal.discipline ?? '')?.short : undefined
-            "
             :related-count="related.get(item.node.goal.id)?.length ?? 0"
             @select="void focusNode(item.node.goal.id)"
             @toggle="toggle(item.node.goal.id)"
@@ -180,7 +175,6 @@
   import { computed } from 'vue';
   import { storeToRefs } from 'pinia';
   import AppIcon from '@/components/AppIcon.vue';
-  import DisciplineSwitcher from '@/components/DisciplineSwitcher.vue';
   import GoalFilters from '@/components/goal/GoalFilters.vue';
   import GoalNode from '@/components/goal/GoalNode.vue';
   import PillarOverview from '@/components/goal/PillarOverview.vue';
@@ -224,23 +218,11 @@
     reorderError,
     reorderNote,
   } = useStrategyTree();
-  const {
-    current,
-    byId: disciplinesById,
-    sorted: disciplineList,
-  } = storeToRefs(useDisciplinesStore());
+  const { current, loaded: disciplinesLoaded } = storeToRefs(useDisciplinesStore());
   const { related } = storeToRefs(useGoalsStore());
 
   const live = computed(() => goals.value.filter((g) => g.status !== 'cancelled'));
-  // Grouped by discipline (in switcher order) when all are shown, then by position.
-  const disciplineRank = (id: string | null) => disciplineList.value.findIndex((d) => d.id === id);
-  const pillars = computed(() =>
-    live.value
-      .filter((g) => g.kind === 'pillar')
-      .sort(
-        (a, b) => disciplineRank(a.discipline) - disciplineRank(b.discipline) || compareGoals(a, b),
-      ),
-  );
+  const pillars = computed(() => live.value.filter((g) => g.kind === 'pillar').sort(compareGoals));
 
   // "6 pillars · 18 objectives · 65 key results · 204 actions"
   const counts = computed(() =>

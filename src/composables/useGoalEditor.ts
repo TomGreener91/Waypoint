@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useGoalPermissions } from '@/composables/useGoalPermissions';
 import { createGoal, updateGoal } from '@/services/goals.service';
 import { useAuthStore } from '@/stores/auth.store';
-import { ALL, useDisciplinesStore } from '@/stores/disciplines.store';
+import { useDisciplinesStore } from '@/stores/disciplines.store';
 import { useGoalsStore } from '@/stores/goals.store';
 import type { GoalEditable, GoalKind } from '@/types/goal';
 import { errorMessage } from '@/utils/errors';
@@ -34,7 +34,9 @@ export function useGoalEditor() {
   // Back to the goal (or its parent when adding); the tree for a new pillar.
   const backTo = computed(() => {
     const id = goal.value?.id ?? parent.value?.id;
-    return id ? { name: 'goal', params: { id } } : { name: 'tree' };
+    return id
+      ? { name: 'goal', params: { id } }
+      : { name: 'tree', params: { discipline: selected.value } };
   });
 
   const problem = computed(() => {
@@ -62,13 +64,9 @@ export function useGoalEditor() {
     const type = level.typeRequired ? (level.types[0] ?? null) : null;
     return {
       title: '',
-      // A new pillar starts in the discipline being viewed (or the first one, from All).
+      // A new pillar starts in the discipline being worked in.
       discipline:
-        kind.value === 'pillar'
-          ? selected.value !== ALL
-            ? selected.value
-            : (disciplines.value[0]?.id ?? null)
-          : null,
+        kind.value === 'pillar' ? selected.value || (disciplines.value[0]?.id ?? null) : null,
       type,
       description: '',
       criteria: '',
