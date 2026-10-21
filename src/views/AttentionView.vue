@@ -46,6 +46,7 @@
   import { useUsersStore } from '@/stores/users.store';
   import type { Goal } from '@/types/goal';
   import { daysOverdue } from '@/utils/dates';
+  import { TYPE } from '@/utils/hierarchy';
 
   const goalsStore = useGoalsStore();
   const { goals, loaded, error } = storeToRefs(goalsStore);
@@ -62,15 +63,15 @@
   const GROUPS = [
     {
       key: 'projects',
-      label: 'Projects',
+      label: 'Projects and research',
       hint: 'Key results with a named owner and protected days.',
-      test: (g: Goal) => g.kind === 'key_result' && g.type === 'project',
+      test: (g: Goal) => g.kind === 'key_result' && !!g.type && TYPE[g.type].effort,
     },
     {
       key: 'quick-wins',
-      label: 'Quick wins',
-      hint: 'Small key results picked up in any gap; they can slide within their quarter.',
-      test: (g: Goal) => g.kind === 'key_result' && g.type !== 'project',
+      label: 'Other key results',
+      hint: 'Quick wins, measures and ongoing practices; they can slide within their quarter.',
+      test: (g: Goal) => g.kind === 'key_result' && !(g.type && TYPE[g.type].effort),
     },
     {
       key: 'actions',

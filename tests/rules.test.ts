@@ -322,10 +322,11 @@ describe('goal create (GOAL-1, GOAL-2, GOAL-5)', () => {
     await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ metric })));
   });
 
-  it('classifies key results as a project or quick wins, and nothing else', async () => {
-    await assertSucceeds(
-      setDoc(doc(bob(), 'goals', 'Knew'), objectiveChild({ type: 'quick_wins', cadence: 'none' })),
-    );
+  it('classifies key results with a key-result type, and nothing else', async () => {
+    for (const [i, type] of ['quick_wins', 'research', 'measure', 'practice'].entries()) {
+      await assertSucceeds(setDoc(doc(bob(), 'goals', `Kt${i}`), objectiveChild({ type })));
+    }
+    await assertFails(setDoc(doc(bob(), 'goals', 'Knew4'), objectiveChild({ type: 'decision' })));
     await assertFails(setDoc(doc(bob(), 'goals', 'Knew2'), objectiveChild({ type: null })));
     await assertFails(setDoc(doc(bob(), 'goals', 'Knew3'), objectiveChild({ type: 'epic' })));
     await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ type: 'project' })));
@@ -336,6 +337,9 @@ describe('goal create (GOAL-1, GOAL-2, GOAL-5)', () => {
       objectiveChild({ kind: 'action', type, metric: null, cadence: 'due' });
     await assertSucceeds(setDoc(doc(bob(), 'goals', 'A1'), action('quick_win')));
     await assertSucceeds(setDoc(doc(bob(), 'goals', 'A2'), action('strategic')));
+    for (const [i, type] of ['deliverable', 'decision', 'spike', 'session'].entries()) {
+      await assertSucceeds(setDoc(doc(bob(), 'goals', `At${i}`), action(type)));
+    }
     await assertSucceeds(setDoc(doc(bob(), 'goals', 'A3'), action(null)));
     // key-result types don't apply to actions
     await assertFails(setDoc(doc(bob(), 'goals', 'A4'), action('project')));

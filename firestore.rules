@@ -82,8 +82,8 @@ service cloud.firestore {
     // Classifications per level (LEVELS[].types): key results are a project or quick wins.
     // Mirrors LEVELS[].types and typeRequired: key results must be typed; actions may be.
     function typeOk(kind, type) {
-      return kind == 'key_result' ? type in ['project','quick_wins']
-        : kind == 'action' ? (type == null || type in ['quick_win','strategic'])
+      return kind == 'key_result' ? type in ['project','quick_wins','research','measure','practice']
+        : kind == 'action' ? (type == null || type in ['quick_win','strategic','deliverable','decision','spike','session'])
         : type == null;
     }
 

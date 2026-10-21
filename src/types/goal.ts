@@ -5,7 +5,20 @@ import type { Timestamp } from 'firebase/firestore';
 export type GoalKind = 'pillar' | 'objective' | 'key_result' | 'action';
 /** Classification within a level (key results: a project or a group of quick wins). */
 /** Classifications; which levels offer which lives in LEVELS/TYPES (src/utils/hierarchy.ts). */
-export type GoalType = 'project' | 'quick_wins' | 'quick_win' | 'strategic';
+export type GoalType =
+  // key results
+  | 'project'
+  | 'quick_wins'
+  | 'research'
+  | 'measure'
+  | 'practice'
+  // actions
+  | 'quick_win'
+  | 'strategic'
+  | 'deliverable'
+  | 'decision'
+  | 'spike'
+  | 'session';
 /** Keep in sync with TEAMS in src/utils/hierarchy.ts and teamsOk() in firestore.rules. */
 export type Team = 'dev' | 'ux' | 'ui' | 'vis' | 'pm' | 'am' | 'motion';
 export type Status = 'on_track' | 'at_risk' | 'off_track' | 'done' | 'paused' | 'cancelled';

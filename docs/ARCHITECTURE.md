@@ -30,12 +30,14 @@ One `goals` collection holds every node of the tree, so a whole cycle loads in *
 
 The levels are defined once, in `src/utils/hierarchy.ts` (`LEVELS`), and everything else (forms, labels, child kinds, the seed checks, sorting) derives from that config. `firestore.rules` mirrors the parents and types in `parentKindOk` and `typeOk`.
 
-| Level      | Sits under            | Type                                | Criteria label         | Extras                    |
-| ---------- | --------------------- | ----------------------------------- | ---------------------- | ------------------------- |
-| Pillar     | (top)                 |                                     | Outcome by December    |                           |
-| Objective  | pillar                |                                     | Measure                |                           |
-| Key result | objective             | `project`, `quick_wins`             | How we know            | optional metric; effort   |
-| Action     | key result, objective | `quick_win`, `strategic` (optional) | What the business sees | task checklist (up to 30) |
+| Level      | Sits under            | Type                                                                              | Criteria label         | Extras                                      |
+| ---------- | --------------------- | --------------------------------------------------------------------------------- | ---------------------- | ------------------------------------------- |
+| Pillar     | (top)                 |                                                                                   | Outcome by December    |                                             |
+| Objective  | pillar                |                                                                                   | Measure                |                                             |
+| Key result | objective             | `project`, `quick_wins`, `research`, `measure`, `practice`                        | How we know            | optional metric; effort (project, research) |
+| Action     | key result, objective | optional: `deliverable`, `quick_win`, `strategic`, `decision`, `spike`, `session` | What the business sees | task checklist (up to 30)                   |
+
+Types change behaviour, not just the label: `project` and `research` carry effort and default to fortnightly updates and the "Projects and research" group on Attention; `measure` defaults to monthly updates and, like `quick_wins`, takes its progress from its measure when it has one; `practice` and `quick_wins` roll up from their actions. Action types are labels for planning.
 
 Every node stores its `order` among its siblings, and the app derives the outline number from that (`withCodes`: 2.3.1.4 = pillar 2, objective 3, key result 1, action 4). Nothing stores or types a number, so there are no duplicates; links use the fixed document ID, so reordering or moving only changes the label. Cancelled items keep their number; deleting a mistake closes the gap. Projects carry rough `effortDays` (size: Small < 8, Medium 8–20, Major > 20). Types live in a `TYPES` registry (label, hint, whether they carry effort) and each level lists the ones it offers, with `typeRequired` saying whether one must be picked; the form shows them as a dropdown. Adding a level or a type is a change to `LEVELS`/`TYPES`, `typeOk()` in the rules and the `GoalType` union, not to the views. Each tree row shows its level as a tag (Obj, KR, Act) as well as its code.
 

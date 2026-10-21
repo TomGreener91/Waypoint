@@ -114,6 +114,11 @@ describe('goalProgress (ROLL-2)', () => {
     expect(goalProgress(unmeasured, [])).toBeNull();
   });
 
+  it('uses the measure first for measure-type key results too', () => {
+    const kr = goal({ kind: 'key_result', type: 'measure', metric: metric({ current: 70 }) });
+    expect(goalProgress(kr, [child('action', 0)])).toBe(70);
+  });
+
   it('falls back to a project metric when it has no actions yet', () => {
     const kr = goal({ kind: 'key_result', type: 'project', metric: metric({ current: 25 }) });
     expect(goalProgress(kr, [])).toBe(25);

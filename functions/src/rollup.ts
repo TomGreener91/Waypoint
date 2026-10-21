@@ -57,11 +57,14 @@ const counted = (children: ProgressChild[], kind: GoalKind) =>
 /**
  * ROLL-2, following the strategy doc:
  * - action: 100 when done, else the share of its tasks done (0 with no tasks);
- * - key result: a quick-wins group with a measure uses the measure; otherwise (projects) the
+ * - key result: a quick-wins or measure type with a measure uses it; otherwise the
  *   mean of its actions, which is the share done when actions have no tasks;
  * - objective: mean of its key results (or of its actions when it has no key results);
  * - pillar: mean of its objectives. Cancelled children never count.
  */
+// Key result types whose progress is their measure when they have one (TYPES in hierarchy.ts).
+const METRIC_FIRST: string[] = ['quick_wins', 'measure'];
+
 export function goalProgress(goal: ProgressGoal, children: ProgressChild[]): number | null {
   switch (goal.kind) {
     case 'action':
@@ -70,7 +73,7 @@ export function goalProgress(goal: ProgressGoal, children: ProgressChild[]): num
         ? round1((goal.tasks.filter((t) => t.done).length / goal.tasks.length) * 100)
         : 0;
     case 'key_result': {
-      if (goal.metric && goal.type === 'quick_wins') return metricProgress(goal.metric);
+      if (goal.metric && METRIC_FIRST.includes(goal.type ?? '')) return metricProgress(goal.metric);
       const fromActions = mean(counted(children, 'action'));
       return fromActions ?? (goal.metric ? metricProgress(goal.metric) : null);
     }

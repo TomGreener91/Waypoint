@@ -59,7 +59,7 @@ export const LEVELS: LevelConfig[] = [
     plural: 'Key results',
     abbr: 'KR',
     parents: ['objective'],
-    types: ['project', 'quick_wins'],
+    types: ['project', 'quick_wins', 'research', 'measure', 'practice'],
     typeRequired: true,
     criteriaLabel: 'How we know',
     criteriaHint: 'The KPI or release that proves it, e.g. "10 or more items by Q1 (from 0)"',
@@ -72,7 +72,7 @@ export const LEVELS: LevelConfig[] = [
     plural: 'Actions',
     abbr: 'Act',
     parents: ['key_result', 'objective'],
-    types: ['quick_win', 'strategic'],
+    types: ['deliverable', 'quick_win', 'strategic', 'decision', 'spike', 'session'],
     typeRequired: false,
     criteriaLabel: 'What the business sees',
     criteriaHint: 'The visible output: a document, a demo, a dashboard or a decision',
@@ -112,6 +112,8 @@ export interface TypeConfig {
   hint: string;
   /** Whether rough effort (days) is estimated for this type. */
   effort: boolean;
+  /** Default update rhythm for a key result of this type (actions always update once, when due). */
+  cadence?: Cadence;
 }
 
 export const TYPES: TypeConfig[] = [
@@ -120,11 +122,32 @@ export const TYPES: TypeConfig[] = [
     label: 'Project',
     hint: 'Several weeks of effort with a named owner and protected days; updated fortnightly, progress from its actions',
     effort: true,
+    cadence: 'fortnightly',
   },
   {
     id: 'quick_wins',
     label: 'Quick wins',
     hint: 'A group of small actions picked up in any gap; progress from its measure, or its actions',
+    effort: false,
+  },
+  {
+    id: 'research',
+    label: 'Research',
+    hint: 'A time-boxed experiment with a hypothesis and exit criteria, ending in a go or no-go note; carries effort like a project',
+    effort: true,
+    cadence: 'fortnightly',
+  },
+  {
+    id: 'measure',
+    label: 'Measure',
+    hint: 'Set a baseline and track a number (adoption, time saved, quality) through the year; progress comes from the measure',
+    effort: false,
+    cadence: 'monthly',
+  },
+  {
+    id: 'practice',
+    label: 'Ongoing practice',
+    hint: 'Something the team keeps doing all year, such as playbacks, show-and-tells or retros; progress from the sessions held',
     effort: false,
   },
   {
@@ -139,6 +162,30 @@ export const TYPES: TypeConfig[] = [
     hint: 'Changes how we work or what we offer; usually needs a decision or buy-in first',
     effort: false,
   },
+  {
+    id: 'deliverable',
+    label: 'Deliverable',
+    hint: 'Produces something the business can see: a document, template, demo or release',
+    effort: false,
+  },
+  {
+    id: 'decision',
+    label: 'Decision',
+    hint: 'Agree or sign something off; done when the decision is written down and shared',
+    effort: false,
+  },
+  {
+    id: 'spike',
+    label: 'Spike',
+    hint: 'A short prototype or investigation that answers one question',
+    effort: false,
+  },
+  {
+    id: 'session',
+    label: 'Session',
+    hint: 'A workshop, playback, training or retro with the team or stakeholders',
+    effort: false,
+  },
 ];
 
 export const TYPE = Object.fromEntries(TYPES.map((t) => [t.id, t])) as Record<GoalType, TypeConfig>;
@@ -148,10 +195,10 @@ export const TYPE_LABELS = Object.fromEntries(TYPES.map((t) => [t.id, t.label]))
   string
 >;
 
-/** UPD-5 defaults: the team updates actions; project key results fortnightly; the rest roll up. */
+/** UPD-5 defaults: actions update once when due; key results follow their type; the rest roll up. */
 export function defaultCadence(kind: GoalKind, type: GoalType | null): Cadence {
   if (kind === 'action') return 'due';
-  if (kind === 'key_result') return type === 'project' ? 'fortnightly' : 'none';
+  if (kind === 'key_result' && type) return TYPE[type].cadence ?? 'none';
   return 'none';
 }
 
