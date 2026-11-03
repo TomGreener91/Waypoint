@@ -77,8 +77,9 @@ jobs:
           node-version: '22.x'
           cache: 'npm'
 
+      # Functions deps too: without them ESLint can't resolve firebase-functions types.
       - name: Install Dependencies
-        run: npm ci
+        run: npm ci && npm ci --prefix functions
 
       - name: Run Health Check
         id: health-check
