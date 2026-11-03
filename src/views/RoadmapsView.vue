@@ -90,6 +90,11 @@
                       TYPE_LABELS[g.type]
                     }}</span>
                   </span>
+                  <div v-if="related.get(g.id)?.length" class="mt-1.5 flex items-start gap-1.5">
+                    <AppIcon name="link" :size="12" class="text-ink-2 mt-1 shrink-0" />
+                    <span class="sr-only">Related:</span>
+                    <RelatedItems :goal-id="g.id" :due="g.targetQuarter" compact />
+                  </div>
                 </li>
               </ul>
               <p v-else class="text-ink-2 mt-3 text-sm">Nothing due.</p>
@@ -105,6 +110,7 @@
   import { computed, onMounted } from 'vue';
   import { storeToRefs } from 'pinia';
   import AppIcon from '@/components/AppIcon.vue';
+  import RelatedItems from '@/components/goal/RelatedItems.vue';
   import StatusChip from '@/components/goal/StatusChip.vue';
   import { useDisciplinesStore } from '@/stores/disciplines.store';
   import { useGoalsStore } from '@/stores/goals.store';
@@ -114,7 +120,7 @@
   import { compareGoals, QUARTERS, quarterLabel, TYPE, TYPE_LABELS } from '@/utils/hierarchy';
 
   const goalsStore = useGoalsStore();
-  const { goals, cycle } = storeToRefs(goalsStore);
+  const { goals, cycle, related } = storeToRefs(goalsStore);
   const disciplinesStore = useDisciplinesStore();
   const { current } = storeToRefs(disciplinesStore);
   const { sorted: allRoadmaps, loaded, error } = storeToRefs(useRoadmapsStore());

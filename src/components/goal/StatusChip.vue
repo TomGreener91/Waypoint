@@ -2,10 +2,14 @@
   <span
     class="inline-flex shrink-0 items-center gap-1 font-mono text-[0.6875rem] leading-4 font-medium tracking-wide whitespace-nowrap uppercase"
     :class="STYLE[status].text"
+    :title="icon ? STATUS_LABELS[status] : undefined"
   >
     <AppIcon :name="STYLE[status].icon" :size="13" />
-    <!-- Compact: icon only on small screens (each status has its own shape); text from sm up. -->
-    <span :class="compact ? 'sr-only sm:not-sr-only' : ''">{{ STATUS_LABELS[status] }}</span>
+    <!-- Compact: icon only on small screens (each status has its own shape); text from sm up.
+         Icon: icon only everywhere, the label kept for screen readers and as a tooltip. -->
+    <span :class="icon ? 'sr-only' : compact ? 'sr-only sm:not-sr-only' : ''">{{
+      STATUS_LABELS[status]
+    }}</span>
   </span>
 </template>
 
@@ -14,7 +18,7 @@
   import type { Status } from '@/types/goal';
   import { STATUS_LABELS } from '@/utils/hierarchy';
 
-  defineProps<{ status: Status; compact?: boolean }>();
+  defineProps<{ status: Status; compact?: boolean; icon?: boolean }>();
 
   // Text and icon carry the meaning; colour only reinforces it (NFR-3).
   const STYLE: Record<Status, { icon: IconName; text: string }> = {

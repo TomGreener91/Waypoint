@@ -80,11 +80,14 @@
         :title="`${doneTasks} of ${goal.tasks.length} tasks done`"
         >{{ doneTasks }}/{{ goal.tasks.length }}</span
       >
+      <!-- Mouse shortcut to the toolbar's Related list (keyboard users reach it from there). -->
       <span
         v-if="relatedCount"
-        class="code hidden items-center gap-1 text-xs sm:inline-flex"
+        class="code hover:text-ink hover:border-rule-strong hidden items-center gap-1 rounded-[3px] border border-transparent px-1 text-xs sm:inline-flex"
         aria-hidden="true"
-        :title="`Related to ${relatedCount} item${relatedCount === 1 ? '' : 's'}`"
+        :title="`Show the ${relatedCount} related item${relatedCount === 1 ? '' : 's'}`"
+        @click.stop="emit('related')"
+        @dblclick.stop
         ><AppIcon name="link" :size="12" />{{ relatedCount }}</span
       >
       <span v-if="goal.roadmapId" class="tag-route" aria-hidden="true">
@@ -144,7 +147,7 @@
     /** How many related items it has, in any discipline. */
     relatedCount?: number;
   }>();
-  const emit = defineEmits<{ select: []; toggle: []; open: [] }>();
+  const emit = defineEmits<{ select: []; toggle: []; open: []; related: [] }>();
 
   // Row rhythm by level: pillars open a new band, actions sit tight under their key result.
   const ROW: Record<GoalKind, string> = {

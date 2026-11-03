@@ -73,6 +73,7 @@
           class="border-rule bg-sheet sticky top-14 z-20 flex min-h-12 flex-wrap items-center gap-2 border border-b-0 px-3 py-2"
           role="group"
           :aria-label="activeGoal ? 'Selected goal actions' : undefined"
+          @keydown.esc="closeRelated"
         >
           <template v-if="activeGoal">
             <span class="me-auto flex min-w-0 items-center gap-2 text-sm">
@@ -89,6 +90,17 @@
             >
               <AppIcon name="pencil" /> Edit
             </RouterLink>
+            <button
+              v-if="activeRelated"
+              ref="relatedBtn"
+              type="button"
+              class="btn-quiet"
+              aria-controls="tree-related"
+              :aria-expanded="relatedOpen"
+              @click="relatedFor = relatedOpen ? null : activeGoal.id"
+            >
+              <AppIcon name="link" /> Related <span class="code text-xs">{{ activeRelated }}</span>
+            </button>
             <span class="flex gap-1" role="group" aria-label="Reorder">
               <button
                 type="button"
@@ -119,6 +131,16 @@
             </RouterLink>
           </template>
           <span v-else class="muted">Select a row to act on it.</span>
+          <div
+            v-if="relatedOpen && activeGoal"
+            id="tree-related"
+            class="border-rule bg-paper absolute inset-x-0 top-full z-30 border p-3 shadow-lg md:start-auto md:w-[28rem]"
+          >
+            <p class="text-ink-2 mb-2 font-mono text-[0.6875rem] tracking-wide uppercase">
+              Related to {{ activeGoal.code }} {{ activeGoal.title }}
+            </p>
+            <RelatedItems :goal-id="activeGoal.id" :due="activeGoal.targetQuarter" />
+          </div>
         </div>
 
         <div
@@ -154,6 +176,7 @@
             @select="void focusNode(item.node.goal.id)"
             @toggle="toggle(item.node.goal.id)"
             @open="openGoal(item.node.goal.id)"
+            @related="showRelated(item.node.goal.id)"
           />
         </div>
         <p class="text-ink-2 mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
@@ -172,12 +195,13 @@
 </template>
 
 <script setup lang="ts">
-  import { computed } from 'vue';
+  import { computed, nextTick, ref } from 'vue';
   import { storeToRefs } from 'pinia';
   import AppIcon from '@/components/AppIcon.vue';
   import GoalFilters from '@/components/goal/GoalFilters.vue';
   import GoalNode from '@/components/goal/GoalNode.vue';
   import PillarOverview from '@/components/goal/PillarOverview.vue';
+  import RelatedItems from '@/components/goal/RelatedItems.vue';
   import { useGoalPermissions } from '@/composables/useGoalPermissions';
   import { useStrategyTree } from '@/composables/useStrategyTree';
   import { useDisciplinesStore } from '@/stores/disciplines.store';
@@ -235,4 +259,24 @@
   );
 
   const showPillar = (id: string) => void focusNode(id);
+
+  // Related list for the selected row; it closes by itself when another row is selected.
+  const relatedFor = ref<string | null>(null);
+  const relatedBtn = ref<HTMLButtonElement | null>(null);
+  const activeRelated = computed(() =>
+    activeGoal.value ? (related.value.get(activeGoal.value.id)?.length ?? 0) : 0,
+  );
+  const relatedOpen = computed(
+    () => !!activeGoal.value && relatedFor.value === activeGoal.value.id,
+  );
+  async function showRelated(id: string): Promise<void> {
+    await focusNode(id);
+    relatedFor.value = id;
+  }
+  async function closeRelated(): Promise<void> {
+    if (!relatedOpen.value) return;
+    relatedFor.value = null;
+    await nextTick();
+    relatedBtn.value?.focus();
+  }
 </script>
