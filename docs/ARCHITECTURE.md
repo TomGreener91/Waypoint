@@ -165,7 +165,7 @@ export const metricProgress = (m: Metric): number =>
 
 `firestore.rules` is the source of truth; every rule has a test in `tests/rules.test.ts` (NFR-1). In short:
 
-- **Members** (verified email on the company domain) read everything; nobody else reads anything (AUTH-2).
+- **Members** (verified email on the company domain) read everything; nobody else reads anything (AUTH-2). Temporarily, anonymous guest accounts are members too (AUTH-5); delete `guest()` and turn off Anonymous sign-in to close it.
 - **Users** create and edit only their own profile; only `name`, `photoURL` and `teams` change after creation (AUTH-3).
 - **Goals**: any member creates, edits and moves anything (GOAL-2); the rules check shape and structure, not who. Shape, parent kinds, types, owners (who must exist), teams, tasks and the roadmap (which must exist) are validated (GOAL-1, GOAL-3, GOAL-5, GOAL-9, ROAD-2). Server fields start at fixed defaults and are never client-written afterwards (ROLL-3). `slug`, `cycle` and `kind` are fixed; moves follow the create rules under the new parent (GOAL-7). Any member deletes, but only a goal with `childCount == 0` and no applied update (GOAL-10).
 - **Updates**: any member posts; status and value are fixed once posted; the author can reword for 24h; never deleted (UPD-1, UPD-4).

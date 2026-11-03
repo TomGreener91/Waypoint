@@ -1,6 +1,7 @@
 import {
   GoogleAuthProvider,
   onAuthStateChanged,
+  signInAnonymously,
   signInWithCredential,
   signInWithPopup,
   signOut,
@@ -31,6 +32,11 @@ export async function devSignIn(email: string, name: string): Promise<void> {
   // `sub` = email matches the Google provider ID the seed gives its accounts.
   const idToken = JSON.stringify({ sub: email, email, email_verified: true, name });
   await signInWithCredential(auth, GoogleAuthProvider.credential(idToken));
+}
+
+/** Temporary guest sign-in (AUTH-5): an anonymous account, so the live site works before real sign-in. */
+export async function signInAsGuest(): Promise<void> {
+  await signInAnonymously(auth);
 }
 
 /** Signs the current user out. */

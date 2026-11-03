@@ -39,6 +39,11 @@ const bob = () => as('bob'); // owns the objective
 const carol = () => as('carol'); // contributor on the objective
 const dave = () => as('dave'); // member, no goals
 const eve = () => as('eve', { email: 'eve@gmail.com' }); // outside the domain
+/** An anonymous "Continue as guest" account (AUTH-5): no email at all. */
+const guest = (uid = 'gus') =>
+  env
+    .authenticatedContext(uid, { firebase: { sign_in_provider: 'anonymous' } })
+    .firestore() as unknown as Firestore;
 
 const metric = { unit: '%', direction: 'decrease', baseline: 18, target: 8, current: 18 };
 
@@ -237,6 +242,15 @@ describe('users (AUTH-3)', () => {
     await assertFails(setDoc(doc(as('frank'), 'users', 'frank'), { ...profile, admin: true }));
     await assertFails(setDoc(doc(as('frank'), 'users', 'frank'), { ...profile, teams: ['dev'] }));
     await assertFails(setDoc(doc(eve(), 'users', 'eve'), { ...profile, email: 'eve@gmail.com' }));
+  });
+
+  it('lets a guest create a profile with no email and read the strategy (AUTH-5)', async () => {
+    const guestProfile = { name: 'Guest gus', email: '', photoURL: null, teams: [] };
+    await assertSucceeds(setDoc(doc(guest(), 'users', 'gus'), guestProfile));
+    await assertFails(
+      setDoc(doc(guest('gil'), 'users', 'gil'), { ...guestProfile, email: 'gil@company.com' }),
+    );
+    await assertSucceeds(getDoc(doc(guest(), 'goals', 'O')));
   });
 
   it('lets you set your team, and nothing else', async () => {

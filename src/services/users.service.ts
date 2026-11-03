@@ -18,13 +18,13 @@ const toProfile = (snap: DocumentSnapshot): UserProfile => {
 };
 
 /** Returns the user's profile, creating it on first sign-in (AUTH-3). Throws permission-denied for non-members. */
-export async function ensureProfile(user: User): Promise<UserProfile> {
+export async function ensureProfile(user: User, guestName?: string): Promise<UserProfile> {
   const ref = doc(db, 'users', user.uid);
   const snap = await getDoc(ref);
   if (snap.exists()) return toProfile(snap);
 
   const profile = {
-    name: user.displayName ?? user.email ?? 'Unknown',
+    name: user.displayName ?? user.email ?? guestName ?? `Guest ${user.uid.slice(0, 4)}`,
     email: user.email ?? '',
     photoURL: user.photoURL,
     teams: [],

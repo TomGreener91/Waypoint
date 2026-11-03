@@ -1,7 +1,13 @@
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import type { User } from 'firebase/auth';
-import { readIsAdmin, signInWithGoogle, signOutUser, watchAuth } from '@/services/auth.service';
+import {
+  readIsAdmin,
+  signInAsGuest,
+  signInWithGoogle,
+  signOutUser,
+  watchAuth,
+} from '@/services/auth.service';
 import { ensureProfile, saveTeams } from '@/services/users.service';
 import type { Team, UserProfile } from '@/types/goal';
 import { errorMessage, isPermissionDenied } from '@/utils/errors';
@@ -16,6 +22,8 @@ export const useAuthStore = defineStore('auth', () => {
   const isAdmin = ref(false);
   const status = ref<AuthStatus>('loading');
   const error = ref<string | null>(null);
+  // Name typed on the login view, used once when the guest's profile is first created.
+  let guestName: string | undefined;
 
   let markReady: () => void = () => {};
   /** Resolves once the first auth state is known; the router guard waits on it. */
@@ -30,7 +38,7 @@ export const useAuthStore = defineStore('auth', () => {
     } else {
       try {
         // Reading the profile doubles as the membership check: rules deny other domains.
-        profile.value = await ensureProfile(next);
+        profile.value = await ensureProfile(next, guestName);
         isAdmin.value = await readIsAdmin(next);
         status.value = 'signedIn';
       } catch (e) {
@@ -55,6 +63,17 @@ export const useAuthStore = defineStore('auth', () => {
     error.value = null;
     try {
       await signInWithGoogle();
+    } catch (e) {
+      error.value = errorMessage(e);
+    }
+  }
+
+  /** Signs in as a temporary guest (AUTH-5); `name` labels the new profile. */
+  async function signInGuest(name: string): Promise<void> {
+    error.value = null;
+    guestName = name.trim() || undefined;
+    try {
+      await signInAsGuest();
     } catch (e) {
       error.value = errorMessage(e);
     }
@@ -87,6 +106,7 @@ export const useAuthStore = defineStore('auth', () => {
     error,
     ready,
     signIn,
+    signInGuest,
     signOut,
     setTeams,
     refreshClaims,

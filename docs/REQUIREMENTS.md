@@ -6,12 +6,13 @@ IDs are referenced from `BACKLOG.md` and commit messages. **M** = MVP milestone 
 
 ### Auth and access (AUTH)
 
-| ID     | Requirement                | Acceptance criteria                                                                                                                                                 | M/L |
-| ------ | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
-| AUTH-1 | Sign in with Google        | Unauthenticated users are redirected to `/login`; Google popup sign-in returns them to the page they requested                                                      | M1  |
-| AUTH-2 | Restrict to company domain | Users outside the allowed domain(s) see "Access denied" and can read nothing (enforced in Security Rules, not only UI)                                              | M1  |
-| AUTH-3 | User profile               | On first sign-in a `users/{uid}` doc is created with name, email, photo and `teams: []`; users pick any of their teams                                              | M1  |
-| AUTH-4 | Roles                      | Every member on the company domain can do everything (it's a shared team roadmap). The `admin` custom claim still exists (set-admin script) but gates nothing today | M1  |
+| ID     | Requirement                | Acceptance criteria                                                                                                                                                                           | M/L |
+| ------ | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| AUTH-1 | Sign in with Google        | Unauthenticated users are redirected to `/login`; Google popup sign-in returns them to the page they requested                                                                                | M1  |
+| AUTH-2 | Restrict to company domain | Users outside the allowed domain(s) see "Access denied" and can read nothing (enforced in Security Rules, not only UI)                                                                        | M1  |
+| AUTH-3 | User profile               | On first sign-in a `users/{uid}` doc is created with name, email, photo and `teams: []`; users pick any of their teams                                                                        | M1  |
+| AUTH-4 | Roles                      | Every member on the company domain can do everything (it's a shared team roadmap). The `admin` custom claim still exists (set-admin script) but gates nothing today                           | M1  |
+| AUTH-5 | Guest sign-in (temporary)  | When a build sets `VITE_GUEST_SIGNIN=true`, the login page offers "Continue as guest": an anonymous account named by the visitor that counts as a member. Removed once team sign-in is set up | M3  |
 
 ### Goals (GOAL)
 

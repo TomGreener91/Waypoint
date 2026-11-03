@@ -3,10 +3,13 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{db}/documents {
     function member() {
-      return request.auth != null
-        && request.auth.token.email_verified
-        && request.auth.token.email.matches('.*@company[.]com$');   // TODO(domain): real company domain
+      return request.auth != null && (guest() || (
+        request.auth.token.email_verified
+        && request.auth.token.email.matches('.*@company[.]com$')));   // TODO(domain): real company domain
     }
+    // AUTH-5 (temporary): anonymous "Continue as guest" accounts count as members until real
+    // sign-in is set up. Remove this and turn off Anonymous sign-in in the console to close it.
+    function guest() { return request.auth.token.firebase.sign_in_provider == 'anonymous'; }
     function goalPath(id) { return /databases/$(db)/documents/goals/$(id); }
     function goal(id) { return get(goalPath(id)).data; }
     function userExists(uid) { return exists(/databases/$(db)/documents/users/$(uid)); }
@@ -144,7 +147,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasAll(['name','email','photoURL','teams'])
         && request.resource.data.keys().hasOnly(['name','email','photoURL','teams'])
         && request.resource.data.name is string
-        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.email == request.auth.token.get('email', '')
         && (request.resource.data.photoURL == null || request.resource.data.photoURL is string)
         && request.resource.data.teams == [];
       allow update: if member() && request.auth.uid == uid

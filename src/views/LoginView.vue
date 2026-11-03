@@ -70,6 +70,27 @@
           <button type="button" class="btn-action mt-6 px-4 py-2" :disabled="busy" @click="signIn">
             {{ busy ? 'Signing in…' : 'Sign in with Google' }}
           </button>
+          <form
+            v-if="GUEST_SIGNIN"
+            class="border-rule-strong mt-8 border-t border-dashed pt-5"
+            @submit.prevent="signInGuest"
+          >
+            <label for="guest-name" class="field-label">Or continue as a guest</label>
+            <p class="field-hint">
+              A temporary account for trying Waypoint before team sign-in is set up.
+            </p>
+            <div class="mt-2 flex gap-2">
+              <input
+                id="guest-name"
+                v-model="guestName"
+                class="field-input min-w-0 flex-1"
+                placeholder="Your name"
+                autocomplete="name"
+                maxlength="60"
+              />
+              <button type="submit" class="btn-quiet" :disabled="busy">Continue as guest</button>
+            </div>
+          </form>
           <DevSignIn v-if="DevSignIn" />
         </template>
       </div>
@@ -90,6 +111,9 @@
       ? defineAsyncComponent(() => import('@/components/DevSignIn.vue'))
       : null;
 
+  // AUTH-5 (temporary): anonymous guest sign-in, switched on per build.
+  const GUEST_SIGNIN = import.meta.env.VITE_GUEST_SIGNIN === 'true';
+
   const WAYPOINTS: [number, number][] = [
     [20, 230],
     [96, 196],
@@ -104,6 +128,7 @@
   const route = useRoute();
   const router = useRouter();
   const busy = ref(false);
+  const guestName = ref('');
 
   // Only same-app paths, so ?redirect= can't send people off-site.
   const redirectTarget = () => {
@@ -123,6 +148,12 @@
   async function signIn(): Promise<void> {
     busy.value = true;
     await authStore.signIn();
+    busy.value = false;
+  }
+
+  async function signInGuest(): Promise<void> {
+    busy.value = true;
+    await authStore.signInGuest(guestName.value);
     busy.value = false;
   }
 
