@@ -257,6 +257,11 @@
       <GoalLinksEditor v-model="form.links.value" :errors="errors" />
     </section>
 
+    <section v-if="$slots.related" class="form-section" aria-labelledby="sec-related">
+      <h2 id="sec-related" class="form-section-title">Related items</h2>
+      <slot name="related" />
+    </section>
+
     <div class="form-actions">
       <button type="submit" class="btn-action" :disabled="saving">
         {{ saving ? 'Saving…' : submitLabel }}

@@ -29,7 +29,12 @@
         :outline-code="outlineCode"
         @submit="save"
         @cancel="router.push(backTo)"
-      />
+      >
+        <template #related>
+          <GoalRelated v-if="goal" :goal="goal" embedded />
+          <p v-else class="field-hint">You can link related items once it's created.</p>
+        </template>
+      </GoalForm>
     </template>
   </section>
 </template>
@@ -39,6 +44,7 @@
   import { useRouter } from 'vue-router';
   import AppIcon from '@/components/AppIcon.vue';
   import GoalForm from '@/components/goal/GoalForm.vue';
+  import GoalRelated from '@/components/goal/GoalRelated.vue';
   import { watch } from 'vue';
   import { useGoalEditor } from '@/composables/useGoalEditor';
   import { useDisciplinesStore } from '@/stores/disciplines.store';
