@@ -1,8 +1,11 @@
 <template>
-  <section aria-labelledby="related-heading">
-    <h2 id="related-heading" class="section-title">
+  <section :aria-labelledby="embedded ? undefined : 'related-heading'">
+    <h2 v-if="!embedded" id="related-heading" class="section-title">
       Related <span v-if="items.length" class="code">{{ items.length }}</span>
     </h2>
+    <p v-else class="field-hint mb-3">
+      Links save as you add or remove them, separately from Save changes.
+    </p>
     <p v-if="!items.length" class="text-ink-2 mb-3 text-sm">
       Nothing linked yet. Link work in any discipline that this depends on or affects, e.g. the Vis
       items behind an Unreal framework release.
@@ -42,6 +45,7 @@
         autocomplete="off"
         placeholder="Link a related item: search by title or number, e.g. VIS 2.1"
         :disabled="busy || items.length >= MAX"
+        @keydown.enter.prevent="matches[0] && link(matches[0])"
       />
       <ul v-if="matches.length" class="border-rule bg-sheet mt-1 rounded-[5px] border">
         <li v-for="m in matches" :key="m.id">
@@ -76,7 +80,11 @@
   import { errorMessage } from '@/utils/errors';
   import { KIND_LABELS } from '@/utils/hierarchy';
 
-  const props = defineProps<{ goal: Goal }>();
+  const props = defineProps<{
+    goal: Goal;
+    /** Inside the edit form: its section supplies the heading. */
+    embedded?: boolean;
+  }>();
 
   // Matches firestore.rules (relatedIds ≤ 20).
   const MAX = 20;

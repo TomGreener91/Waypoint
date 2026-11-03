@@ -92,12 +92,11 @@
             </RouterLink>
             <button
               v-if="activeRelated"
-              ref="relatedBtn"
               type="button"
               class="btn-quiet"
-              aria-controls="tree-related"
+              :aria-controls="relatedOpen ? `related-${activeGoal.id}` : undefined"
               :aria-expanded="relatedOpen"
-              @click="relatedFor = relatedOpen ? null : activeGoal.id"
+              @click="toggleRelated(activeGoal.id)"
             >
               <AppIcon name="link" /> Related <span class="code text-xs">{{ activeRelated }}</span>
             </button>
@@ -131,16 +130,6 @@
             </RouterLink>
           </template>
           <span v-else class="muted">Select a row to act on it.</span>
-          <div
-            v-if="relatedOpen && activeGoal"
-            id="tree-related"
-            class="border-rule bg-paper absolute inset-x-0 top-full z-30 border p-3 shadow-lg md:start-auto md:w-[28rem]"
-          >
-            <p class="text-ink-2 mb-2 font-mono text-[0.6875rem] tracking-wide uppercase">
-              Related to {{ activeGoal.code }} {{ activeGoal.title }}
-            </p>
-            <RelatedItems :goal-id="activeGoal.id" :due="activeGoal.targetQuarter" />
-          </div>
         </div>
 
         <div
@@ -158,26 +147,56 @@
           :aria-label="`Strategy ${cycle}`"
           class="border-rule border-x border-t"
           @keydown="onKeydown"
+          @keydown.esc="closeRelated"
         >
-          <GoalNode
-            v-for="item in visible"
-            :key="item.node.goal.id"
-            :goal="item.node.goal"
-            :owners="item.node.goal.ownerIds.map((id) => usersById.get(id))"
-            :level="item.level"
-            :set-size="item.setSize"
-            :pos-in-set="item.posInSet"
-            :has-children="item.node.children.length > 0"
-            :expanded="expanded.has(item.node.goal.id)"
-            :active="item.node.goal.id === tabbableId"
-            :dimmed="active && !matches(item.node.goal)"
-            :route-focus="onRoadmap"
-            :related-count="related.get(item.node.goal.id)?.length ?? 0"
-            @select="void focusNode(item.node.goal.id)"
-            @toggle="toggle(item.node.goal.id)"
-            @open="openGoal(item.node.goal.id)"
-            @related="showRelated(item.node.goal.id)"
-          />
+          <template v-for="item in visible" :key="item.node.goal.id">
+            <GoalNode
+              :goal="item.node.goal"
+              :owners="item.node.goal.ownerIds.map((id) => usersById.get(id))"
+              :level="item.level"
+              :set-size="item.setSize"
+              :pos-in-set="item.posInSet"
+              :has-children="item.node.children.length > 0"
+              :expanded="expanded.has(item.node.goal.id)"
+              :active="item.node.goal.id === tabbableId"
+              :dimmed="active && !matches(item.node.goal)"
+              :route-focus="onRoadmap"
+              :related-count="related.get(item.node.goal.id)?.length ?? 0"
+              @select="void focusNode(item.node.goal.id)"
+              @toggle="toggle(item.node.goal.id)"
+              @open="openGoal(item.node.goal.id)"
+              @related="toggleRelated(item.node.goal.id)"
+            />
+            <!-- Related items open in place under their row, indented to its outline level. -->
+            <div
+              v-if="relatedFor === item.node.goal.id"
+              :id="`related-${item.node.goal.id}`"
+              role="none"
+              class="related-strip"
+              :style="{ paddingInlineStart: `${(item.level - 1) * 1.25 + 2.25}rem` }"
+            >
+              <div class="border-accent/60 flex items-start gap-3 border-s-2 border-dashed ps-3">
+                <span
+                  class="text-ink-2 mt-1.5 inline-flex shrink-0 items-center gap-1 font-mono text-[0.6875rem] tracking-wide uppercase"
+                >
+                  <AppIcon name="link" :size="11" /> Related
+                </span>
+                <RelatedItems
+                  :goal-id="item.node.goal.id"
+                  :due="item.node.goal.targetQuarter"
+                  class="min-w-0 flex-1"
+                />
+                <button
+                  type="button"
+                  class="btn-icon shrink-0"
+                  aria-label="Close related items"
+                  @click="closeRelated"
+                >
+                  <AppIcon name="x" :size="14" />
+                </button>
+              </div>
+            </div>
+          </template>
         </div>
         <p class="text-ink-2 mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
           <span><kbd class="kbd">↑</kbd> <kbd class="kbd">↓</kbd> move</span>
@@ -195,7 +214,7 @@
 </template>
 
 <script setup lang="ts">
-  import { computed, nextTick, ref } from 'vue';
+  import { computed, ref } from 'vue';
   import { storeToRefs } from 'pinia';
   import AppIcon from '@/components/AppIcon.vue';
   import GoalFilters from '@/components/goal/GoalFilters.vue';
@@ -260,23 +279,30 @@
 
   const showPillar = (id: string) => void focusNode(id);
 
-  // Related list for the selected row; it closes by itself when another row is selected.
+  // One row's related items open in place under it; the row stays selected while it's open.
   const relatedFor = ref<string | null>(null);
-  const relatedBtn = ref<HTMLButtonElement | null>(null);
   const activeRelated = computed(() =>
     activeGoal.value ? (related.value.get(activeGoal.value.id)?.length ?? 0) : 0,
   );
   const relatedOpen = computed(
     () => !!activeGoal.value && relatedFor.value === activeGoal.value.id,
   );
-  async function showRelated(id: string): Promise<void> {
+  async function toggleRelated(id: string): Promise<void> {
+    relatedFor.value = relatedFor.value === id ? null : id;
     await focusNode(id);
-    relatedFor.value = id;
   }
   async function closeRelated(): Promise<void> {
-    if (!relatedOpen.value) return;
+    const id = relatedFor.value;
+    if (!id) return;
     relatedFor.value = null;
-    await nextTick();
-    relatedBtn.value?.focus();
+    await focusNode(id);
   }
 </script>
+
+<style>
+  @reference '../assets/main.css';
+
+  .related-strip {
+    @apply border-rule bg-ink/[0.02] border-b py-2 pe-2;
+  }
+</style>
