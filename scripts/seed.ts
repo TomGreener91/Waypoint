@@ -5,7 +5,8 @@
  * a roadmap with `roadmap: <roadmap slug>`; `targetQuarter` (Q1–Q4, or next for the following
  * year) places it on that roadmap. Targets the
  * emulators (creating fake Google accounts for unknown emails) unless FIREBASE_PROJECT is set,
- * where every person must already exist in Firebase Auth.
+ * where every person must already exist in Firebase Auth, unless SEED_PLACEHOLDERS=true, which
+ * gives unknown people an owner profile with no sign-in (reassign owners in the app later).
  */
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -204,6 +205,7 @@ if (problems.length) fail(`invalid ${file}:\n  ${problems.join('\n  ')}`);
 // ── resolve people ──
 const { auth, db, projectId, emulator } = initAdmin();
 const uidByEmail = new Map<string, string>();
+const placeholders = new Set<string>();
 let createdUsers = 0;
 
 const nameFromEmail = (email: string) =>
@@ -216,7 +218,14 @@ for (const email of emails) {
   try {
     uidByEmail.set(email, (await auth.getUserByEmail(email)).uid);
   } catch {
-    if (!emulator) continue;
+    if (!emulator) {
+      if (process.env.SEED_PLACEHOLDERS !== 'true') continue;
+      // Profile only: ownersOk needs users/{uid} to exist, not an Auth account.
+      const uid = `placeholder-${email.replace(/[^a-z0-9]+/g, '-')}`;
+      uidByEmail.set(email, uid);
+      placeholders.add(uid);
+      continue;
+    }
     // A Google-provider account, so it appears in the emulator's sign-in popup.
     const uid = randomUUID().replace(/-/g, '').slice(0, 28);
     const displayName = nameFromEmail(email);
@@ -243,11 +252,11 @@ const uidOf = (email: string) => uidByEmail.get(email.toLowerCase())!;
 for (const [email, uid] of uidByEmail) {
   const ref = db.collection('users').doc(uid);
   if (!(await ref.get()).exists) {
-    const user = await auth.getUser(uid);
+    const user = placeholders.has(uid) ? null : await auth.getUser(uid);
     await ref.set({
-      name: user.displayName ?? nameFromEmail(email),
+      name: user?.displayName ?? nameFromEmail(email),
       email,
-      photoURL: user.photoURL ?? null,
+      photoURL: user?.photoURL ?? null,
       teams: [],
     });
   }
