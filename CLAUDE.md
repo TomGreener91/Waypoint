@@ -8,6 +8,7 @@ Read before working:
 - `docs/REQUIREMENTS.md`: requirement IDs and acceptance criteria
 - `docs/ARCHITECTURE.md`: data model, Functions, Security Rules, folder layout, decisions
 - `docs/BACKLOG.md`: milestones; work top-down and tick items off
+- `docs/strategy/README.md`: strategy content conventions; the master list there is the source of truth for the seed
 
 Template conventions (stores, services, logger, Tailwind, SFC order, commits):
 @gemini.md
