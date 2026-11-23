@@ -6,7 +6,12 @@ Draft for review. Dev strategy: 6 pillars, 18 objectives, 65 key results, 204 ac
 
 - Hierarchy: Pillar > Objective > Key result (KR) > Action. The ID is the path: `2.3.1.4` = pillar 2, objective 3, KR 1, action 4.
 - Action line: `- [ ] ID Action text — *what the business sees* · Due quarter`
-- KR line: `**ID KR text** — Type · Due quarter · ~days (projects) — *How we know: ...*`. Type is `Project` (multi-week, named owner, protected days) or `Quick wins` (under 3 days each, picked up in gaps).
+- KR line: `**ID KR text** — Type · Due quarter · ~days (projects and research) — *How we know: ...*`. Type is one of:
+  - `Project`: multi-week, named owner, protected days, fortnightly updates.
+  - `Research`: time-boxed experiment with a hypothesis and exit criteria, ending in a go or no-go; fortnightly updates.
+  - `Quick wins`: actions under 3 days each, picked up in gaps.
+  - `Measure`: a number to baseline and track; monthly updates.
+  - `Ongoing practice`: something the team keeps doing all year, such as the quarterly team playbacks.
 - To change something, edit the text in place. To add, use the next free ID. To remove, delete the line or prefix `DELETE:`. To flag a question, add `??` at the end.
 - Optional per action: `@owner` after the due quarter.
 - Open decisions are at the end (14).
@@ -45,30 +50,30 @@ Draft for review. Dev strategy: 6 pillars, 18 objectives, 65 key results, 204 ac
 
 **Measure:** 100% of R&D has a hypothesis and exit criteria; at least one team playback of R&D per quarter.
 
-**1.2.1 Every research piece starts with a hypothesis and exit criteria** — Quick wins · Q1 — _How we know: 100% of R&D, from Q1_
+**1.2.1 Every research piece starts with a hypothesis and exit criteria** — Ongoing practice · Q1 — _How we know: 100% of R&D, from Q1_
 
 - [ ] 1.2.1.1 Create the one-page R&D template: hypothesis, exit criteria, time-box — _Template in use_ · Q1
 - [ ] 1.2.1.2 Set up a shared R&D sandbox: repository template, asset pipeline, benchmark log — _Sandbox ready for new research_ · Q1
 - [ ] 1.2.1.3 Score the research backlog and agree the top four for 2027 — _Ranked list signed off_ · Q1
 
-**1.2.2 R1 Cesium and Gaussian splatting decided** — Quick wins · Q1 · ~10 days — _How we know: Go/no-go note signed off_
+**1.2.2 R1 Cesium and Gaussian splatting decided** — Research · Q1 · ~10 days — _How we know: Go/no-go note signed off_
 
 - [ ] 1.2.2.1 Close out R1 with a go/no-go note — _Decision and findings summary_ · Q1
 
-**1.2.3 R2 WebGPU and WebGL showcase published** — Quick wins · Q2 · ~10 days — _How we know: Demo plus benchmark table_
+**1.2.3 R2 WebGPU and WebGL showcase published** — Research · Q2 · ~10 days — _How we know: Demo plus benchmark table_
 
 - [ ] 1.2.3.1 Complete R2 and publish benchmarks — _Demo plus benchmark table_ · Q2
 
-**1.2.4 R3 Web AR decided** — Quick wins · Q3 · ~12 days — _How we know: Prototype and go/no-go note_
+**1.2.4 R3 Web AR decided** — Research · Q3 · ~12 days — _How we know: Prototype and go/no-go note_
 
 - [ ] 1.2.4.1 Write the hypothesis and exit criteria for R3 — _Signed-off research plan_ · Q2
 - [ ] 1.2.4.2 Prototype R3 and write the go/no-go note — _Prototype and decision_ · Q3
 
-**1.2.5 R4 Electron and Capacitor packaging decided** — Quick wins · Q4 · ~8 days — _How we know: Prototype and go/no-go note_
+**1.2.5 R4 Electron and Capacitor packaging decided** — Research · Q4 · ~8 days — _How we know: Prototype and go/no-go note_
 
 - [ ] 1.2.5.1 Complete R4 with a go/no-go note — _Prototype and decision_ · Q4
 
-**1.2.6 R&D shared with the whole team every quarter** — Quick wins · Q4 — _How we know: 4 team playbacks held; findings library published_
+**1.2.6 R&D shared with the whole team every quarter** — Ongoing practice · Q4 — _How we know: 4 team playbacks held; findings library published_
 
 - [ ] 1.2.6.1 Hold the Q1 team playback of R&D — _Team playback_ · Q1
 - [ ] 1.2.6.2 Hold the Q2 team playback of R&D — _Team playback_ · Q2
@@ -108,7 +113,7 @@ Draft for review. Dev strategy: 6 pillars, 18 objectives, 65 key results, 204 ac
 
 **Measure:** at least 80% of new web projects start from the web starter by Q4 (baseline set in Q1); design system v2 released with 10 components by Q4.
 
-**2.1.1 Starter use measured** — Quick wins · Q1 — _How we know: Baseline recorded in Q1; 80% of new web projects start from the starter by Q4_
+**2.1.1 Starter use measured** — Measure · Q1 — _How we know: Baseline recorded in Q1; 80% of new web projects start from the starter by Q4_
 
 - [ ] 2.1.1.1 Add "starter used?" to the kickoff template and record the baseline — _Baseline adoption figure_ · Q1
 
@@ -193,7 +198,7 @@ Draft for review. Dev strategy: 6 pillars, 18 objectives, 65 key results, 204 ac
 
 **Measure:** hours saved logged monthly from Q1; scaffold command, CI templates and build server running by Q4. Decision needed: what share is reinvested in R&D and polish (proposal: half).
 
-**2.4.1 Time saved by automation is measured** — Quick wins · Q4 — _How we know: Hours saved logged monthly from Q1; year-end report_
+**2.4.1 Time saved by automation is measured** — Measure · Q4 — _How we know: Hours saved logged monthly from Q1; year-end report_
 
 - [ ] 2.4.1.1 Log the top 10 repeat tasks and estimate hours spent on each — _Ranked list_ · Q1
 - [ ] 2.4.1.2 Start the monthly hours-saved log — _First monthly figure_ · Q1
@@ -281,7 +286,7 @@ Draft for review. Dev strategy: 6 pillars, 18 objectives, 65 key results, 204 ac
 
 **Measure:** joint discovery on 100% of complex projects from Q2; UX lead retained through Beta on 100% of projects.
 
-**4.1.1 Joint discovery on complex projects** — Quick wins · Q2 — _How we know: Kickoff template in use; 100% of complex projects from Q2_
+**4.1.1 Joint discovery on complex projects** — Ongoing practice · Q2 — _How we know: Kickoff template in use; 100% of complex projects from Q2_
 
 - [ ] 4.1.1.1 Create a joint discovery kickoff template: runtime budgets, pre-mortem, starter used — _Template ready_ · Q1
 - [ ] 4.1.1.2 Run joint discovery on the first complex project — _Discovery held, notes shared_ · Q2
@@ -293,7 +298,7 @@ Draft for review. Dev strategy: 6 pillars, 18 objectives, 65 key results, 204 ac
 - [ ] 4.1.2.3 Draft the protocol for when UX or accessibility can be cut, and who decides — _Draft protocol_ · Q2
 - [ ] 4.1.2.4 Sign off the protocol with Dev, UX and Creative leads — _Signed-off protocol_ · Q2
 
-**4.1.3 A retro after every major launch** — Quick wins · Q4 — _How we know: Retro template; first retro in Q3; actions reviewed in Q4_
+**4.1.3 A retro after every major launch** — Ongoing practice · Q4 — _How we know: Retro template; first retro in Q3; actions reviewed in Q4_
 
 - [ ] 4.1.3.1 Create the post-launch retro template and action log — _Template ready_ · Q2
 - [ ] 4.1.3.2 Hold the first post-launch retro and log the actions — _Retro notes and action log_ · Q3
@@ -308,12 +313,12 @@ Draft for review. Dev strategy: 6 pillars, 18 objectives, 65 key results, 204 ac
 
 **Measure:** standard-brief scoping within 48 hours by Q3 (baseline set in Q1); delivered hours within 15% of quote by Q4 (baseline set in Q1).
 
-**4.2.1 Scoping and estimate baselines recorded** — Quick wins · Q1 — _How we know: Scoping time and estimate versus actual for the last 10 projects_
+**4.2.1 Scoping and estimate baselines recorded** — Measure · Q1 — _How we know: Scoping time and estimate versus actual for the last 10 projects_
 
 - [ ] 4.2.1.1 Baseline scoping time on the last 10 projects — _Scoping baseline_ · Q1
 - [ ] 4.2.1.2 Baseline estimate versus actual hours on the last 10 projects — _Estimate accuracy baseline_ · Q1
 
-**4.2.2 Standard briefs scoped within 48 hours** — Quick wins · Q3 — _How we know: 48 hours by Q3 (baseline set in Q1)_
+**4.2.2 Standard briefs scoped within 48 hours** — Measure · Q3 — _How we know: 48 hours by Q3 (baseline set in Q1)_
 
 - [ ] 4.2.2.1 Define the complexity and risk score — _Scoring guide_ · Q2
 - [ ] 4.2.2.2 Create the lean scoping template using the score — _Template ready_ · Q2
@@ -331,7 +336,7 @@ Draft for review. Dev strategy: 6 pillars, 18 objectives, 65 key results, 204 ac
 
 **Measure:** a Vis lead joins joint discovery on 100% of real-time projects from Q2; shared asset spec v2 in use on every real-time project by Q4.
 
-**4.3.1 Vis joins discovery and review** — Quick wins · Q2 — _How we know: Vis lead in joint discovery on 100% of real-time projects from Q2_
+**4.3.1 Vis joins discovery and review** — Ongoing practice · Q2 — _How we know: Vis lead in joint discovery on 100% of real-time projects from Q2_
 
 - [ ] 4.3.1.1 Map today's handoffs between Vis, UX and Dev: where designs, assets and builds change hands — _Handoff map_ · Q1
 - [ ] 4.3.1.2 Add Vis to the kickoff template and the responsibility matrix — _Updated template and matrix_ · Q1
@@ -360,13 +365,13 @@ Draft for review. Dev strategy: 6 pillars, 18 objectives, 65 key results, 204 ac
 
 **Measure:** every core stack (Vue, Unity, Unreal, cloud and GIS) has at least two people able to deliver it by Q4.
 
-**5.1.1 Skills matrix baselined and re-run** — Quick wins · Q4 — _How we know: Baseline in Q1; before and after report in Q4_
+**5.1.1 Skills matrix baselined and re-run** — Measure · Q4 — _How we know: Baseline in Q1; before and after report in Q4_
 
 - [ ] 5.1.1.1 Build the skills matrix across the core stacks and accessibility — _Matrix with a clear baseline_ · Q1
 - [ ] 5.1.1.2 Re-run the skills matrix — _New matrix_ · Q4
 - [ ] 5.1.1.3 Report the movement since the baseline — _Before and after comparison_ · Q4
 
-**5.1.2 No single points of failure in the core stacks** — Quick wins · Q4 — _How we know: Every core stack has 2 or more people able to deliver it by Q4_
+**5.1.2 No single points of failure in the core stacks** — Measure · Q4 — _How we know: Every core stack has 2 or more people able to deliver it by Q4_
 
 - [ ] 5.1.2.1 List every single-person dependency — _Dependency list_ · Q1
 - [ ] 5.1.2.2 Agree a cover plan for each dependency — _One-page plan_ · Q1
@@ -392,7 +397,7 @@ Draft for review. Dev strategy: 6 pillars, 18 objectives, 65 key results, 204 ac
 - [ ] 5.2.1.1 Agree the knowledge hub structure — _Agreed structure_ · Q1
 - [ ] 5.2.1.2 Add the first 10 entries to the hub — _Hub live_ · Q1
 
-**5.2.2 Cross-team sessions each quarter** — Quick wins · Q4 — _How we know: One session each quarter from Q2_
+**5.2.2 Cross-team sessions each quarter** — Ongoing practice · Q4 — _How we know: One session each quarter from Q2_
 
 - [ ] 5.2.2.1 Run a "how dev works" session for Creative, Vis, Motion and PM — _Session held, slides shared_ · Q2
 - [ ] 5.2.2.2 Write a one-page guide on why estimates take the time they do — _Shared guide_ · Q2
@@ -435,7 +440,7 @@ Draft for review. Dev strategy: 6 pillars, 18 objectives, 65 key results, 204 ac
 - [ ] 6.1.3.2 Add the first 10 proven prompts and skills for Vue, Unity and Unreal — _Ten entries_ · Q3
 - [ ] 6.1.3.3 Name an owner and prune the library each quarter — _Review routine in place_ · Q4
 
-**6.1.4 AI practice shared every month** — Quick wins · Q4 — _How we know: Monthly show-and-tell; skills reassessed in Q4_
+**6.1.4 AI practice shared every month** — Ongoing practice · Q4 — _How we know: Monthly show-and-tell; skills reassessed in Q4_
 
 - [ ] 6.1.4.1 Start a monthly AI show-and-tell that covers failures as well as wins — _First session held_ · Q2
 - [ ] 6.1.4.2 Publish a "what worked and what failed" digest — _Shared digest_ · Q3
@@ -480,7 +485,7 @@ Draft for review. Dev strategy: 6 pillars, 18 objectives, 65 key results, 204 ac
 - [ ] 6.3.2.4 Pilot the review rules on two live projects and adjust — _Pilot feedback_ · Q3
 - [ ] 6.3.2.5 Publish review rules v2 — _Rules v2_ · Q4
 
-**6.3.3 Gotchas library maintained** — Quick wins · Q4 — _How we know: Log covers web, Unity, Unreal, UX and accessibility_
+**6.3.3 Gotchas library maintained** — Ongoing practice · Q4 — _How we know: Log covers web, Unity, Unreal, UX and accessibility_
 
 - [ ] 6.3.3.1 Start the gotchas log: invented APIs, outdated patterns, licence and secrets risks — _Log live_ · Q1
 - [ ] 6.3.3.2 Add Unity and Unreal gotchas — _Log updated_ · Q2
@@ -497,7 +502,7 @@ Draft for review. Dev strategy: 6 pillars, 18 objectives, 65 key results, 204 ac
 
 **Measure:** lead time, time to first prototype, review time and defects after release reported every quarter from Q2. The target for time saved is set after the Q1 baselines (decision 13).
 
-**6.4.1 Efficiency measured every quarter** — Quick wins · Q4 — _How we know: Baseline in Q1; reports in Q2, Q3 and Q4_
+**6.4.1 Efficiency measured every quarter** — Measure · Q4 — _How we know: Baseline in Q1; reports in Q2, Q3 and Q4_
 
 - [ ] 6.4.1.1 Agree the measures: lead time, time to first prototype, review time, defects after release — _Measures agreed_ · Q1
 - [ ] 6.4.1.2 Record the baseline for each measure from the last 10 projects — _Baseline report_ · Q1
@@ -513,7 +518,7 @@ Draft for review. Dev strategy: 6 pillars, 18 objectives, 65 key results, 204 ac
 - [ ] 6.4.2.4 Set up first-pass AI code review on pull requests, with human approval still required — _Review comments on pull requests_ · Q3
 - [ ] 6.4.2.5 Add AI-drafted release notes to the CI templates — _Release notes drafted automatically_ · Q4
 
-**6.4.3 AI spend tracked against time saved** — Quick wins · Q2 — _How we know: Budget agreed in Q1; tracked monthly from Q2_
+**6.4.3 AI spend tracked against time saved** — Measure · Q2 — _How we know: Budget agreed in Q1; tracked monthly from Q2_
 
 - [ ] 6.4.3.1 Agree the AI tool budget and who owns the licences — _Budget and owner_ · Q1
 - [ ] 6.4.3.2 Track spend and usage monthly against hours saved — _Monthly figure_ · Q2

@@ -10,7 +10,10 @@
 - **Key result types**: client and delivery work comes first, so most actions fill gaps.
   - _Quick wins_: under 3 days each, picked up in gaps, can slide within the quarter.
   - _Project_: multi-week, a named owner, protected days, fortnightly updates.
-- **Sizes** (rough days, projects): small under 8, medium 8 to 20, major over 20.
+  - _Research_: a time-boxed experiment with a hypothesis and exit criteria, ending in a go or no-go. Carries days like a project; fortnightly updates.
+  - _Measure_: a number to baseline and track; monthly updates.
+  - _Ongoing practice_: something the team keeps doing all year, such as the quarterly team playbacks.
+- **Sizes** (rough days, projects and research): small under 8, medium 8 to 20, major over 20.
 - **Vis** sits in Pillar 4 (one delivery team), as the closest connector behind UX/UI.
 - **Pillar 6, AI-enabled development**, covers skills, rapid prototyping, guidelines and gotchas, human in the loop, and measured efficiency.
 - **Wording**: never "studio" (the team spans several sites). Say "team playback". UK English.
