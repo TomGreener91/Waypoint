@@ -6,7 +6,7 @@ Strategy, goals and progress tracking for the Dev and UX teams: a goal tree (pil
 - Requirements: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md)
 - Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - Milestones: [docs/BACKLOG.md](docs/BACKLOG.md)
-- Conventions: [gemini.md](gemini.md) and [.supporting_docs/RELEASE_PROCESS.md](.supporting_docs/RELEASE_PROCESS.md)
+- Agent instructions and conventions: [AGENTS.md](AGENTS.md) (`CLAUDE.md` imports it) and [.supporting_docs/RELEASE_PROCESS.md](.supporting_docs/RELEASE_PROCESS.md)
 
 > **Local only for now.** Everything runs against the Firebase Emulator Suite using the offline demo project `demo-waypoint`. No Firebase account, `firebase login` or real project is needed.
 

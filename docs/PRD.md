@@ -83,7 +83,7 @@ A lightweight internal web app that turns the yearly strategy into **structured,
 | Building the tool delays the strategy          | Draft 2027 content in `seed/strategy-2027.yaml` now; seed it when MVP ships                                                                 |
 | Low adoption, so it becomes another static doc | Update cadence with visible due dates; overdue goals surface in the Attention and My goals views; leads review them in regular team rituals |
 | Scope creep into a Jira clone                  | Non-goals above; link to work, never duplicate it                                                                                           |
-| Single maintainer                              | Conventional structure, docs in repo, CLAUDE.md for agent-assisted work                                                                     |
+| Single maintainer                              | Conventional structure, docs in repo, AGENTS.md for agent-assisted work                                                                     |
 
 ## 8. Open questions
 
