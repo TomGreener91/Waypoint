@@ -63,7 +63,7 @@ const newGoal = (over: Record<string, unknown> = {}) => ({
   ownerIds: ['bob'],
   contributorIds: [],
   teams: ['dev'],
-  targetQuarter: null,
+  due: null,
   effortDays: null,
   tags: [],
   links: [],
@@ -300,7 +300,13 @@ describe('goal create (GOAL-1, GOAL-2, GOAL-5)', () => {
     await assertSucceeds(
       setDoc(
         doc(carol(), 'goals', 'I1'),
-        objectiveChild({ kind: 'action', type: null, metric: null, cadence: 'due' }),
+        objectiveChild({
+          kind: 'action',
+          type: null,
+          metric: null,
+          cadence: 'due',
+          tasks: [{ title: 'Complete the action', due: null, done: false }],
+        }),
       ),
     );
     await assertSucceeds(
@@ -312,7 +318,14 @@ describe('goal create (GOAL-1, GOAL-2, GOAL-5)', () => {
           parentId: 'K',
           ancestorIds: ['P', 'O', 'K'],
           metric: null,
+          tasks: [{ title: 'Complete the action', due: null, done: false }],
         }),
+      ),
+    );
+    await assertFails(
+      setDoc(
+        doc(bob(), 'goals', 'AnoTask'),
+        objectiveChild({ kind: 'action', type: null, metric: null, cadence: 'due', tasks: [] }),
       ),
     );
   });
@@ -371,10 +384,16 @@ describe('goal create (GOAL-1, GOAL-2, GOAL-5)', () => {
 
   it('lets actions take an action type, or none', async () => {
     const action = (type: string | null) =>
-      objectiveChild({ kind: 'action', type, metric: null, cadence: 'due' });
+      objectiveChild({
+        kind: 'action',
+        type,
+        metric: null,
+        cadence: 'due',
+        tasks: [{ title: 'Complete the action', due: null, done: false }],
+      });
     await assertSucceeds(setDoc(doc(bob(), 'goals', 'A1'), action('quick_win')));
     await assertSucceeds(setDoc(doc(bob(), 'goals', 'A2'), action('strategic')));
-    for (const [i, type] of ['deliverable', 'decision', 'spike', 'session'].entries()) {
+    for (const [i, type] of ['deliverable', 'decision', 'prototype', 'session'].entries()) {
       await assertSucceeds(setDoc(doc(bob(), 'goals', `At${i}`), action(type)));
     }
     await assertSucceeds(setDoc(doc(bob(), 'goals', 'A3'), action(null)));
@@ -594,7 +613,8 @@ describe('actions, tasks and roadmaps', () => {
       parentId: 'K',
       ancestorIds: ['P', 'O', 'K'],
       cadence: 'due',
-      targetQuarter: 'Q2',
+      due: '2027-Q2',
+      tasks: [{ title: 'Complete the action', due: null, done: false }],
       ...over,
     });
 
@@ -629,13 +649,37 @@ describe('actions, tasks and roadmaps', () => {
     );
   });
 
-  it('puts a goal on one roadmap that exists, due in a quarter or next year', async () => {
+  it('puts a goal on one roadmap that exists', async () => {
     await assertSucceeds(updateDoc(doc(bob(), 'goals', 'O'), { roadmapId: 'RM' }));
     await assertSucceeds(updateDoc(doc(bob(), 'goals', 'O'), { roadmapId: null }));
     await assertFails(updateDoc(doc(bob(), 'goals', 'O'), { roadmapId: 'nope' }));
     await assertFails(updateDoc(doc(bob(), 'goals', 'O'), { roadmapId: ['RM'] }));
-    await assertSucceeds(updateDoc(doc(bob(), 'goals', 'O'), { targetQuarter: 'next' }));
-    await assertFails(updateDoc(doc(bob(), 'goals', 'O'), { targetQuarter: 'Q5' }));
+  });
+});
+
+describe('years and due dates (YEAR-1, YEAR-2)', () => {
+  it('takes a due date in any year: a year, a quarter or a day', async () => {
+    for (const due of ['2028', '2027-Q3', '2026-Q4', '2027-05-14', '2030-12-31', null]) {
+      await assertSucceeds(updateDoc(doc(bob(), 'goals', 'O'), { due }));
+    }
+  });
+
+  it('turns away anything else as a due date', async () => {
+    for (const due of ['next', 'Q2', '2027-Q5', '2027-13-01', '2027-02-32', '27-Q1', 2028, '']) {
+      await assertFails(updateDoc(doc(bob(), 'goals', 'O'), { due }));
+    }
+  });
+
+  it('no longer accepts the old relative quarter field', async () => {
+    await assertFails(updateDoc(doc(bob(), 'goals', 'O'), { targetQuarter: 'Q2' }));
+  });
+
+  it('needs a four-digit year for goals and roadmaps', async () => {
+    await assertSucceeds(setDoc(doc(bob(), 'goals', 'Py1'), newGoal({ cycle: '2026' })));
+    await assertFails(setDoc(doc(bob(), 'goals', 'Py2'), newGoal({ cycle: 'next' })));
+    await assertFails(setDoc(doc(bob(), 'goals', 'Py3'), newGoal({ cycle: '27' })));
+    await assertSucceeds(setDoc(doc(carol(), 'roadmaps', 'RMy1'), roadmap({ cycle: '2028' })));
+    await assertFails(setDoc(doc(carol(), 'roadmaps', 'RMy2'), roadmap({ cycle: 'all' })));
   });
 });
 

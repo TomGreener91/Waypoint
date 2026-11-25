@@ -26,7 +26,9 @@ Read before working:
 - **Levels** are defined once in `src/utils/hierarchy.ts` (`LEVELS`, plus the `TYPES` registry); views, forms and the seed derive from them. Changing a level means changing `LEVELS`, `firestore.rules` (`parentKindOk`, `typeOk`) and both type files together.
 - **Look**: tokens and shared classes live in `src/assets/main.css` (see ARCHITECTURE "Visual language"). Use them rather than raw colours; keep the vermilion accent for roadmap and focus.
 - **Roll-up logic** stays pure in `functions/src/rollup.ts`, with tests in `tests/rollup.test.ts`.
-- **One Firestore query per cycle** for the tree; no per-node reads.
+- **One Firestore query for the loaded years** (the year being viewed and its neighbours, YEAR-3); no per-node reads.
+- **Due dates** are absolute (`2028`, `2027-Q3`, `2027-05-14`) and parsed only in `src/utils/due.ts` and `functions/src/cadence.ts`.
+- **Editing** happens on the item's page, one part per modal (`AppModal`, `GoalFieldForm`); there is no edit page.
 - **No new dependencies** without a reason in the PR description. No chart, Markdown or UI-kit libraries in MVP.
 - **Accessibility**: status is never shown by colour alone (chip text and icon); the tree is keyboard-navigable.
 - **Time zone**: Europe/London for due dates and displayed dates. Firestore and Functions region: `europe-west2`.
@@ -62,7 +64,7 @@ Read before working:
 
 - **JSDoc**: Include a 1-line JSDoc summary explaining intent/"why" for every exported function, action, and composable.
 - **Error UI**: Never fail silently; pair async error handling with visible UI feedback (toast/banner/skeleton).
-- **Docs & Commits**: Follow `RELEASE_PROCESS.md` conventional commit prefixes (`feat:`, `fix:`, `docs:`). Use `docs:` when editing docs to avoid triggering automated releases. Update relevant `README.md` files upon changes.
+- **Docs & Commits**: Follow `RELEASE_PROCESS.md` conventional commit prefixes (`feat:`, `fix:`, `docs:`). Use `docs:` when editing docs to avoid triggering automated releases. Update relevant `README.md` files upon changes, and keep `src/views/GuideView.vue` updated whenever user-facing behaviour, workflows, or views change.
 
 ## Commands
 

@@ -6,9 +6,9 @@ import type {
   GoalLink,
   GoalTask,
   GoalType,
-  Quarter,
   Team,
 } from '@/types/goal';
+import { parseDue } from '@/utils/due';
 import { defaultCadence, LEVEL, TEAMS, TYPE } from '@/utils/hierarchy';
 
 const isWebUrl = (value: string) => {
@@ -21,7 +21,10 @@ const isWebUrl = (value: string) => {
 
 const toNumber = (value: string) => (value.trim() === '' ? NaN : Number(value));
 
-/** Form state, validation and output for GoalForm; which fields apply comes from the level config. */
+/**
+ * Form state, validation and output for editing a goal (the field modals and the new-item
+ * modal); which fields apply comes from the level config.
+ */
 export function useGoalForm(kind: GoalKind, initial: GoalEditable) {
   const level = LEVEL[kind];
   const title = ref(initial.title);
@@ -34,7 +37,7 @@ export function useGoalForm(kind: GoalKind, initial: GoalEditable) {
   const contributorIds = ref([...initial.contributorIds]);
   const teams = ref<Team[]>([...initial.teams]);
   const cadence = ref<Cadence>(initial.cadence);
-  const targetQuarter = ref<Quarter | ''>(initial.targetQuarter ?? '');
+  const due = ref<string | null>(initial.due);
   const effortDays = ref(initial.effortDays?.toString() ?? '');
   const tagsText = ref(initial.tags.join(', '));
   const links = ref<GoalLink[]>(initial.links.map((l) => ({ ...l })));
@@ -74,6 +77,7 @@ export function useGoalForm(kind: GoalKind, initial: GoalEditable) {
     if (!ownerIds.value.length) e.owners = 'Choose at least one owner.';
     else if (ownerIds.value.length > 5) e.owners = 'Choose at most five owners.';
     if (!teams.value.length) e.teams = 'Choose at least one team.';
+    if (due.value && !parseDue(due.value)) e.due = 'Choose a year, a quarter or a real date.';
     if (showEffort.value && effortDays.value.trim() !== '') {
       const d = Number(effortDays.value);
       if (!Number.isFinite(d) || d < 0 || d > 1000) e.effort = 'Enter days between 0 and 1,000.';
@@ -90,6 +94,7 @@ export function useGoalForm(kind: GoalKind, initial: GoalEditable) {
       if (!link.label.trim()) e[`link-label-${i}`] = 'Enter a label.';
       if (!isWebUrl(link.url.trim())) e[`link-url-${i}`] = 'Enter a full http(s) URL.';
     });
+    if (level.tasks && tasks.value.length === 0) e.tasks = 'Add at least one task.';
     if (tasks.value.length > 30) e.tasks = 'Add at most 30 tasks.';
     tasks.value.forEach((task, i) => {
       if (!task.title.trim()) e[`task-title-${i}`] = 'Enter the task.';
@@ -110,7 +115,7 @@ export function useGoalForm(kind: GoalKind, initial: GoalEditable) {
       contributorIds: contributorIds.value.filter((id) => !ownerIds.value.includes(id)),
       teams: TEAMS.filter((t) => teams.value.includes(t)),
       cadence: cadence.value,
-      targetQuarter: targetQuarter.value || null,
+      due: due.value || null,
       effortDays:
         showEffort.value && effortDays.value.trim() !== '' ? Number(effortDays.value) : null,
       tags: [
@@ -150,7 +155,7 @@ export function useGoalForm(kind: GoalKind, initial: GoalEditable) {
     contributorIds,
     teams,
     cadence,
-    targetQuarter,
+    due,
     effortDays,
     showEffort,
     tagsText,

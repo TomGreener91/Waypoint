@@ -2,8 +2,8 @@ import { Timestamp } from 'firebase-admin/firestore';
 import { logger } from 'firebase-functions';
 import { onDocumentWritten } from 'firebase-functions/v2/firestore';
 import { db } from './admin.js';
-import { nextDue } from './cadence.js';
-import { goalProgress, rolledUpStatus } from './rollup.js';
+import { dueEnd, nextDue } from './cadence.js';
+import { autoStatus, goalProgress, rolledUpStatus } from './rollup.js';
 import type { Goal } from './types.js';
 
 type GoalDoc = Omit<Goal, 'id'>;
@@ -33,14 +33,20 @@ async function recompute(goalId: string): Promise<void> {
     const goal = snap.data() as GoalDoc;
 
     const patch: Record<string, unknown> = {};
+    const tasks = goal.tasks ?? [];
+    const progress = goalProgress({ ...goal, tasks }, children);
+    const dueEndMs = dueEnd(goal.due)?.getTime() ?? null;
+    const status = autoStatus({ ...goal, tasks, dueEndMs }, progress);
+    if (status !== goal.status) patch.status = status;
+
     const rolled = rolledUpStatus(
-      goal.status,
+      status,
       children.map((c) => c.rolledUpStatus),
     );
     if (rolled !== goal.rolledUpStatus) patch.rolledUpStatus = rolled;
 
-    const progress = goalProgress({ ...goal, tasks: goal.tasks ?? [] }, children);
-    if (progress !== goal.progress) patch.progress = progress;
+    const finalProgress = status === 'done' && goal.kind === 'action' ? 100 : progress;
+    if (finalProgress !== goal.progress) patch.progress = finalProgress;
     if (children.length !== goal.childCount) patch.childCount = children.length;
 
     if (goal.createdAt) {

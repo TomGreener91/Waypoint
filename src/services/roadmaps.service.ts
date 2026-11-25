@@ -3,9 +3,7 @@ import {
   collection,
   doc,
   onSnapshot,
-  query,
   updateDoc,
-  where,
   type Unsubscribe,
 } from 'firebase/firestore';
 import { db } from '@/services/firebase';
@@ -15,14 +13,13 @@ export type RoadmapEditable = Pick<Roadmap, 'discipline' | 'title' | 'descriptio
 
 const roadmaps = collection(db, 'roadmaps');
 
-/** Listens to every roadmap in a cycle (one query; there are only a handful). */
+/** Listens to every roadmap (one query; there are only a handful, and they span years). */
 export function listenRoadmaps(
-  cycle: string,
   onData: (roadmaps: Roadmap[]) => void,
   onError: (error: Error) => void,
 ): Unsubscribe {
   return onSnapshot(
-    query(roadmaps, where('cycle', '==', cycle)),
+    roadmaps,
     (snap) => onData(snap.docs.map((d) => ({ ...(d.data() as Omit<Roadmap, 'id'>), id: d.id }))),
     onError,
   );
@@ -35,7 +32,7 @@ const slugify = (title: string) =>
     .replace(/^-|-$/g, '')
     .slice(0, 50);
 
-/** Creates a roadmap. */
+/** Creates a roadmap, noting the year it was started in. */
 export async function createRoadmap(cycle: string, fields: RoadmapEditable): Promise<string> {
   const ref = await addDoc(roadmaps, {
     ...fields,

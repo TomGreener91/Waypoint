@@ -28,7 +28,7 @@
             <h2 class="text-2xl">
               <!-- The whole card opens the discipline; the title carries the link for screen readers. -->
               <RouterLink
-                :to="{ name: 'tree', params: { discipline: s.discipline.id } }"
+                :to="{ name: 'tree', params: { year: cycle, discipline: s.discipline.id } }"
                 class="group-hover:underline after:absolute after:inset-0"
               >
                 {{ s.discipline.name }}
@@ -97,6 +97,7 @@
   onMounted(() => goalsStore.start());
 
   const SEVERITY: Record<Status, number> = {
+    blocked: 4,
     off_track: 3,
     at_risk: 2,
     on_track: 1,

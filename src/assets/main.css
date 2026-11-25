@@ -290,4 +290,54 @@
   .empty-state {
     @apply border-rule-strong text-ink-2 rounded-md border border-dashed px-6 py-10 text-center;
   }
+
+  /* ── Modals (AppModal): a sheet over the page, so editing never pushes content down. ── */
+  .modal {
+    @apply bg-sheet text-ink border-rule m-auto max-h-[min(90vh,52rem)] w-[calc(100%-2rem)] max-w-lg rounded-md border p-0 shadow-xl;
+  }
+
+  .modal.is-wide {
+    @apply max-w-2xl;
+  }
+
+  .modal::backdrop {
+    @apply bg-ink/40;
+  }
+
+  .modal[open] {
+    @apply motion-safe:animate-[modal-in_150ms_ease-out];
+  }
+
+  .modal-head {
+    @apply border-rule bg-sheet sticky top-0 z-10 flex items-start justify-between gap-4 border-b px-5 py-4;
+  }
+
+  .modal-title {
+    @apply font-display text-ink text-lg leading-snug font-semibold;
+  }
+
+  .modal-body {
+    @apply space-y-5 px-5 py-5;
+  }
+
+  .modal-actions {
+    @apply border-rule flex flex-wrap gap-3 border-t pt-5;
+  }
+
+  /* An editable detail: the value, then a quiet pencil that opens its editor. */
+  .edit-trigger {
+    @apply text-ink-2 hover:text-ink hover:bg-ink/5 -my-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[5px] motion-safe:transition-colors;
+  }
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+/* No scrolling the page behind an open modal. */
+html:has(dialog.modal[open]) {
+  overflow: hidden;
 }

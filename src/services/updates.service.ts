@@ -12,10 +12,14 @@ import {
   type Unsubscribe,
 } from 'firebase/firestore';
 import { db } from '@/services/firebase';
-import type { GoalUpdate, Status, UpdateComment } from '@/types/goal';
+import type { GoalUpdate, Status, StatusOverride, UpdateComment } from '@/types/goal';
 
 export type UpdateText = Pick<GoalUpdate, 'summary' | 'risks' | 'decisions' | 'learnings'>;
-export type NewUpdate = UpdateText & { status: Status; value: number | null };
+export type NewUpdate = UpdateText & {
+  status: Status;
+  statusOverride?: StatusOverride;
+  value: number | null;
+};
 
 // Pending server timestamps read as the local estimate so new items sort correctly at once.
 const read = <T>(d: QueryDocumentSnapshot): T =>

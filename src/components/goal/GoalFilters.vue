@@ -29,6 +29,14 @@
     >
       <AppIcon name="route" :size="14" /> On a roadmap
     </button>
+    <button
+      type="button"
+      class="route-toggle"
+      :aria-pressed="onlyOverdue"
+      @click="setFilter('overdue', onlyOverdue ? '' : '1')"
+    >
+      <AppIcon name="clock" :size="14" /> Update due
+    </button>
 
     <label class="checkbox-row text-ink-2 px-2">
       <input
@@ -57,29 +65,25 @@
   import type { UserProfile } from '@/types/goal';
   import { storeToRefs } from 'pinia';
   import { useGoalsStore } from '@/stores/goals.store';
-  import {
-    QUARTERS,
-    quarterLabel,
-    STATUS_LABELS,
-    TEAM_LABELS,
-    TYPE_LABELS,
-  } from '@/utils/hierarchy';
+  import { bucketLabel, DUE_BUCKETS } from '@/utils/due';
+  import { STATUS_LABELS, TEAM_LABELS, TYPE_LABELS } from '@/utils/hierarchy';
 
   const props = defineProps<{
     filters: Partial<Record<FilterKey, string>>;
     showCancelled: boolean;
     onRoadmap: boolean;
+    onlyOverdue: boolean;
     active: boolean;
     tags: string[];
     owners: UserProfile[];
   }>();
   const emit = defineEmits<{
-    set: [key: FilterKey | 'cancelled' | 'roadmap', value: string];
+    set: [key: FilterKey | 'cancelled' | 'roadmap' | 'overdue', value: string];
     clear: [];
   }>();
 
   const { cycle } = storeToRefs(useGoalsStore());
-  const setFilter = (key: FilterKey | 'cancelled' | 'roadmap', value: string) =>
+  const setFilter = (key: FilterKey | 'cancelled' | 'roadmap' | 'overdue', value: string) =>
     emit('set', key, value);
   const clear = () => emit('clear');
   const toOptions = (record: Record<string, string>) =>
@@ -91,10 +95,7 @@
       {
         key: 'quarter',
         label: 'Due',
-        options: QUARTERS.map((q) => ({
-          value: q,
-          label: q === 'next' ? quarterLabel(q, cycle.value) : q,
-        })),
+        options: DUE_BUCKETS.map((b) => ({ value: b, label: bucketLabel(b, cycle.value) })),
       },
       {
         key: 'owner',

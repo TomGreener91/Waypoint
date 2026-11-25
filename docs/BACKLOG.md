@@ -81,7 +81,22 @@ Outcome: Dev, UX, Vis (and any discipline added later) each run their own strate
 | Dev keeps the six pillars of the 2027 document; UX gets a drafted six-pillar strategy that mirrors them, with 17 related links | DISC-1, DISC-3 | ✓ (UX draft to review) |
 | Vis loads its own strategy                                                                                                     | DISC-1         | needs the Vis team     |
 
-## M5+: Later
+## M5: Years and editing in place
+
+Outcome: Q4 2026, 2027 and later years each hold a strategy, items can be due and planned onto roadmaps in any year, and every item is edited on its own page.
+
+| Story                                                                                 | Reqs                   | Done                  |
+| ------------------------------------------------------------------------------------- | ---------------------- | --------------------- |
+| Absolute due dates (year, quarter or day) in types, rules, Functions, seed and export | YEAR-2, UPD-5, GOAL-8  | ✓ (tests not yet run) |
+| Year window listener; year picker in the header; year in the address                  | YEAR-1, YEAR-3         | ✓ (not yet run)       |
+| Roadmaps across years: quarter columns for the year viewed, earlier and later years   | ROAD-1, ROAD-2, VIEW-6 | ✓ (not yet run)       |
+| Related items across years, with the year shown                                       | YEAR-3, DISC-3         | ✓ (not yet run)       |
+| Modal component; update, cancel and move in modals                                    | EDIT-3, NFR-3          | ✓ (not yet run)       |
+| Edit each part on the goal page; drop the edit page and form                          | EDIT-1, VIEW-3         | ✓ (not yet run)       |
+| New items in a modal                                                                  | EDIT-2                 | ✓ (not yet run)       |
+| Content for Q4 2026 (planning the strategy and the platform)                          | YEAR-1                 | needs the team        |
+
+## M6+: Later
 
 - HIST-1: edit history via `onGoalWritten` diff → `goals/{id}/history`
 - INT-1: GitHub DORA metrics → KR (scheduled Function, GitHub App token in Secret Manager)

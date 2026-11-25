@@ -47,6 +47,7 @@
   import { useUsersStore } from '@/stores/users.store';
   import type { Goal } from '@/types/goal';
   import { daysOverdue } from '@/utils/dates';
+  import { scheduleHealth } from '@/utils/health';
   import { TYPE } from '@/utils/hierarchy';
 
   const goalsStore = useGoalsStore();
@@ -55,12 +56,18 @@
   const disciplinesStore = useDisciplinesStore();
   onMounted(() => goalsStore.start());
 
-  const SEVERITY: Partial<Record<Goal['status'], number>> = { off_track: 2, at_risk: 1 };
+  const SEVERITY: Partial<Record<Goal['status'], number>> = {
+    blocked: 3,
+    off_track: 2,
+    at_risk: 1,
+  };
 
-  // VIEW-4: own status at risk / off track, or an overdue update.
+  // VIEW-4: own status at risk / off track, overdue update (past 5d grace), or schedule health flag.
   const flagged = computed(() =>
     goals.value.filter(
-      (g) => disciplinesStore.shows(g) && (g.status in SEVERITY || daysOverdue(g) > 0),
+      (g) =>
+        disciplinesStore.shows(g) &&
+        (g.status in SEVERITY || daysOverdue(g) > 0 || scheduleHealth(g) !== null),
     ),
   );
 

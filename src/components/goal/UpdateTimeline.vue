@@ -105,6 +105,7 @@
     on_track: 'border-status-good',
     at_risk: 'border-status-warn bg-status-warn',
     off_track: 'border-status-bad bg-status-bad',
+    blocked: 'border-status-bad bg-status-bad',
     done: 'border-status-done bg-status-done',
     paused: 'border-status-idle',
     cancelled: 'border-status-idle',

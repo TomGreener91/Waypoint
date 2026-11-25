@@ -3,7 +3,7 @@ import { storeToRefs } from 'pinia';
 import { useRoute, useRouter } from 'vue-router';
 import { createRoadmap, updateRoadmap } from '@/services/roadmaps.service';
 import { useAuthStore } from '@/stores/auth.store';
-import { DEFAULT_CYCLE } from '@/stores/goals.store';
+import { useGoalsStore } from '@/stores/goals.store';
 import { useRoadmapsStore } from '@/stores/roadmaps.store';
 import { errorMessage } from '@/utils/errors';
 
@@ -14,6 +14,7 @@ export function useRoadmapEditor() {
   const roadmapsStore = useRoadmapsStore();
   const { loaded } = storeToRefs(roadmapsStore);
   const { uid } = storeToRefs(useAuthStore());
+  const { cycle } = storeToRefs(useGoalsStore());
 
   const existing = computed(() =>
     typeof route.params.id === 'string' ? roadmapsStore.byId.get(route.params.id) : undefined,
@@ -71,11 +72,11 @@ export function useRoadmapEditor() {
       ownerIds: ownerIds.value,
     };
     try {
-      const id = existing.value?.id ?? (await createRoadmap(DEFAULT_CYCLE, fields));
+      const id = existing.value?.id ?? (await createRoadmap(cycle.value, fields));
       if (existing.value) await updateRoadmap(id, fields);
       await router.push({
         name: 'roadmaps',
-        params: { discipline: fields.discipline },
+        params: { year: cycle.value, discipline: fields.discipline },
         hash: `#${id}`,
       });
     } catch (e) {

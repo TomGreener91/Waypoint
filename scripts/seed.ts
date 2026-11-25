@@ -2,8 +2,9 @@
  * Upserts a strategy cycle from YAML (GOAL-8): `npm run seed -- seed/strategy-2027.yaml`.
  * Idempotent by `slug` (goals and roadmaps); people are matched by email. Accepts `owners: [..]`
  * or a single `owner`, and `teams: [..]` or a single `team` (`both` = dev + ux). Goals point at
- * a roadmap with `roadmap: <roadmap slug>`; `targetQuarter` (Q1–Q4, or next for the following
- * year) places it on that roadmap. Targets the
+ * a roadmap with `roadmap: <roadmap slug>`; `due` ('2028', '2027-Q3' or '2027-05-14', any year)
+ * places it on that roadmap. The older `targetQuarter` (Q1–Q4 of the file's year, or next for
+ * the following year) is still read and converted. Roadmaps match by slug across years. Targets the
  * emulators (creating fake Google accounts for unknown emails) unless FIREBASE_PROJECT is set,
  * where every person must already exist in Firebase Auth, unless SEED_PLACEHOLDERS=true, which
  * gives unknown people an owner profile with no sign-in (reassign owners in the app later).
@@ -12,24 +13,9 @@ import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { FieldValue, type WriteBatch } from 'firebase-admin/firestore';
 import { parse } from 'yaml';
-import type {
-  Cadence,
-  GoalKind,
-  GoalLink,
-  GoalType,
-  Metric,
-  Quarter,
-  Team,
-} from '../src/types/goal';
-import {
-  CHILD_KINDS,
-  defaultCadence,
-  LEVEL,
-  QUARTERS,
-  TEAMS,
-  TYPE,
-  TYPES,
-} from '../src/utils/hierarchy';
+import type { Cadence, GoalKind, GoalLink, GoalType, Metric, Team } from '../src/types/goal';
+import { fromLegacyQuarter, parseDue } from '../src/utils/due';
+import { CHILD_KINDS, defaultCadence, LEVEL, TEAMS, TYPE, TYPES } from '../src/utils/hierarchy';
 import { logger } from '../src/utils/logger';
 import { initAdmin } from './lib/admin';
 
@@ -50,7 +36,10 @@ interface SeedGoal {
   criteria?: string;
   team?: string;
   teams?: string[];
-  targetQuarter?: Quarter;
+  /** '2028', '2027-Q3' or '2027-05-14' (YAML may read a bare year as a number). */
+  due?: string | number;
+  /** Older files: Q1–Q4 of the file's year, or next for the following year. */
+  targetQuarter?: string;
   effortDays?: number;
   tags?: string[];
   links?: GoalLink[];
@@ -88,11 +77,16 @@ const data = parse(readFileSync(file, 'utf8')) as {
   disciplines?: unknown;
 };
 const cycle = typeof data.cycle === 'string' ? data.cycle : fail('`cycle` must be a quoted string');
+if (!/^[0-9]{4}$/.test(cycle)) fail('`cycle` must be a year, e.g. 2027');
 if (!Array.isArray(data.goals)) fail('`goals` must be a list');
 const seedRoadmaps = (data.roadmaps ?? []) as SeedRoadmap[];
 if (!Array.isArray(seedRoadmaps)) fail('`roadmaps` must be a list');
 const seedDisciplines = (data.disciplines ?? []) as { id: string; name: string; short: string }[];
 if (!Array.isArray(seedDisciplines)) fail('`disciplines` must be a list');
+
+/** The stored due date, from `due` or the older relative `targetQuarter`. */
+const dueOf = (g: SeedGoal): string | null =>
+  g.due !== undefined && g.due !== null ? String(g.due) : fromLegacyQuarter(g.targetQuarter, cycle);
 
 /** Owners as a list, from `owners` or a single `owner`. */
 const ownersOf = (g: SeedGoal): string[] => g.owners ?? (g.owner ? [g.owner] : []);
@@ -181,6 +175,8 @@ function check(goal: SeedGoal, parent: SeedGoal | null, path: string): void {
   }
   if (goal.tasks?.length && !level.tasks)
     problems.push(`${at}: only ${LEVELS_WITH('tasks')} have tasks`);
+  if (level.tasks && !goal.tasks?.length)
+    problems.push(`${at}: a ${goal.kind} needs at least one task`);
   if ((goal.tasks?.length ?? 0) > 30) problems.push(`${at}: at most 30 tasks`);
   for (const t of goal.tasks ?? []) {
     if (!t.title) problems.push(`${at}: every task needs a title`);
@@ -189,8 +185,12 @@ function check(goal: SeedGoal, parent: SeedGoal | null, path: string): void {
   if (goal.roadmap && !roadmapSlugs.has(goal.roadmap)) {
     problems.push(`${at}: no roadmap ${goal.roadmap}`);
   }
-  if (goal.targetQuarter && !QUARTERS.includes(goal.targetQuarter)) {
-    problems.push(`${at}: targetQuarter must be one of ${QUARTERS.join(', ')}`);
+  if (goal.due !== undefined && goal.targetQuarter) {
+    problems.push(`${at}: give due or targetQuarter, not both`);
+  } else if (goal.due !== undefined && !parseDue(dueOf(goal))) {
+    problems.push(`${at}: due must be a year, a quarter or a day, e.g. 2028, 2027-Q3, 2027-05-14`);
+  } else if (goal.targetQuarter && !dueOf(goal)) {
+    problems.push(`${at}: targetQuarter must be Q1, Q2, Q3, Q4 or next`);
   }
   for (const link of goal.links ?? []) {
     if (!/^https?:\/\//.test(link.url))
@@ -271,27 +271,24 @@ for (const [i, d] of seedDisciplines.entries()) {
 }
 
 // ── upsert roadmaps (goals link to them, so they go first) ──
+// Roadmaps span years, so they match by slug in any year; a new one starts in this file's year.
 const existingRoadmaps = new Map(
-  (await db.collection('roadmaps').where('cycle', '==', cycle).get()).docs.map((d) => [
-    d.get('slug') as string,
-    d.id,
-  ]),
+  (await db.collection('roadmaps').get()).docs.map((d) => [d.get('slug') as string, d.id]),
 );
 const roadmapIdBySlug = new Map<string, string>();
 for (const r of seedRoadmaps) {
-  const id = existingRoadmaps.get(r.slug) ?? db.collection('roadmaps').doc().id;
+  const existingId = existingRoadmaps.get(r.slug);
+  const id = existingId ?? db.collection('roadmaps').doc().id;
   roadmapIdBySlug.set(r.slug, id);
-  await db
-    .collection('roadmaps')
-    .doc(id)
-    .set({
-      slug: r.slug,
-      cycle,
-      discipline: r.discipline,
-      title: r.title,
-      description: r.description ?? '',
-      ownerIds: [...new Set(r.owners.map(uidOf))],
-    });
+  const fields = {
+    slug: r.slug,
+    discipline: r.discipline,
+    title: r.title,
+    description: r.description ?? '',
+    ownerIds: [...new Set(r.owners.map(uidOf))],
+  };
+  const ref = db.collection('roadmaps').doc(id);
+  await (existingId ? ref.set(fields, { merge: true }) : ref.set({ ...fields, cycle }));
 }
 
 // ── upsert goals ──
@@ -339,7 +336,7 @@ function upsert(
     ownerIds: [...new Set(ownersOf(goal).map(uidOf))],
     contributorIds: (goal.contributors ?? []).map(uidOf),
     teams: TEAMS.filter((t) => teams.includes(t)),
-    targetQuarter: goal.targetQuarter ?? null,
+    due: dueOf(goal),
     effortDays: goal.effortDays ?? null,
     tags: goal.tags ?? [],
     links: goal.links ?? [],
@@ -360,7 +357,8 @@ function upsert(
   const ref = db.collection('goals').doc(id);
   if (existingId) {
     // Status and other server fields belong to updates and Functions; leave them alone.
-    batches.at(-1)!.set(ref, fields, { merge: true });
+    // Drops the pre-YEAR-2 relative quarter, now `due`.
+    batches.at(-1)!.set(ref, { ...fields, targetQuarter: FieldValue.delete() }, { merge: true });
     updated++;
   } else {
     batches.at(-1)!.set(ref, {

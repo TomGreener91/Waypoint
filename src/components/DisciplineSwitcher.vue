@@ -23,18 +23,20 @@
   import { storeToRefs } from 'pinia';
   import { useRoute, useRouter } from 'vue-router';
   import { useDisciplinesStore } from '@/stores/disciplines.store';
+  import { useGoalsStore } from '@/stores/goals.store';
 
   const route = useRoute();
   const router = useRouter();
   const { sorted: disciplines, selected } = storeToRefs(useDisciplinesStore());
+  const { cycle } = storeToRefs(useGoalsStore());
 
   // Pages that exist in every discipline; switching keeps you on the same one.
-  const SAME_PAGE = ['tree', 'roadmaps', 'attention', 'mine'];
+  const SAME_PAGE = ['tree', 'roadmaps', 'progress', 'attention', 'mine'];
 
   /** Opens another discipline, on the same page when it has one, else its strategy. */
   const open = (discipline: string) => {
     const name = SAME_PAGE.includes(String(route.name)) ? String(route.name) : 'tree';
-    void router.push({ name, params: { discipline } });
+    void router.push({ name, params: { year: cycle.value, discipline } });
   };
 </script>
 

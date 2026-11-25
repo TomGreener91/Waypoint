@@ -20,32 +20,95 @@ disciplines:
     name: Visualisation
     short: VIS
 roadmaps:
-  - slug: roadmap-2027
-    discipline: dev
-    title: 2027 roadmap
-    description:
-      'The year at a glance: frameworks, starters, quality and AI work, by the quarter each
-      lands. The Unreal framework and research have their own roadmaps.'
-    owners:
-      - head.of.dev@company.com
   - slug: unreal-framework
     discipline: dev
     title: Unreal framework
     description:
       'The shared Unreal base every new real-time project starts from: v1.0 foundation, v1.1
-      interface and budgets, then a pilot project. What goes in each release is confirmed with the
+      interface and budgets, pilot project, and keyboard/gamepad navigation. Confirmed with the
       Unreal lead (decision 12).'
+    owners:
+      - head.of.dev@company.com
+  - slug: unity
+    discipline: dev
+    title: Unity starters
+    description:
+      'The shared Unity base template and platform starters for XR, AR, Igloo and digital twin.'
+    owners:
+      - head.of.dev@company.com
+  - slug: web
+    discipline: dev
+    title: Web & design system
+    description:
+      'Web starter v1.0, shared Figma design tokens, design system v2, and automated web
+      accessibility and performance checks.'
     owners:
       - head.of.dev@company.com
   - slug: research
     discipline: dev
     title: Research
     description:
-      Time-boxed research pieces, each with a hypothesis and exit criteria, ending in a go or
-      no-go note. Backlog items (R5 to R15) are scored in action 1.2.1.3 and join once they become
-      key results.
+      'Time-boxed R&D pieces (R1–R4), each with a hypothesis and exit criteria, plus quarterly
+      team playbacks. Backlog items (R5–R15) are scored in 1.2.1.3 and join once they become key
+      results.'
     owners:
       - head.of.dev@company.com
+  - slug: upskilling
+    discipline: dev
+    title: Upskilling & capability
+    description:
+      'Knowledge hub, internal Unreal guide, lunch-and-learns, hands-on AI workflow training, and
+      the shared prompt and skills library.'
+    owners:
+      - head.of.dev@company.com
+  - slug: process
+    discipline: dev
+    title: Process, quality & AI governance
+    description:
+      'Scaffolding and CI, quality scorecard, joint discovery, UX-cut protocol, AI guidelines,
+      human-in-the-loop review rules and automated security checks.'
+    owners:
+      - head.of.dev@company.com
+  - slug: pitch-and-demos
+    discipline: dev
+    title: Pitch & commercial
+    description:
+      'Platform scoping guide, dedicated demo environment, rapid-response pitch kit, pitch
+      library, Igloo guidance and showcase demo, and rapid AI prototyping.'
+    owners:
+      - head.of.dev@company.com
+  - slug: ux-research-and-workshopping
+    discipline: ux
+    title: Research & workshopping
+    description:
+      'Discovery research, joint workshops, rapid prototyping, research findings library and
+      post-launch usage reviews.'
+    owners:
+      - head.of.ux@company.com
+  - slug: ux-accessibility
+    discipline: ux
+    title: Accessibility
+    description:
+      'Accessibility handoff notes, spatial accessibility guidance, assistive-technology testing
+      sessions and scorecard checks.'
+    owners:
+      - head.of.ux@company.com
+  - slug: ux-process
+    discipline: ux
+    title: UX process & handoff
+    description:
+      'Handoff spec and design QA, UX-cut protocol, AI tools and research consent rules, and
+      tracking design rework.'
+    owners:
+      - head.of.ux@company.com
+  - slug: ux-craft-and-systems
+    discipline: ux
+    title: Craft, systems & real-time UI
+    description:
+      'Immersive patterns, real-time UI kit, design critiques, real-time training, skills matrix
+      and UX case studies. Web design tokens and Figma library v2 sit on Web & design system.'
+    owners:
+      - head.of.ux@company.com
 goals:
   - slug: p1
     kind: pillar
@@ -73,7 +136,13 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 10
-            roadmap: roadmap-2027
+            roadmap: pitch-and-demos
+            metric:
+              unit: 'items'
+              direction: increase
+              baseline: 0
+              target: 12
+              current: 0
             children:
               - slug: a1-1-1-1
                 kind: action
@@ -83,6 +152,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
               - slug: a1-1-1-2
                 kind: action
                 type: decision
@@ -91,6 +162,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
               - slug: a1-1-1-3
                 kind: action
                 type: deliverable
@@ -99,6 +172,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
               - slug: a1-1-1-4
                 kind: action
                 type: deliverable
@@ -107,6 +182,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q4
+                tasks:
+                  - title: Complete the action
               - slug: a1-1-1-5
                 kind: action
                 type: deliverable
@@ -115,6 +192,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q4
+                tasks:
+                  - title: Complete the action
           - slug: k1-1-2
             kind: key_result
             type: project
@@ -124,6 +203,13 @@ goals:
               - unassigned@company.com
             targetQuarter: Q2
             effortDays: 4
+            roadmap: pitch-and-demos
+            metric:
+              unit: '% uptime'
+              direction: increase
+              baseline: 0
+              target: 99
+              current: 0
             children:
               - slug: a1-1-2-1
                 kind: action
@@ -133,6 +219,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
               - slug: a1-1-2-2
                 kind: action
                 type: deliverable
@@ -141,6 +229,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
           - slug: k1-1-3
             kind: key_result
             type: project
@@ -150,7 +240,13 @@ goals:
               - unassigned@company.com
             targetQuarter: Q3
             effortDays: 12
-            roadmap: roadmap-2027
+            roadmap: pitch-and-demos
+            metric:
+              unit: 'pursuits'
+              direction: increase
+              baseline: 0
+              target: 2
+              current: 0
             children:
               - slug: a1-1-3-1
                 kind: action
@@ -160,6 +256,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
               - slug: a1-1-3-2
                 kind: action
                 type: deliverable
@@ -168,6 +266,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
               - slug: a1-1-3-3
                 kind: action
                 type: deliverable
@@ -176,6 +276,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q3
+                tasks:
+                  - title: Complete the action
               - slug: a1-1-3-4
                 kind: action
                 type: deliverable
@@ -184,6 +286,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q3
+                tasks:
+                  - title: Complete the action
         criteria:
           pitch library refreshed every quarter; demo environment at 99% uptime or better from Q2;
           rapid-response kit used on 2 pursuits by Q3.
@@ -201,6 +305,12 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q1
+            metric:
+              unit: '%'
+              direction: increase
+              baseline: 0
+              target: 100
+              current: 0
             children:
               - slug: a1-2-1-1
                 kind: action
@@ -210,6 +320,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
               - slug: a1-2-1-2
                 kind: action
                 type: deliverable
@@ -218,6 +330,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
               - slug: a1-2-1-3
                 kind: action
                 type: decision
@@ -226,6 +340,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
           - slug: k1-2-2
             kind: key_result
             type: research
@@ -239,6 +355,12 @@ goals:
             description: |-
               Hypothesis: Splats in Cesium are fast enough for client twin demos.
               Exit criteria: Frame rate target met on a mid-range laptop; go or no-go note.
+            metric:
+              unit: 'go/no-go'
+              direction: increase
+              baseline: 0
+              target: 1
+              current: 0
             children:
               - slug: a1-2-2-1
                 kind: action
@@ -270,6 +392,12 @@ goals:
             description: |-
               Hypothesis: WebGPU gives a visible gain over WebGL for our typical scenes.
               Exit criteria: Benchmark table and a public demo.
+            metric:
+              unit: 'go/no-go'
+              direction: increase
+              baseline: 0
+              target: 1
+              current: 0
             children:
               - slug: a1-2-3-1
                 kind: action
@@ -301,6 +429,12 @@ goals:
             description: |-
               Hypothesis: Browser AR is good enough for pitch-level proofs of concept.
               Exit criteria: Working prototype on iOS and Android; go or no-go note.
+            metric:
+              unit: 'go/no-go'
+              direction: increase
+              baseline: 0
+              target: 1
+              current: 0
             children:
               - slug: a1-2-4-1
                 kind: action
@@ -317,7 +451,7 @@ goals:
                     due: 2027-06
               - slug: a1-2-4-2
                 kind: action
-                type: spike
+                type: prototype
                 title: Prototype R3 and write the go/no-go note
                 criteria: Prototype and decision
                 owners:
@@ -343,10 +477,16 @@ goals:
             description: |-
               Hypothesis: One web codebase can ship as desktop and mobile apps.
               Exit criteria: Packaged prototype on two platforms; go or no-go note.
+            metric:
+              unit: 'go/no-go'
+              direction: increase
+              baseline: 0
+              target: 1
+              current: 0
             children:
               - slug: a1-2-5-1
                 kind: action
-                type: spike
+                type: prototype
                 title: Complete R4 with a go/no-go note
                 criteria: Prototype and decision
                 owners:
@@ -371,6 +511,13 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q4
+            roadmap: research
+            metric:
+              unit: 'playbacks'
+              direction: increase
+              baseline: 0
+              target: 4
+              current: 0
             children:
               - slug: a1-2-6-1
                 kind: action
@@ -380,6 +527,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
               - slug: a1-2-6-2
                 kind: action
                 type: session
@@ -388,6 +537,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
               - slug: a1-2-6-3
                 kind: action
                 type: session
@@ -396,6 +547,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q3
+                tasks:
+                  - title: Complete the action
               - slug: a1-2-6-4
                 kind: action
                 type: session
@@ -404,6 +557,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q4
+                tasks:
+                  - title: Complete the action
               - slug: a1-2-6-5
                 kind: action
                 type: deliverable
@@ -412,6 +567,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q4
+                tasks:
+                  - title: Complete the action
         criteria:
           100% of R&D has a hypothesis and exit criteria; at least one team playback of R&D per
           quarter.
@@ -429,6 +586,13 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q1
+            roadmap: pitch-and-demos
+            metric:
+              unit: 'actions'
+              direction: increase
+              baseline: 0
+              target: 2
+              current: 0
             children:
               - slug: a1-3-1-1
                 kind: action
@@ -438,6 +602,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
               - slug: a1-3-1-2
                 kind: action
                 type: deliverable
@@ -446,6 +612,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
           - slug: k1-3-2
             kind: key_result
             type: project
@@ -455,6 +623,13 @@ goals:
               - unassigned@company.com
             targetQuarter: Q3
             effortDays: 10
+            roadmap: pitch-and-demos
+            metric:
+              unit: 'docs'
+              direction: increase
+              baseline: 0
+              target: 3
+              current: 0
             children:
               - slug: a1-3-2-1
                 kind: action
@@ -464,6 +639,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
               - slug: a1-3-2-2
                 kind: action
                 type: deliverable
@@ -472,6 +649,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
               - slug: a1-3-2-3
                 kind: action
                 type: deliverable
@@ -480,6 +659,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
               - slug: a1-3-2-4
                 kind: action
                 type: deliverable
@@ -488,6 +669,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q3
+                tasks:
+                  - title: Complete the action
           - slug: k1-3-3
             kind: key_result
             type: project
@@ -497,7 +680,13 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 15
-            roadmap: roadmap-2027
+            roadmap: pitch-and-demos
+            metric:
+              unit: 'actions'
+              direction: increase
+              baseline: 0
+              target: 3
+              current: 0
             children:
               - slug: a1-3-3-1
                 kind: action
@@ -507,6 +696,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q3
+                tasks:
+                  - title: Complete the action
               - slug: a1-3-3-2
                 kind: action
                 type: deliverable
@@ -515,6 +706,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q4
+                tasks:
+                  - title: Complete the action
               - slug: a1-3-3-3
                 kind: action
                 type: deliverable
@@ -523,6 +716,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q4
+                tasks:
+                  - title: Complete the action
         criteria: platform guide published in Q1; Igloo showcase demo ready for pitches by Q4.
     description: 'Position Dev and UX as the premium tier: specialist technology that creative and
       win-work teams cannot get elsewhere, backed by proof the business can show.'
@@ -551,6 +746,12 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q1
+            metric:
+              unit: '% projects'
+              direction: increase
+              baseline: 20
+              target: 80
+              current: 20
             children:
               - slug: a2-1-1-1
                 kind: action
@@ -560,6 +761,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
           - slug: k2-1-2
             kind: key_result
             type: project
@@ -569,7 +772,13 @@ goals:
               - unassigned@company.com
             targetQuarter: Q2
             effortDays: 8
-            roadmap: roadmap-2027
+            roadmap: web
+            metric:
+              unit: 'actions'
+              direction: increase
+              baseline: 0
+              target: 5
+              current: 0
             children:
               - slug: a2-1-2-1
                 kind: action
@@ -630,7 +839,13 @@ goals:
               - unassigned@company.com
             targetQuarter: Q3
             effortDays: 14
-            roadmap: roadmap-2027
+            roadmap: web
+            metric:
+              unit: 'actions'
+              direction: increase
+              baseline: 0
+              target: 3
+              current: 0
             children:
               - slug: a2-1-3-1
                 kind: action
@@ -678,7 +893,13 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 26
-            roadmap: roadmap-2027
+            roadmap: web
+            metric:
+              unit: 'components'
+              direction: increase
+              baseline: 0
+              target: 10
+              current: 0
             children:
               - slug: a2-1-4-1
                 kind: action
@@ -735,7 +956,13 @@ goals:
               - unassigned@company.com
             targetQuarter: Q1
             effortDays: 5
-            roadmap: roadmap-2027
+            roadmap: unity
+            metric:
+              unit: 'actions'
+              direction: increase
+              baseline: 0
+              target: 2
+              current: 0
             children:
               - slug: a2-2-1-1
                 kind: action
@@ -770,7 +997,13 @@ goals:
               - unassigned@company.com
             targetQuarter: Q2
             effortDays: 10
-            roadmap: roadmap-2027
+            roadmap: unity
+            metric:
+              unit: 'headsets'
+              direction: increase
+              baseline: 0
+              target: 2
+              current: 0
             children:
               - slug: a2-2-2-1
                 kind: action
@@ -820,7 +1053,13 @@ goals:
               - unassigned@company.com
             targetQuarter: Q3
             effortDays: 10
-            roadmap: roadmap-2027
+            roadmap: unity
+            metric:
+              unit: 'devices'
+              direction: increase
+              baseline: 0
+              target: 2
+              current: 0
             children:
               - slug: a2-2-3-1
                 kind: action
@@ -870,7 +1109,13 @@ goals:
               - unassigned@company.com
             targetQuarter: Q3
             effortDays: 12
-            roadmap: roadmap-2027
+            roadmap: unity
+            metric:
+              unit: 'actions'
+              direction: increase
+              baseline: 0
+              target: 3
+              current: 0
             children:
               - slug: a2-2-4-1
                 kind: action
@@ -916,7 +1161,13 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 12
-            roadmap: roadmap-2027
+            roadmap: unity
+            metric:
+              unit: 'actions'
+              direction: increase
+              baseline: 0
+              target: 3
+              current: 0
             children:
               - slug: a2-2-5-1
                 kind: action
@@ -974,6 +1225,12 @@ goals:
             targetQuarter: Q3
             effortDays: 25
             roadmap: unreal-framework
+            metric:
+              unit: 'actions'
+              direction: increase
+              baseline: 0
+              target: 7
+              current: 0
             children:
               - slug: a2-3-1-1
                 kind: action
@@ -1074,6 +1331,12 @@ goals:
             targetQuarter: Q4
             effortDays: 12
             roadmap: unreal-framework
+            metric:
+              unit: 'actions'
+              direction: increase
+              baseline: 0
+              target: 5
+              current: 0
             children:
               - slug: a2-3-2-1
                 kind: action
@@ -1133,6 +1396,12 @@ goals:
             targetQuarter: Q4
             effortDays: 5
             roadmap: unreal-framework
+            metric:
+              unit: '%'
+              direction: increase
+              baseline: 0
+              target: 100
+              current: 0
             children:
               - slug: a2-3-3-1
                 kind: action
@@ -1162,6 +1431,12 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q4
+            metric:
+              unit: 'hours/mo'
+              direction: increase
+              baseline: 0
+              target: 40
+              current: 0
             children:
               - slug: a2-4-1-1
                 kind: action
@@ -1171,6 +1446,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
               - slug: a2-4-1-2
                 kind: action
                 type: deliverable
@@ -1179,6 +1456,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
               - slug: a2-4-1-3
                 kind: action
                 type: deliverable
@@ -1187,6 +1466,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q4
+                tasks:
+                  - title: Complete the action
           - slug: k2-4-2
             kind: key_result
             type: project
@@ -1196,6 +1477,13 @@ goals:
               - unassigned@company.com
             targetQuarter: Q2
             effortDays: 8
+            roadmap: process
+            metric:
+              unit: 'actions'
+              direction: increase
+              baseline: 0
+              target: 2
+              current: 0
             children:
               - slug: a2-4-2-1
                 kind: action
@@ -1230,7 +1518,13 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 15
-            roadmap: roadmap-2027
+            roadmap: process
+            metric:
+              unit: 'actions'
+              direction: increase
+              baseline: 0
+              target: 3
+              current: 0
             children:
               - slug: a2-4-3-1
                 kind: action
@@ -1300,6 +1594,13 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q2
+            roadmap: process
+            metric:
+              unit: 'platforms'
+              direction: increase
+              baseline: 0
+              target: 3
+              current: 0
             children:
               - slug: a3-1-1-1
                 kind: action
@@ -1311,6 +1612,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
               - slug: a3-1-1-2
                 kind: action
                 type: deliverable
@@ -1319,6 +1622,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
               - slug: a3-1-1-3
                 kind: action
                 type: deliverable
@@ -1327,6 +1632,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
               - slug: a3-1-1-4
                 kind: action
                 type: deliverable
@@ -1335,6 +1642,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
               - slug: a3-1-1-5
                 kind: action
                 type: deliverable
@@ -1343,6 +1652,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
               - slug: a3-1-1-6
                 kind: action
                 type: deliverable
@@ -1351,6 +1662,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
           - slug: k3-1-2
             kind: key_result
             type: project
@@ -1360,7 +1673,13 @@ goals:
               - unassigned@company.com
             targetQuarter: Q3
             effortDays: 10
-            roadmap: roadmap-2027
+            roadmap: process
+            metric:
+              unit: 'actions'
+              direction: increase
+              baseline: 0
+              target: 5
+              current: 0
             children:
               - slug: a3-1-2-1
                 kind: action
@@ -1370,22 +1689,28 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
               - slug: a3-1-2-2
                 kind: action
-                type: spike
+                type: prototype
                 title: Pilot the scorecard on a first live project
                 criteria: One completed scorecard
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q3
+                tasks:
+                  - title: Complete the action
               - slug: a3-1-2-3
                 kind: action
-                type: spike
+                type: prototype
                 title: Pilot the scorecard on a second live project
                 criteria: Second completed scorecard
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q3
+                tasks:
+                  - title: Complete the action
               - slug: a3-1-2-4
                 kind: action
                 type: deliverable
@@ -1394,6 +1719,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q3
+                tasks:
+                  - title: Complete the action
           - slug: k3-1-3
             kind: key_result
             type: quick_wins
@@ -1402,6 +1729,12 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q4
+            metric:
+              unit: '% Beta'
+              direction: increase
+              baseline: 0
+              target: 100
+              current: 0
             children:
               - slug: a3-1-3-1
                 kind: action
@@ -1411,6 +1744,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q4
+                tasks:
+                  - title: Complete the action
               - slug: a3-1-3-2
                 kind: action
                 type: deliverable
@@ -1419,6 +1754,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q4
+                tasks:
+                  - title: Complete the action
         criteria: scorecard on 100% of projects reaching Beta by Q4; at least 90% of builds pass the
           release-candidate gate without a hotfix.
       - slug: o3-2
@@ -1436,7 +1773,13 @@ goals:
               - unassigned@company.com
             targetQuarter: Q1
             effortDays: 6
-            roadmap: roadmap-2027
+            roadmap: web
+            metric:
+              unit: '% builds'
+              direction: increase
+              baseline: 0
+              target: 100
+              current: 0
             children:
               - slug: a3-2-1-1
                 kind: action
@@ -1446,6 +1789,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
               - slug: a3-2-1-2
                 kind: action
                 type: deliverable
@@ -1454,6 +1799,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
           - slug: k3-2-2
             kind: key_result
             type: quick_wins
@@ -1462,6 +1809,12 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q2
+            metric:
+              unit: 'actions'
+              direction: increase
+              baseline: 0
+              target: 2
+              current: 0
             children:
               - slug: a3-2-2-1
                 kind: action
@@ -1471,6 +1824,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
               - slug: a3-2-2-2
                 kind: action
                 type: deliverable
@@ -1479,6 +1834,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
           - slug: k3-2-3
             kind: key_result
             type: project
@@ -1488,6 +1845,13 @@ goals:
               - unassigned@company.com
             targetQuarter: Q3
             effortDays: 12
+            roadmap: web
+            metric:
+              unit: 'actions'
+              direction: increase
+              baseline: 0
+              target: 2
+              current: 0
             children:
               - slug: a3-2-3-1
                 kind: action
@@ -1497,6 +1861,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
               - slug: a3-2-3-2
                 kind: action
                 type: deliverable
@@ -1505,6 +1871,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q3
+                tasks:
+                  - title: Complete the action
           - slug: k3-2-4
             kind: key_result
             type: project
@@ -1514,15 +1882,24 @@ goals:
               - unassigned@company.com
             targetQuarter: Q3
             effortDays: 8
+            roadmap: unreal-framework
+            metric:
+              unit: 'actions'
+              direction: increase
+              baseline: 0
+              target: 2
+              current: 0
             children:
               - slug: a3-2-4-1
                 kind: action
-                type: spike
+                type: prototype
                 title: Prototype Unreal keyboard and gamepad navigation using CommonUI
                 criteria: Working prototype
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q3
+                tasks:
+                  - title: Complete the action
               - slug: a3-2-4-2
                 kind: action
                 type: deliverable
@@ -1531,6 +1908,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q3
+                tasks:
+                  - title: Complete the action
           - slug: k3-2-5
             kind: key_result
             type: project
@@ -1540,6 +1919,12 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 8
+            metric:
+              unit: 'actions'
+              direction: increase
+              baseline: 0
+              target: 3
+              current: 0
             children:
               - slug: a3-2-5-1
                 kind: action
@@ -1549,6 +1934,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q3
+                tasks:
+                  - title: Complete the action
               - slug: a3-2-5-2
                 kind: action
                 type: session
@@ -1557,6 +1944,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q4
+                tasks:
+                  - title: Complete the action
               - slug: a3-2-5-3
                 kind: action
                 type: deliverable
@@ -1565,6 +1954,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q4
+                tasks:
+                  - title: Complete the action
         criteria:
           100% of production web builds pass automated accessibility and performance checks by Q2;
           zero accessibility regressions past staging; spatial checklist used on every real-time
@@ -1597,6 +1988,13 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q2
+            roadmap: process
+            metric:
+              unit: '%'
+              direction: increase
+              baseline: 0
+              target: 100
+              current: 0
             children:
               - slug: a4-1-1-1
                 kind: action
@@ -1606,6 +2004,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
               - slug: a4-1-1-2
                 kind: action
                 type: session
@@ -1614,6 +2014,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
           - slug: k4-1-2
             kind: key_result
             type: quick_wins
@@ -1622,6 +2024,13 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q2
+            roadmap: process
+            metric:
+              unit: 'actions'
+              direction: increase
+              baseline: 0
+              target: 5
+              current: 0
             children:
               - slug: a4-1-2-1
                 kind: action
@@ -1631,6 +2040,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
               - slug: a4-1-2-2
                 kind: action
                 type: decision
@@ -1639,6 +2050,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
               - slug: a4-1-2-3
                 kind: action
                 type: deliverable
@@ -1647,6 +2060,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
               - slug: a4-1-2-4
                 kind: action
                 type: decision
@@ -1655,6 +2070,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
           - slug: k4-1-3
             kind: key_result
             type: practice
@@ -1663,6 +2080,12 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q4
+            metric:
+              unit: 'actions'
+              direction: increase
+              baseline: 0
+              target: 3
+              current: 0
             children:
               - slug: a4-1-3-1
                 kind: action
@@ -1672,6 +2095,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
               - slug: a4-1-3-2
                 kind: action
                 type: session
@@ -1680,6 +2105,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q3
+                tasks:
+                  - title: Complete the action
               - slug: a4-1-3-3
                 kind: action
                 type: deliverable
@@ -1688,6 +2115,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q4
+                tasks:
+                  - title: Complete the action
           - slug: k4-1-4
             kind: key_result
             type: quick_wins
@@ -1696,6 +2125,12 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q3
+            metric:
+              unit: 'actions'
+              direction: increase
+              baseline: 0
+              target: 2
+              current: 0
             children:
               - slug: a4-1-4-1
                 kind: action
@@ -1705,6 +2140,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q3
+                tasks:
+                  - title: Complete the action
               - slug: a4-1-4-2
                 kind: action
                 type: deliverable
@@ -1713,6 +2150,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q3
+                tasks:
+                  - title: Complete the action
         criteria:
           joint discovery on 100% of complex projects from Q2; UX lead retained through Beta on 100%
           of projects.
@@ -1730,6 +2169,12 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q1
+            metric:
+              unit: 'projects'
+              direction: increase
+              baseline: 0
+              target: 10
+              current: 0
             children:
               - slug: a4-2-1-1
                 kind: action
@@ -1739,6 +2184,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
               - slug: a4-2-1-2
                 kind: action
                 type: deliverable
@@ -1747,6 +2194,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
           - slug: k4-2-2
             kind: key_result
             type: measure
@@ -1755,6 +2204,12 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q3
+            metric:
+              unit: 'hours'
+              direction: decrease
+              baseline: 96
+              target: 48
+              current: 96
             children:
               - slug: a4-2-2-1
                 kind: action
@@ -1764,6 +2219,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
               - slug: a4-2-2-2
                 kind: action
                 type: deliverable
@@ -1772,6 +2229,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
               - slug: a4-2-2-3
                 kind: action
                 type: deliverable
@@ -1780,14 +2239,18 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
               - slug: a4-2-2-4
                 kind: action
-                type: spike
+                type: prototype
                 title: Pilot the scoping template and brief on three new briefs
                 criteria: Pilot feedback
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q3
+                tasks:
+                  - title: Complete the action
           - slug: k4-2-3
             kind: key_result
             type: quick_wins
@@ -1796,6 +2259,12 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q4
+            metric:
+              unit: '%'
+              direction: increase
+              baseline: 0
+              target: 15
+              current: 0
             children:
               - slug: a4-2-3-1
                 kind: action
@@ -1805,6 +2274,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q3
+                tasks:
+                  - title: Complete the action
               - slug: a4-2-3-2
                 kind: action
                 type: session
@@ -1813,6 +2284,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q3
+                tasks:
+                  - title: Complete the action
               - slug: a4-2-3-3
                 kind: action
                 type: session
@@ -1821,6 +2294,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q4
+                tasks:
+                  - title: Complete the action
               - slug: a4-2-3-4
                 kind: action
                 type: deliverable
@@ -1829,6 +2304,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q4
+                tasks:
+                  - title: Complete the action
         criteria:
           standard-brief scoping within 48 hours by Q3 (baseline set in Q1); delivered hours within
           15% of quote by Q4 (baseline set in Q1).
@@ -1846,6 +2323,12 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q2
+            metric:
+              unit: '%'
+              direction: increase
+              baseline: 0
+              target: 100
+              current: 0
             children:
               - slug: a4-3-1-1
                 kind: action
@@ -1855,6 +2338,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
               - slug: a4-3-1-2
                 kind: action
                 type: deliverable
@@ -1863,6 +2348,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
               - slug: a4-3-1-3
                 kind: action
                 type: deliverable
@@ -1871,6 +2358,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
               - slug: a4-3-1-4
                 kind: action
                 type: deliverable
@@ -1879,6 +2368,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
           - slug: k4-3-2
             kind: key_result
             type: project
@@ -1888,6 +2379,12 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 20
+            metric:
+              unit: 'actions'
+              direction: increase
+              baseline: 0
+              target: 5
+              current: 0
             children:
               - slug: a4-3-2-1
                 kind: action
@@ -1899,6 +2396,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
               - slug: a4-3-2-2
                 kind: action
                 type: deliverable
@@ -1907,14 +2406,18 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
               - slug: a4-3-2-3
                 kind: action
-                type: spike
+                type: prototype
                 title: Pilot the asset spec on one real-time project
                 criteria: Pilot project and feedback
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q3
+                tasks:
+                  - title: Complete the action
               - slug: a4-3-2-4
                 kind: action
                 type: deliverable
@@ -1923,6 +2426,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q3
+                tasks:
+                  - title: Complete the action
               - slug: a4-3-2-5
                 kind: action
                 type: deliverable
@@ -1931,6 +2436,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q4
+                tasks:
+                  - title: Complete the action
           - slug: k4-3-3
             kind: key_result
             type: quick_wins
@@ -1939,6 +2446,12 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q4
+            metric:
+              unit: '%'
+              direction: increase
+              baseline: 0
+              target: 100
+              current: 0
             children:
               - slug: a4-3-3-1
                 kind: action
@@ -1948,6 +2461,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q4
+                tasks:
+                  - title: Complete the action
         teams:
           - dev
           - ux
@@ -1984,6 +2499,12 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q4
+            metric:
+              unit: 'actions'
+              direction: increase
+              baseline: 0
+              target: 3
+              current: 0
             children:
               - slug: a5-1-1-1
                 kind: action
@@ -1993,6 +2514,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
               - slug: a5-1-1-2
                 kind: action
                 type: deliverable
@@ -2001,6 +2524,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q4
+                tasks:
+                  - title: Complete the action
               - slug: a5-1-1-3
                 kind: action
                 type: deliverable
@@ -2009,6 +2534,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q4
+                tasks:
+                  - title: Complete the action
           - slug: k5-1-2
             kind: key_result
             type: measure
@@ -2017,6 +2544,12 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q4
+            metric:
+              unit: 'stacks covered'
+              direction: increase
+              baseline: 1
+              target: 4
+              current: 1
             children:
               - slug: a5-1-2-1
                 kind: action
@@ -2026,6 +2559,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
               - slug: a5-1-2-2
                 kind: action
                 type: decision
@@ -2034,6 +2569,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
               - slug: a5-1-2-3
                 kind: action
                 type: deliverable
@@ -2042,6 +2579,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
               - slug: a5-1-2-4
                 kind: action
                 type: deliverable
@@ -2050,6 +2589,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q3
+                tasks:
+                  - title: Complete the action
           - slug: k5-1-3
             kind: key_result
             type: project
@@ -2059,6 +2600,13 @@ goals:
               - unassigned@company.com
             targetQuarter: Q2
             effortDays: 6
+            roadmap: upskilling
+            metric:
+              unit: '%'
+              direction: increase
+              baseline: 0
+              target: 100
+              current: 0
             children:
               - slug: a5-1-3-1
                 kind: action
@@ -2068,6 +2616,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
           - slug: k5-1-4
             kind: key_result
             type: quick_wins
@@ -2076,6 +2626,13 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q3
+            roadmap: upskilling
+            metric:
+              unit: 'sessions'
+              direction: increase
+              baseline: 0
+              target: 3
+              current: 0
             children:
               - slug: a5-1-4-1
                 kind: action
@@ -2085,6 +2642,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
               - slug: a5-1-4-2
                 kind: action
                 type: session
@@ -2093,6 +2652,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q3
+                tasks:
+                  - title: Complete the action
               - slug: a5-1-4-3
                 kind: action
                 type: session
@@ -2101,6 +2662,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q3
+                tasks:
+                  - title: Complete the action
         criteria:
           every core stack (Vue, Unity, Unreal, cloud and GIS) has at least two people able to
           deliver it by Q4.
@@ -2118,6 +2681,13 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q1
+            roadmap: upskilling
+            metric:
+              unit: 'entries'
+              direction: increase
+              baseline: 0
+              target: 10
+              current: 0
             children:
               - slug: a5-2-1-1
                 kind: action
@@ -2127,6 +2697,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
               - slug: a5-2-1-2
                 kind: action
                 type: deliverable
@@ -2135,6 +2707,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
           - slug: k5-2-2
             kind: key_result
             type: practice
@@ -2143,6 +2717,13 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q4
+            roadmap: upskilling
+            metric:
+              unit: 'sessions'
+              direction: increase
+              baseline: 0
+              target: 4
+              current: 0
             children:
               - slug: a5-2-2-1
                 kind: action
@@ -2152,6 +2733,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
               - slug: a5-2-2-2
                 kind: action
                 type: deliverable
@@ -2160,6 +2743,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
               - slug: a5-2-2-3
                 kind: action
                 type: session
@@ -2168,6 +2753,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q3
+                tasks:
+                  - title: Complete the action
               - slug: a5-2-2-4
                 kind: action
                 type: session
@@ -2176,6 +2763,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q4
+                tasks:
+                  - title: Complete the action
           - slug: k5-2-3
             kind: key_result
             type: quick_wins
@@ -2184,6 +2773,12 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q4
+            metric:
+              unit: 'actions'
+              direction: increase
+              baseline: 0
+              target: 5
+              current: 0
             children:
               - slug: a5-2-3-1
                 kind: action
@@ -2193,6 +2788,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q3
+                tasks:
+                  - title: Complete the action
               - slug: a5-2-3-2
                 kind: action
                 type: deliverable
@@ -2201,6 +2798,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q4
+                tasks:
+                  - title: Complete the action
               - slug: a5-2-3-3
                 kind: action
                 type: deliverable
@@ -2209,6 +2808,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q4
+                tasks:
+                  - title: Complete the action
               - slug: a5-2-3-4
                 kind: action
                 type: deliverable
@@ -2217,6 +2818,21 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q4
+                tasks:
+                  - title: Complete the action
+              - slug: a5-2-3-5
+                kind: action
+                type: session
+                title: Roll out Waypoint to the full team and set up logins
+                criteria: All team members signed in with company Google accounts and using Waypoint
+                owners:
+                  - head.of.dev@company.com
+                targetQuarter: Q1
+                tasks:
+                  - title: Confirm Google Auth logins and authorised company domain access for all members
+                  - title: Verify team member profiles, disciplines and teams are set
+                  - title: Walk the team through Waypoint using the User Guide
+                  - title: Confirm every owner can tick tasks and post updates on their 2027 items
         criteria: knowledge hub live in Q1; one cross-team session each quarter from Q2.
     description:
       A small team with distinct specialisms cannot depend on any one person. Build cover,
@@ -2246,6 +2862,12 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q2
+            metric:
+              unit: 'actions'
+              direction: increase
+              baseline: 0
+              target: 3
+              current: 0
             children:
               - slug: a6-1-1-1
                 kind: action
@@ -2255,6 +2877,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
               - slug: a6-1-1-2
                 kind: action
                 type: decision
@@ -2263,6 +2887,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
               - slug: a6-1-1-3
                 kind: action
                 type: decision
@@ -2271,6 +2897,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
           - slug: k6-1-2
             kind: key_result
             type: quick_wins
@@ -2279,7 +2907,13 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q3
-            roadmap: roadmap-2027
+            roadmap: upskilling
+            metric:
+              unit: '% trained'
+              direction: increase
+              baseline: 0
+              target: 100
+              current: 0
             children:
               - slug: a6-1-2-1
                 kind: action
@@ -2289,6 +2923,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
               - slug: a6-1-2-2
                 kind: action
                 type: session
@@ -2297,6 +2933,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
               - slug: a6-1-2-3
                 kind: action
                 type: session
@@ -2305,6 +2943,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q3
+                tasks:
+                  - title: Complete the action
               - slug: a6-1-2-4
                 kind: action
                 type: session
@@ -2313,6 +2953,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q3
+                tasks:
+                  - title: Complete the action
           - slug: k6-1-3
             kind: key_result
             type: project
@@ -2322,7 +2964,13 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 6
-            roadmap: roadmap-2027
+            roadmap: upskilling
+            metric:
+              unit: 'prompts/skills'
+              direction: increase
+              baseline: 0
+              target: 10
+              current: 0
             children:
               - slug: a6-1-3-1
                 kind: action
@@ -2332,6 +2980,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
               - slug: a6-1-3-2
                 kind: action
                 type: deliverable
@@ -2340,6 +2990,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q3
+                tasks:
+                  - title: Complete the action
               - slug: a6-1-3-3
                 kind: action
                 type: deliverable
@@ -2348,6 +3000,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q4
+                tasks:
+                  - title: Complete the action
           - slug: k6-1-4
             kind: key_result
             type: practice
@@ -2356,6 +3010,13 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q4
+            roadmap: upskilling
+            metric:
+              unit: 'sessions'
+              direction: increase
+              baseline: 0
+              target: 9
+              current: 0
             children:
               - slug: a6-1-4-1
                 kind: action
@@ -2365,6 +3026,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
               - slug: a6-1-4-2
                 kind: action
                 type: deliverable
@@ -2373,6 +3036,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q3
+                tasks:
+                  - title: Complete the action
               - slug: a6-1-4-3
                 kind: action
                 type: deliverable
@@ -2381,6 +3046,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q4
+                tasks:
+                  - title: Complete the action
               - slug: a6-1-4-4
                 kind: action
                 type: decision
@@ -2389,6 +3056,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q4
+                tasks:
+                  - title: Complete the action
         criteria:
           every developer and UX specialist trained by Q3; self-rated confidence up from the Q1
           survey baseline by Q4.
@@ -2407,7 +3076,13 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 12
-            roadmap: roadmap-2027
+            roadmap: pitch-and-demos
+            metric:
+              unit: 'actions'
+              direction: increase
+              baseline: 0
+              target: 5
+              current: 0
             children:
               - slug: a6-2-1-1
                 kind: action
@@ -2417,6 +3092,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
               - slug: a6-2-1-2
                 kind: action
                 type: deliverable
@@ -2425,14 +3102,18 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
               - slug: a6-2-1-3
                 kind: action
-                type: spike
+                type: prototype
                 title: Run a rapid prototype sprint on a live pursuit or discovery phase
                 criteria: Prototype shown to the client or team
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
               - slug: a6-2-1-4
                 kind: action
                 type: deliverable
@@ -2441,6 +3122,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q3
+                tasks:
+                  - title: Complete the action
               - slug: a6-2-1-5
                 kind: action
                 type: deliverable
@@ -2449,6 +3132,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q4
+                tasks:
+                  - title: Complete the action
           - slug: k6-2-2
             kind: key_result
             type: quick_wins
@@ -2457,6 +3142,12 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q4
+            metric:
+              unit: 'actions'
+              direction: increase
+              baseline: 0
+              target: 5
+              current: 0
             children:
               - slug: a6-2-2-1
                 kind: action
@@ -2466,6 +3157,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
               - slug: a6-2-2-2
                 kind: action
                 type: deliverable
@@ -2474,6 +3167,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q3
+                tasks:
+                  - title: Complete the action
               - slug: a6-2-2-3
                 kind: action
                 type: decision
@@ -2482,6 +3177,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q3
+                tasks:
+                  - title: Complete the action
               - slug: a6-2-2-4
                 kind: action
                 type: deliverable
@@ -2490,6 +3187,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q4
+                tasks:
+                  - title: Complete the action
         criteria:
           the rapid prototype method used on at least 2 live pursuits or discovery phases by Q4,
           with time to first prototype measured against the usual route.
@@ -2507,7 +3206,13 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q1
-            roadmap: roadmap-2027
+            roadmap: process
+            metric:
+              unit: 'actions'
+              direction: increase
+              baseline: 0
+              target: 5
+              current: 0
             children:
               - slug: a6-3-1-1
                 kind: action
@@ -2517,6 +3222,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
               - slug: a6-3-1-2
                 kind: action
                 type: decision
@@ -2525,6 +3232,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
               - slug: a6-3-1-3
                 kind: action
                 type: decision
@@ -2533,6 +3242,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
               - slug: a6-3-1-4
                 kind: action
                 type: deliverable
@@ -2541,6 +3252,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
           - slug: k6-3-2
             kind: key_result
             type: project
@@ -2552,7 +3265,13 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 10
-            roadmap: roadmap-2027
+            roadmap: process
+            metric:
+              unit: 'projects'
+              direction: increase
+              baseline: 0
+              target: 2
+              current: 0
             children:
               - slug: a6-3-2-1
                 kind: action
@@ -2564,6 +3283,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
               - slug: a6-3-2-2
                 kind: action
                 type: deliverable
@@ -2572,6 +3293,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
               - slug: a6-3-2-3
                 kind: action
                 type: deliverable
@@ -2580,14 +3303,18 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
               - slug: a6-3-2-4
                 kind: action
-                type: spike
+                type: prototype
                 title: Pilot the review rules on two live projects and adjust
                 criteria: Pilot feedback
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q3
+                tasks:
+                  - title: Complete the action
               - slug: a6-3-2-5
                 kind: action
                 type: deliverable
@@ -2596,6 +3323,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q4
+                tasks:
+                  - title: Complete the action
           - slug: k6-3-3
             kind: key_result
             type: practice
@@ -2604,6 +3333,12 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q4
+            metric:
+              unit: 'actions'
+              direction: increase
+              baseline: 0
+              target: 3
+              current: 0
             children:
               - slug: a6-3-3-1
                 kind: action
@@ -2613,6 +3348,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
               - slug: a6-3-3-2
                 kind: action
                 type: deliverable
@@ -2621,6 +3358,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
               - slug: a6-3-3-3
                 kind: action
                 type: deliverable
@@ -2629,6 +3368,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q4
+                tasks:
+                  - title: Complete the action
           - slug: k6-3-4
             kind: key_result
             type: project
@@ -2638,7 +3379,13 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 10
-            roadmap: roadmap-2027
+            roadmap: process
+            metric:
+              unit: 'actions'
+              direction: increase
+              baseline: 0
+              target: 5
+              current: 0
             children:
               - slug: a6-3-4-1
                 kind: action
@@ -2648,6 +3395,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
               - slug: a6-3-4-2
                 kind: action
                 type: deliverable
@@ -2656,6 +3405,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q3
+                tasks:
+                  - title: Complete the action
               - slug: a6-3-4-3
                 kind: action
                 type: deliverable
@@ -2664,6 +3415,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q3
+                tasks:
+                  - title: Complete the action
               - slug: a6-3-4-4
                 kind: action
                 type: deliverable
@@ -2672,6 +3425,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q4
+                tasks:
+                  - title: Complete the action
         criteria:
           guidelines published in Q1; from Q2, 100% of AI-assisted pull requests marked and reviewed
           by a person; no secrets or licence problems found in release candidates.
@@ -2689,6 +3444,12 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q4
+            metric:
+              unit: 'reports'
+              direction: increase
+              baseline: 0
+              target: 4
+              current: 0
             children:
               - slug: a6-4-1-1
                 kind: action
@@ -2698,6 +3459,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
               - slug: a6-4-1-2
                 kind: action
                 type: deliverable
@@ -2706,6 +3469,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
               - slug: a6-4-1-3
                 kind: action
                 type: deliverable
@@ -2714,6 +3479,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
               - slug: a6-4-1-4
                 kind: action
                 type: deliverable
@@ -2722,6 +3489,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q3
+                tasks:
+                  - title: Complete the action
               - slug: a6-4-1-5
                 kind: action
                 type: deliverable
@@ -2730,6 +3499,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q4
+                tasks:
+                  - title: Complete the action
           - slug: k6-4-2
             kind: key_result
             type: project
@@ -2739,7 +3510,13 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 15
-            roadmap: roadmap-2027
+            roadmap: process
+            metric:
+              unit: 'actions'
+              direction: increase
+              baseline: 0
+              target: 5
+              current: 0
             children:
               - slug: a6-4-2-1
                 kind: action
@@ -2810,6 +3587,12 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q2
+            metric:
+              unit: 'months'
+              direction: increase
+              baseline: 0
+              target: 9
+              current: 0
             children:
               - slug: a6-4-3-1
                 kind: action
@@ -2819,6 +3602,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q1
+                tasks:
+                  - title: Complete the action
               - slug: a6-4-3-2
                 kind: action
                 type: deliverable
@@ -2827,6 +3612,8 @@ goals:
                 owners:
                   - unassigned@company.com
                 targetQuarter: Q2
+                tasks:
+                  - title: Complete the action
         criteria:
           lead time, time to first prototype, review time and defects after release reported every
           quarter from Q2. The target for time saved is set after the Q1 baselines (decision 13).
@@ -2867,6 +3654,13 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q4
+            roadmap: ux-research-and-workshopping
+            metric:
+              unit: '% projects'
+              direction: increase
+              baseline: 0
+              target: 100
+              current: 0
           - slug: ux-k1-1-2
             kind: key_result
             type: project
@@ -2876,6 +3670,13 @@ goals:
               - unassigned@company.com
             targetQuarter: Q3
             effortDays: 8
+            roadmap: ux-research-and-workshopping
+            metric:
+              unit: 'findings'
+              direction: increase
+              baseline: 0
+              target: 15
+              current: 0
       - slug: ux-o1-2
         kind: objective
         title: Measure what users actually do
@@ -2891,6 +3692,13 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q3
+            roadmap: ux-research-and-workshopping
+            metric:
+              unit: '% projects'
+              direction: increase
+              baseline: 0
+              target: 100
+              current: 0
           - slug: ux-k1-2-2
             kind: key_result
             type: quick_wins
@@ -2899,6 +3707,13 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q4
+            roadmap: ux-research-and-workshopping
+            metric:
+              unit: 'reviews'
+              direction: increase
+              baseline: 0
+              target: 3
+              current: 0
   - slug: ux-p2
     kind: pillar
     discipline: ux
@@ -2931,8 +3746,15 @@ goals:
               - unassigned@company.com
             targetQuarter: Q3
             effortDays: 10
+            roadmap: web
             related:
               - k2-1-3
+            metric:
+              unit: '%'
+              direction: increase
+              baseline: 0
+              target: 100
+              current: 0
           - slug: ux-k2-1-2
             kind: key_result
             type: project
@@ -2944,8 +3766,15 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 15
+            roadmap: web
             related:
               - k2-1-4
+            metric:
+              unit: '%'
+              direction: increase
+              baseline: 0
+              target: 100
+              current: 0
       - slug: ux-o2-2
         kind: objective
         title: Patterns for real-time work
@@ -2964,8 +3793,15 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 12
+            roadmap: ux-craft-and-systems
             related:
               - k2-3-2
+            metric:
+              unit: '%'
+              direction: increase
+              baseline: 0
+              target: 100
+              current: 0
           - slug: ux-k2-2-2
             kind: key_result
             type: quick_wins
@@ -2974,8 +3810,15 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q3
+            roadmap: ux-craft-and-systems
             related:
               - k1-3-1
+            metric:
+              unit: '%'
+              direction: increase
+              baseline: 0
+              target: 100
+              current: 0
   - slug: ux-p3
     kind: pillar
     discipline: ux
@@ -3005,8 +3848,15 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q2
+            roadmap: ux-accessibility
             related:
               - k3-2-3
+            metric:
+              unit: '% handoffs'
+              direction: increase
+              baseline: 20
+              target: 100
+              current: 20
           - slug: ux-k3-1-2
             kind: key_result
             type: quick_wins
@@ -3015,8 +3865,15 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q2
+            roadmap: ux-accessibility
             related:
               - k3-2-2
+            metric:
+              unit: '%'
+              direction: increase
+              baseline: 0
+              target: 100
+              current: 0
       - slug: ux-o3-2
         kind: objective
         title: Testing with real people
@@ -3033,8 +3890,15 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 6
+            roadmap: ux-accessibility
             related:
               - k3-2-5
+            metric:
+              unit: '%'
+              direction: increase
+              baseline: 0
+              target: 100
+              current: 0
           - slug: ux-k3-2-2
             kind: key_result
             type: measure
@@ -3043,8 +3907,15 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q4
+            roadmap: ux-accessibility
             related:
               - k3-1-3
+            metric:
+              unit: '%'
+              direction: increase
+              baseline: 0
+              target: 100
+              current: 0
   - slug: ux-p4
     kind: pillar
     discipline: ux
@@ -3074,8 +3945,15 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q2
+            roadmap: ux-process
             related:
               - k4-2-3
+            metric:
+              unit: '%'
+              direction: increase
+              baseline: 0
+              target: 100
+              current: 0
           - slug: ux-k4-1-2
             kind: key_result
             type: measure
@@ -3084,6 +3962,13 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q4
+            roadmap: ux-process
+            metric:
+              unit: '% rework'
+              direction: decrease
+              baseline: 25
+              target: 10
+              current: 25
       - slug: ux-o4-2
         kind: objective
         title: UX stays through delivery
@@ -3099,8 +3984,15 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q2
+            roadmap: ux-process
             related:
               - k4-1-2
+            metric:
+              unit: '%'
+              direction: increase
+              baseline: 0
+              target: 100
+              current: 0
           - slug: ux-k4-2-2
             kind: key_result
             type: practice
@@ -3109,8 +4001,15 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q2
+            roadmap: ux-research-and-workshopping
             related:
               - k4-1-1
+            metric:
+              unit: '%'
+              direction: increase
+              baseline: 0
+              target: 100
+              current: 0
   - slug: ux-p5
     kind: pillar
     discipline: ux
@@ -3138,8 +4037,15 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q4
+            roadmap: ux-craft-and-systems
             related:
               - k5-1-1
+            metric:
+              unit: '%'
+              direction: increase
+              baseline: 0
+              target: 100
+              current: 0
           - slug: ux-k5-1-2
             kind: key_result
             type: quick_wins
@@ -3148,6 +4054,13 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q3
+            roadmap: ux-craft-and-systems
+            metric:
+              unit: '%'
+              direction: increase
+              baseline: 0
+              target: 100
+              current: 0
       - slug: ux-o5-2
         kind: objective
         title: Critique and sharing
@@ -3163,6 +4076,13 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q4
+            roadmap: ux-craft-and-systems
+            metric:
+              unit: 'critiques'
+              direction: increase
+              baseline: 0
+              target: 20
+              current: 0
           - slug: ux-k5-2-2
             kind: key_result
             type: practice
@@ -3171,8 +4091,15 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q4
+            roadmap: ux-craft-and-systems
             related:
               - k1-1-1
+            metric:
+              unit: 'case studies'
+              direction: increase
+              baseline: 0
+              target: 3
+              current: 0
   - slug: ux-p6
     kind: pillar
     discipline: ux
@@ -3203,8 +4130,15 @@ goals:
               - unassigned@company.com
             targetQuarter: Q3
             effortDays: 8
+            roadmap: ux-research-and-workshopping
             related:
               - k6-2-2
+            metric:
+              unit: '%'
+              direction: increase
+              baseline: 0
+              target: 100
+              current: 0
           - slug: ux-k6-1-2
             kind: key_result
             type: quick_wins
@@ -3213,8 +4147,15 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q1
+            roadmap: ux-process
             related:
               - k6-3-1
+            metric:
+              unit: '%'
+              direction: increase
+              baseline: 0
+              target: 100
+              current: 0
       - slug: ux-o6-2
         kind: objective
         title: Faster prototypes
@@ -3231,8 +4172,15 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 10
+            roadmap: ux-research-and-workshopping
             related:
               - k6-2-1
+            metric:
+              unit: '%'
+              direction: increase
+              baseline: 0
+              target: 100
+              current: 0
           - slug: ux-k6-2-2
             kind: key_result
             type: quick_wins
@@ -3241,5 +4189,13 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q2
+            roadmap: ux-process
             related:
               - k6-1-1
+
+            metric:
+              unit: '%'
+              direction: increase
+              baseline: 0
+              target: 100
+              current: 0
