@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nextDue, quarterEnd } from '../functions/src/cadence';
+import { dueEnd, nextDue, quarterEnd } from '../functions/src/cadence';
 import {
   goalProgress,
   isActive,
@@ -140,7 +140,7 @@ describe('goalProgress (ROLL-2)', () => {
 
 describe('nextDue (UPD-2, UPD-5)', () => {
   const at = (iso: string) => new Date(iso);
-  const ctx = { cycle: '2027', targetQuarter: null };
+  const ctx = { due: null };
 
   it('adds days for weekly and fortnightly', () => {
     expect(nextDue(at('2027-01-04T09:00:00Z'), 'weekly', ctx)?.toISOString()).toBe(
@@ -160,18 +160,28 @@ describe('nextDue (UPD-2, UPD-5)', () => {
     );
   });
 
-  it("is the end of the target quarter in London for 'due'", () => {
+  it("is the end of the due date in London for 'due' (YEAR-2)", () => {
     // 30 Jun is in BST, so the quarter ends at 22:59:59.999 UTC.
-    expect(quarterEnd('2027', 'Q2').toISOString()).toBe('2027-06-30T22:59:59.999Z');
-    expect(quarterEnd('2027', 'Q4').toISOString()).toBe('2027-12-31T23:59:59.999Z');
-    expect(quarterEnd('2027', 'next').toISOString()).toBe('2028-12-31T23:59:59.999Z');
-    expect(
-      nextDue(at('2027-01-04T09:00:00Z'), 'due', {
-        cycle: '2027',
-        targetQuarter: 'Q3',
-      })?.toISOString(),
-    ).toBe('2027-09-30T22:59:59.999Z');
+    expect(quarterEnd(2027, 2).toISOString()).toBe('2027-06-30T22:59:59.999Z');
+    expect(quarterEnd(2027, 4).toISOString()).toBe('2027-12-31T23:59:59.999Z');
+    expect(nextDue(at('2027-01-04T09:00:00Z'), 'due', { due: '2027-Q3' })?.toISOString()).toBe(
+      '2027-09-30T22:59:59.999Z',
+    );
     expect(nextDue(at('2027-01-04T09:00:00Z'), 'due', ctx)).toBeNull();
+  });
+
+  it('ends a whole year on 31 Dec and a day at its London midnight', () => {
+    expect(dueEnd('2028')?.toISOString()).toBe('2028-12-31T23:59:59.999Z');
+    expect(dueEnd('2026-Q4')?.toISOString()).toBe('2026-12-31T23:59:59.999Z');
+    // 14 May is in BST; 14 Jan is in GMT.
+    expect(dueEnd('2027-05-14')?.toISOString()).toBe('2027-05-14T22:59:59.999Z');
+    expect(dueEnd('2027-01-14')?.toISOString()).toBe('2027-01-14T23:59:59.999Z');
+  });
+
+  it('has no end for a missing or malformed due date', () => {
+    for (const due of [null, '', 'next', 'Q2', '2027-Q5', '2027-02-30', '2027-13-01']) {
+      expect(dueEnd(due)).toBeNull();
+    }
   });
 
   it("expects nothing for 'none'", () => {

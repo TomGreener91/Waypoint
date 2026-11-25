@@ -34,14 +34,16 @@ A lightweight internal web app that turns the yearly strategy into **structured,
 - Google sign-in restricted to the company domain
 - Disciplines: each discipline (Dev, UX, Vis to start; more added in the app) has its own strategy, picked from a switcher; items can be related across disciplines
 - Goal tree: **Pillar → Objective → Key result → Action**, with tasks as a checklist on each action. Key results are typed as projects (several weeks, named owner, protected days, rough effort) or quick wins. Every node has an outline code (2.3.1.4) and success criteria named for its level
-- Owners (up to five), contributors, teams (Dev, UX, UI, Visualisation, PM, AM, Motion), target quarter, tags
+- Years: one strategy per year, from Q4 2026 (planning the 2027 strategy and the platform) onward, picked in the header; items link across years where a plan continues
+- Owners (up to five), contributors, teams (Dev, UX, UI, Visualisation, PM, AM, Motion), a due date (a year, quarter or day, in any year), tags
 - Optional measures on key results: unit, baseline, target, current value, progress %
-- Roadmaps: the team's own roadmaps, shown by quarter (Q1–Q4 and next year); each strategy item can sit on one, in the column of its due quarter
+- Roadmaps: the team's own roadmaps, spanning years and shown by quarter for the year being viewed, with unfinished earlier work and later years alongside; each strategy item can sit on one, in the column of its due date
 - Status: On track / At risk / Off track / Done / Paused / Cancelled
 - Updates on a cadence (status, value, summary, risks, decisions, learnings), stored as an append-only timeline
 - Automatic status roll-up from children to parents (worst-case)
 - Links to DevOps work items and repos, Figma files and docs
 - Comments on updates
+- Editing on each item's own page, part by part, with modals for anything bigger than a single choice; no separate edit page
 - Views: strategy outline with filters (team, quarter, owner, status, type, tag, on a roadmap), roadmaps, "needs attention" (at risk / overdue, projects first) and "my goals"
 - Bulk seed of the 2027 strategy from a YAML file
 

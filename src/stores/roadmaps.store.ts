@@ -2,7 +2,6 @@ import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import type { Unsubscribe } from 'firebase/firestore';
 import { listenRoadmaps } from '@/services/roadmaps.service';
-import { DEFAULT_CYCLE } from '@/stores/goals.store';
 import type { Roadmap } from '@/types/goal';
 import { compareTitles } from '@/utils/hierarchy';
 import { errorMessage } from '@/utils/errors';
@@ -22,7 +21,6 @@ export const useRoadmapsStore = defineStore('roadmaps', () => {
   function start(): void {
     if (stop) return;
     stop = listenRoadmaps(
-      DEFAULT_CYCLE,
       (next) => {
         roadmaps.value = next;
         loaded.value = true;

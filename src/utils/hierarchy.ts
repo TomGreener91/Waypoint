@@ -1,4 +1,5 @@
-import type { Cadence, Goal, GoalKind, GoalType, Quarter, Status, Team } from '@/types/goal';
+import type { IconName } from '@/components/AppIcon.vue';
+import type { Cadence, Goal, GoalKind, GoalType, Status, Team } from '@/types/goal';
 
 /**
  * The strategy tree, defined in one place. Each level says where it may sit, how it can be
@@ -11,6 +12,7 @@ export interface LevelConfig {
   plural: string;
   /** Short tag for tight spaces, e.g. 'KR'. */
   abbr: string;
+  icon: IconName;
   /** Allowed parent kinds; null = top of the tree. */
   parents: (GoalKind | null)[];
   /** Classifications offered at this level, in display order (empty = none); see TYPES. */
@@ -26,12 +28,15 @@ export interface LevelConfig {
   tasks: boolean;
 }
 
+export const TASK_ICON: IconName = 'list-checks';
+
 export const LEVELS: LevelConfig[] = [
   {
     kind: 'pillar',
     label: 'Pillar',
     plural: 'Pillars',
     abbr: 'Pillar',
+    icon: 'landmark',
     parents: [null],
     types: [],
     typeRequired: false,
@@ -45,6 +50,7 @@ export const LEVELS: LevelConfig[] = [
     label: 'Objective',
     plural: 'Objectives',
     abbr: 'Obj',
+    icon: 'target',
     parents: ['pillar'],
     types: [],
     typeRequired: false,
@@ -58,6 +64,7 @@ export const LEVELS: LevelConfig[] = [
     label: 'Key result',
     plural: 'Key results',
     abbr: 'KR',
+    icon: 'key-round',
     parents: ['objective'],
     types: ['project', 'quick_wins', 'research', 'measure', 'practice'],
     typeRequired: true,
@@ -71,8 +78,9 @@ export const LEVELS: LevelConfig[] = [
     label: 'Action',
     plural: 'Actions',
     abbr: 'Act',
+    icon: 'check-square',
     parents: ['key_result', 'objective'],
-    types: ['deliverable', 'quick_win', 'strategic', 'decision', 'spike', 'session'],
+    types: ['deliverable', 'quick_win', 'strategic', 'decision', 'prototype', 'session'],
     typeRequired: false,
     criteriaLabel: 'What the business sees',
     criteriaHint: 'The visible output: a document, a demo, a dashboard or a decision',
@@ -109,6 +117,7 @@ export const KIND_ORDER = Object.fromEntries(LEVELS.map((l, i) => [l.kind, i])) 
 export interface TypeConfig {
   id: GoalType;
   label: string;
+  icon: IconName;
   hint: string;
   /** Whether rough effort (days) is estimated for this type. */
   effort: boolean;
@@ -120,6 +129,7 @@ export const TYPES: TypeConfig[] = [
   {
     id: 'project',
     label: 'Project',
+    icon: 'briefcase',
     hint: 'Use for a multi-week build with a named owner and protected days, e.g. Unreal framework v1.0. Carries effort; updated fortnightly; progress from its actions.',
     effort: true,
     cadence: 'fortnightly',
@@ -127,12 +137,14 @@ export const TYPES: TypeConfig[] = [
   {
     id: 'quick_wins',
     label: 'Quick wins',
+    icon: 'zap',
     hint: 'Use for a group of small actions anyone can pick up in a gap, e.g. the common lexicon. Progress from its measure, or from its actions.',
     effort: false,
   },
   {
     id: 'research',
     label: 'Research',
+    icon: 'flask-conical',
     hint: 'Use for a time-boxed experiment with a hypothesis and exit criteria that ends in a go or no-go, e.g. R2 WebGPU showcase. Carries effort; updated fortnightly.',
     effort: true,
     cadence: 'fortnightly',
@@ -140,6 +152,7 @@ export const TYPES: TypeConfig[] = [
   {
     id: 'measure',
     label: 'Measure',
+    icon: 'trending-up',
     hint: 'Use when the result is a number to baseline and track, e.g. starter adoption or hours saved. Updated monthly; progress from the measure.',
     effort: false,
     cadence: 'monthly',
@@ -147,42 +160,49 @@ export const TYPES: TypeConfig[] = [
   {
     id: 'practice',
     label: 'Ongoing practice',
+    icon: 'repeat',
     hint: 'Use for something the team keeps doing all year, e.g. quarterly R&D playbacks or a retro after every launch. Progress from the sessions held.',
     effort: false,
   },
   {
     id: 'quick_win',
     label: 'Quick win',
+    icon: 'zap',
     hint: 'Use for a small, self-contained task anyone can pick up between client work, e.g. add a field to the kickoff template.',
     effort: false,
   },
   {
     id: 'strategic',
     label: 'Strategic move',
+    icon: 'compass',
     hint: 'Use for a change to how we work or what we offer that needs buy-in first, e.g. specialist partner positioning.',
     effort: false,
   },
   {
     id: 'deliverable',
     label: 'Deliverable',
+    icon: 'package',
     hint: 'Use when the output is something people can open or use: a document, template, demo or release, e.g. publish the common lexicon.',
     effort: false,
   },
   {
     id: 'decision',
     label: 'Decision',
+    icon: 'scale',
     hint: 'Use when the output is an agreement or sign-off, written down and shared, e.g. agree the approved AI tools.',
     effort: false,
   },
   {
-    id: 'spike',
-    label: 'Rapid prototype',
+    id: 'prototype',
+    label: 'Prototype',
+    icon: 'wrench',
     hint: 'Use for a quick prototype, pilot or proof of concept that answers one question, e.g. prototype Unreal gamepad navigation.',
     effort: false,
   },
   {
     id: 'session',
     label: 'Session',
+    icon: 'users',
     hint: 'Use for a workshop, playback, training or retro with the team or stakeholders, e.g. lunch-and-learn 1: Unreal basics.',
     effort: false,
   },
@@ -207,7 +227,7 @@ export const CADENCE_LABELS: Record<Cadence, string> = {
   fortnightly: 'Fortnightly',
   monthly: 'Monthly',
   quarterly: 'Quarterly',
-  due: 'Once, by its due quarter',
+  due: 'Once, by its due date',
   none: 'No updates (rolls up)',
 };
 
@@ -239,13 +259,6 @@ export const STATUS_LABELS: Record<Status, string> = {
   paused: 'Paused',
   cancelled: 'Cancelled',
 };
-
-/** Due options: the cycle's quarters, then 'next' for the following year. Also the roadmap columns. */
-export const QUARTERS: Quarter[] = ['Q1', 'Q2', 'Q3', 'Q4', 'next'];
-
-/** e.g. 'Q3' → "Q3 2027", 'next' → "2028". */
-export const quarterLabel = (q: Quarter, cycle: string): string =>
-  q === 'next' ? String(Number(cycle) + 1) : `${q} ${cycle}`;
 
 /** Project size from rough effort: Small < 8 days, Medium 8–20, Major > 20. */
 export function sizeOf(days: number | null): 'Small' | 'Medium' | 'Major' | null {

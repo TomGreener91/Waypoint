@@ -8,13 +8,14 @@
         </h1>
         <p v-if="counts" class="text-ink-2 mt-2 font-mono text-xs tracking-wide">{{ counts }}</p>
       </div>
-      <RouterLink
+      <button
         v-if="creatableKinds(null).length"
+        type="button"
         class="btn-action"
-        :to="{ name: 'goal-new', query: { kind: 'pillar' } }"
+        @click="creator.open('pillar', null)"
       >
         <AppIcon name="plus" /> New pillar
-      </RouterLink>
+      </button>
     </header>
 
     <p v-if="disciplinesLoaded && !current" class="alert-error mb-4" role="alert">
@@ -38,7 +39,7 @@
     </div>
 
     <template v-else-if="loaded">
-      <PillarOverview v-if="!active && pillars.length > 1" :pillars="pillars" @focus="showPillar" />
+      <PillarOverview v-if="!active && pillars.length > 0" :pillars="pillars" @focus="showPillar" />
 
       <div class="mb-3 flex flex-wrap items-start justify-between gap-3">
         <GoalFilters
@@ -84,12 +85,6 @@
             <RouterLink class="btn-action" :to="{ name: 'goal', params: { id: activeGoal.id } }">
               Open
             </RouterLink>
-            <RouterLink
-              class="btn-quiet"
-              :to="{ name: 'goal-edit', params: { id: activeGoal.id } }"
-            >
-              <AppIcon name="pencil" /> Edit
-            </RouterLink>
             <button
               v-if="activeRelated"
               type="button"
@@ -120,14 +115,14 @@
                 <AppIcon name="arrow-down" /><span class="sr-only">Move down</span>
               </button>
             </span>
-            <RouterLink
-              v-for="kind in creatableKinds(activeGoal)"
-              :key="kind"
+            <button
+              v-if="creatableKinds(activeGoal).length"
+              type="button"
               class="btn-quiet"
-              :to="{ name: 'goal-new', query: { kind, parent: activeGoal.id } }"
+              @click="creator.open(creatableKinds(activeGoal)[0]!, activeGoal)"
             >
-              <AppIcon name="plus" /> {{ KIND_LABELS[kind] }}
-            </RouterLink>
+              <AppIcon name="plus" /> Add
+            </button>
           </template>
           <span v-else class="muted">Select a row to act on it.</span>
         </div>
@@ -166,7 +161,45 @@
               @toggle="toggle(item.node.goal.id)"
               @open="openGoal(item.node.goal.id)"
               @related="toggleRelated(item.node.goal.id)"
+              @tasks="toggleTasks(item.node.goal.id)"
             />
+            <!-- Tasks fold out in place under an action row. -->
+            <div
+              v-if="tasksFor === item.node.goal.id && item.node.goal.tasks.length"
+              :id="`tasks-${item.node.goal.id}`"
+              role="none"
+              class="related-strip"
+              :style="{ paddingInlineStart: `${(item.level - 1) * 1.25 + 2.25}rem` }"
+            >
+              <div class="border-rule-strong flex items-start gap-3 border-s-2 border-dashed ps-3">
+                <span
+                  class="text-ink-2 mt-1 inline-flex shrink-0 items-center gap-1 font-mono text-[0.6875rem] tracking-wide uppercase"
+                >
+                  <AppIcon :name="TASK_ICON" :size="11" /> Tasks
+                </span>
+                <ul class="min-w-0 flex-1 space-y-1 text-sm">
+                  <li v-for="(t, i) in item.node.goal.tasks" :key="i">
+                    <label class="inline-flex cursor-pointer items-center gap-2">
+                      <input
+                        type="checkbox"
+                        :checked="t.done"
+                        @change="toggleTask(item.node.goal, i)"
+                      />
+                      <span :class="{ 'text-ink-2 line-through': t.done }">{{ t.title }}</span>
+                      <span v-if="t.due" class="text-ink-2 font-mono text-xs">{{ t.due }}</span>
+                    </label>
+                  </li>
+                </ul>
+                <button
+                  type="button"
+                  class="btn-icon shrink-0"
+                  aria-label="Close tasks"
+                  @click="tasksFor = null"
+                >
+                  <AppIcon name="x" :size="14" />
+                </button>
+              </div>
+            </div>
             <!-- Related items open in place under their row, indented to its outline level. -->
             <div
               v-if="relatedFor === item.node.goal.id"
@@ -183,7 +216,7 @@
                 </span>
                 <RelatedItems
                   :goal-id="item.node.goal.id"
-                  :due="item.node.goal.targetQuarter"
+                  :due="item.node.goal.due"
                   class="min-w-0 flex-1"
                 />
                 <button
@@ -210,6 +243,26 @@
         </p>
       </template>
     </template>
+
+    <AppModal
+      :open="!!creator.target.value"
+      :title="createTitle"
+      :subtitle="createSubtitle"
+      @close="creator.close()"
+    >
+      <GoalCreateForm
+        v-if="creator.target.value"
+        :key="creator.target.value.kind"
+        :target="creator.target.value"
+        :kinds="creatableKinds(creator.target.value.parent)"
+        :initial="creator.initialFor(creator.target.value)"
+        :saving="creator.saving.value"
+        :save-error="creator.saveError.value"
+        @change-kind="creator.open($event, creator.target.value.parent)"
+        @create="creator.create"
+        @cancel="creator.close()"
+      />
+    </AppModal>
   </section>
 </template>
 
@@ -217,17 +270,33 @@
   import { computed, ref } from 'vue';
   import { storeToRefs } from 'pinia';
   import AppIcon from '@/components/AppIcon.vue';
+  import AppModal from '@/components/AppModal.vue';
+  import GoalCreateForm from '@/components/goal/GoalCreateForm.vue';
   import GoalFilters from '@/components/goal/GoalFilters.vue';
   import GoalNode from '@/components/goal/GoalNode.vue';
   import PillarOverview from '@/components/goal/PillarOverview.vue';
   import RelatedItems from '@/components/goal/RelatedItems.vue';
+  import { useGoalCreate } from '@/composables/useGoalCreate';
   import { useGoalPermissions } from '@/composables/useGoalPermissions';
   import { useStrategyTree } from '@/composables/useStrategyTree';
+  import { saveTasks } from '@/services/goals.service';
   import { useDisciplinesStore } from '@/stores/disciplines.store';
   import { useGoalsStore } from '@/stores/goals.store';
-  import { compareGoals, KIND_LABELS, LEVELS } from '@/utils/hierarchy';
+  import type { Goal } from '@/types/goal';
+  import { compareGoals, KIND_LABELS, LEVELS, TASK_ICON } from '@/utils/hierarchy';
 
   const { creatableKinds } = useGoalPermissions();
+  // New items open in a modal, then on their own page (EDIT-2).
+  const creator = useGoalCreate();
+  const createTitle = computed(() =>
+    creator.target.value ? `New ${KIND_LABELS[creator.target.value.kind].toLowerCase()}` : '',
+  );
+  const createSubtitle = computed(() => {
+    const parent = creator.target.value?.parent;
+    return parent
+      ? `Under ${KIND_LABELS[parent.kind].toLowerCase()} ${parent.code} ${parent.title}`
+      : `In the ${cycle.value} strategy`;
+  });
   const {
     goals,
     cycle,
@@ -296,6 +365,16 @@
     if (!id) return;
     relatedFor.value = null;
     await focusNode(id);
+  }
+
+  const tasksFor = ref<string | null>(null);
+  async function toggleTasks(id: string): Promise<void> {
+    tasksFor.value = tasksFor.value === id ? null : id;
+    await focusNode(id);
+  }
+  async function toggleTask(goal: Goal, index: number): Promise<void> {
+    const next = goal.tasks.map((t, i) => (i === index ? { ...t, done: !t.done } : t));
+    await saveTasks(goal.id, next);
   }
 </script>
 

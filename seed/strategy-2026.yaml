@@ -1,0 +1,215 @@
+# 2026 Q4 strategy (planning the 2027 strategy and deploying Waypoint), loaded with:
+#   npm run seed -- seed/strategy-2026.yaml
+cycle: '2026'
+disciplines:
+  - id: dev
+    name: Development
+    short: DEV
+  - id: ux
+    name: User experience
+    short: UX
+  - id: vis
+    name: Visualisation
+    short: VIS
+roadmaps:
+  - slug: strategy-framework
+    discipline: dev
+    title: Strategy framework
+    description:
+      Finalising the 2027 strategy across disciplines and deploying Waypoint to production.
+    owners:
+      - head.of.dev@company.com
+goals:
+  - slug: y26-p1
+    kind: pillar
+    discipline: dev
+    title: 2027 strategy and Waypoint launch
+    criteria: 2027 strategy signed off across Dev, UX and Vis, and Waypoint live as the source of truth
+    owners:
+      - head.of.dev@company.com
+    teams:
+      - dev
+      - ux
+    children:
+      - slug: y26-o1-1
+        kind: objective
+        title: Finalise the 2027 strategy
+        criteria: Open decisions settled, UX and Vis aligned, and real owners assigned before January
+        owners:
+          - head.of.dev@company.com
+        children:
+          - slug: y26-k1-1-1
+            kind: key_result
+            type: project
+            title: Resolve the 14 open 2027 strategy decisions
+            criteria: All 14 decisions in the master list agreed and reflected in the 2027 seed
+            owners:
+              - head.of.dev@company.com
+            due: 2026-Q4
+            effortDays: 4
+            roadmap: strategy-framework
+            children:
+              - slug: y26-a1-1-1-1
+                kind: action
+                type: decision
+                title: Run the Dev leadership review to settle Q1 capacity, project sizing and R1–R4 ranking
+                criteria: Decisions 2, 4, 6, 7, 9, 10, 11 and 12 agreed
+                owners:
+                  - head.of.dev@company.com
+                due: 2026-Q4
+              - slug: y26-a1-1-1-2
+                kind: action
+                type: decision
+                title: Confirm AI tool approvals, client data rules and starter scope with IT and leadership
+                criteria: Decision 14 settled; no blockers for 6.3.1 in Q1
+                owners:
+                  - head.of.dev@company.com
+                due: 2026-Q4
+              - slug: y26-a1-1-1-3
+                kind: action
+                type: deliverable
+                title: Score 2026 carryover and update the 2027 master list and seed
+                criteria: Decision 3 closed; 2027 YAML matches the signed-off list
+                owners:
+                  - head.of.dev@company.com
+                due: 2026-Q4
+          - slug: y26-k1-1-2
+            kind: key_result
+            type: project
+            title: Sign off UX and Vis 2027 strategies
+            criteria: UX draft pillars reviewed, Vis strategy drafted and cross-discipline links agreed
+            owners:
+              - head.of.ux@company.com
+            due: 2026-Q4
+            effortDays: 4
+            roadmap: strategy-framework
+            children:
+              - slug: y26-a1-1-2-1
+                kind: action
+                type: decision
+                title: Review UX draft pillars (ux-p1 to ux-p6) and confirm Decision 8 coverage
+                criteria: UX strategy signed off by UX lead
+                owners:
+                  - head.of.ux@company.com
+                due: 2026-Q4
+              - slug: y26-a1-1-2-2
+                kind: action
+                type: deliverable
+                title: Draft and load the Vis 2027 pillars and cross-discipline links
+                criteria: Vis pillars visible in Waypoint alongside Dev and UX
+                owners:
+                  - unassigned@company.com
+                due: 2026-Q4
+          - slug: y26-k1-1-3
+            kind: key_result
+            type: quick_wins
+            title: Finalise 2027 roadmaps and assign owners
+            criteria: Focused 2027 roadmaps in place and zero unassigned@company.com goals in 2027
+            owners:
+              - head.of.dev@company.com
+            due: 2026-Q4
+            roadmap: strategy-framework
+            children:
+              - slug: y26-a1-1-3-1
+                kind: action
+                type: deliverable
+                title: Split the 2027 catch-all roadmap into focused platform and practice roadmaps
+                criteria: Roadmaps updated in seed and verified in the app
+                owners:
+                  - head.of.dev@company.com
+                due: 2026-Q4
+              - slug: y26-a1-1-3-2
+                kind: action
+                type: decision
+                title: Assign named owners to every 2027 objective, key result and action
+                criteria: Decision 1 closed; 2027 re-seeded with real owners
+                owners:
+                  - head.of.dev@company.com
+                due: 2026-Q4
+      - slug: y26-o1-2
+        kind: objective
+        title: Deploy and adopt Waypoint
+        criteria: Production Firebase environment live, CI deploying from main, and leads using Waypoint
+        owners:
+          - head.of.dev@company.com
+        children:
+          - slug: y26-k1-2-1
+            kind: key_result
+            type: project
+            title: Provision live Firebase environment and CI secrets
+            criteria: Firebase project in europe-west2 on Blaze with £10 budget alert, Google Auth and GitHub secrets
+            owners:
+              - head.of.dev@company.com
+            due: 2026-Q4
+            effortDays: 2
+            roadmap: strategy-framework
+            children:
+              - slug: y26-a1-2-1-1
+                kind: action
+                type: deliverable
+                title: Create Firebase project (europe-west2), enable Blaze and set a £10 budget alert
+                criteria: Project active with billing guardrails
+                owners:
+                  - head.of.dev@company.com
+                due: 2026-Q4
+              - slug: y26-a1-2-1-2
+                kind: action
+                type: deliverable
+                title: Enable Google sign-in, add authorised hosting domain and configure GitHub repo secrets
+                criteria: FIREBASE_SERVICE_ACCOUNT and FIREBASE_PROJECT_ID set; domain restriction verified
+                owners:
+                  - head.of.dev@company.com
+                due: 2026-Q4
+          - slug: y26-k1-2-2
+            kind: key_result
+            type: project
+            title: Verify M5 and deploy Waypoint to production
+            criteria: Emulator tests pass, rules/functions/hosting deployed, guest sign-in disabled
+            owners:
+              - head.of.dev@company.com
+            due: 2026-Q4
+            effortDays: 2
+            roadmap: strategy-framework
+            children:
+              - slug: y26-a1-2-2-1
+                kind: action
+                type: deliverable
+                title: Run Vitest rules and rollup suites against emulators and verify M5 flows
+                criteria: All tests green
+                owners:
+                  - head.of.dev@company.com
+                due: 2026-Q4
+              - slug: y26-a1-2-2-2
+                kind: action
+                type: deliverable
+                title: Deploy Firestore rules, indexes, Functions and Hosting; seed 2026 and 2027
+                criteria: Live app accessible on company domain without VITE_GUEST_SIGNIN
+                owners:
+                  - head.of.dev@company.com
+                due: 2026-Q4
+          - slug: y26-k1-2-3
+            kind: key_result
+            type: quick_wins
+            title: Onboard Dev, UX and Vis leads
+            criteria: All leads signed in, teams configured and Q4 2026 updates posted in Waypoint
+            owners:
+              - head.of.dev@company.com
+            due: 2026-Q4
+            roadmap: strategy-framework
+            children:
+              - slug: y26-a1-2-3-1
+                kind: action
+                type: session
+                title: Walk Dev, UX and Vis leads through Waypoint and set initial admin claims
+                criteria: Leads signed in with profiles and teams set
+                owners:
+                  - head.of.dev@company.com
+                due: 2026-Q4
+              - slug: y26-a1-2-3-2
+                kind: action
+                type: deliverable
+                title: Post the first Q4 2026 status updates on strategy and platform readiness
+                criteria: Live update timeline active before January
+                owners:
+                  - head.of.dev@company.com
+                due: 2026-Q4

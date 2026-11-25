@@ -6,7 +6,7 @@
         :class="compact ? 'related-chip' : 'related-row'"
         :title="compact ? r.goal.title : undefined"
       >
-        <span class="code shrink-0 text-xs">{{ disciplinesStore.prefixed(r.goal) }}</span>
+        <span class="code shrink-0 text-xs">{{ r.code }}</span>
         <span :class="compact ? 'sr-only' : 'text-ink min-w-0 flex-1 truncate'">{{
           r.goal.title
         }}</span>
@@ -16,12 +16,7 @@
           class="text-status-warn inline-flex shrink-0 items-center gap-0.5 font-mono text-[0.6875rem]"
         >
           <AppIcon name="triangle-alert" :size="11" />
-          <span
-            >Due
-            {{
-              compact ? dueShort(r.goal.targetQuarter!) : quarterLabel(r.goal.targetQuarter!, cycle)
-            }}</span
-          >
+          <span>Due {{ dueLabel(r.goal.due, compact ? cycle : undefined) }}</span>
         </span>
       </RouterLink>
     </li>
@@ -35,13 +30,14 @@
   import StatusChip from '@/components/goal/StatusChip.vue';
   import { useDisciplinesStore } from '@/stores/disciplines.store';
   import { useGoalsStore } from '@/stores/goals.store';
-  import type { Goal, Quarter } from '@/types/goal';
-  import { compareGoals, QUARTERS, quarterLabel } from '@/utils/hierarchy';
+  import type { Goal } from '@/types/goal';
+  import { compareDue, dueLabel } from '@/utils/due';
+  import { compareGoals } from '@/utils/hierarchy';
 
   const props = defineProps<{
     goalId: string;
-    /** The item's own Due quarter; related items due after it are flagged as a timing clash. */
-    due?: Quarter | null;
+    /** The item's own due date; related items due after it are flagged as a timing clash. */
+    due?: string | null;
     /** Chips (code and status) instead of full rows with titles. */
     compact?: boolean;
   }>();
@@ -49,18 +45,18 @@
   const disciplinesStore = useDisciplinesStore();
   const { related, byId, cycle } = storeToRefs(useGoalsStore());
 
-  // Chips sit in narrow quarter columns: "Q4", or the year for next year.
-  const dueShort = (q: Quarter) => (q === 'next' ? quarterLabel(q, cycle.value) : q);
-  const rank = (q: Quarter | null | undefined) => (q ? QUARTERS.indexOf(q) : -1);
-
+  // Items from another year carry it: "2028 DEV 2.1" (YEAR-3). Same year first, then by year.
   const items = computed(() =>
     (related.value.get(props.goalId) ?? [])
       .map((id) => byId.value.get(id))
       .filter((g): g is Goal => !!g && g.status !== 'cancelled')
-      .sort(compareGoals)
+      .sort((a, b) => a.cycle.localeCompare(b.cycle) || compareGoals(a, b))
       .map((goal) => ({
         goal,
-        later: !!props.due && rank(goal.targetQuarter) > rank(props.due),
+        code: [goal.cycle !== cycle.value && goal.cycle, disciplinesStore.prefixed(goal)]
+          .filter(Boolean)
+          .join(' '),
+        later: !!props.due && !!goal.due && compareDue(goal.due, props.due) > 0,
       })),
   );
 </script>

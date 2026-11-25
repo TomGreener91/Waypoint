@@ -20,32 +20,95 @@ disciplines:
     name: Visualisation
     short: VIS
 roadmaps:
-  - slug: roadmap-2027
-    discipline: dev
-    title: 2027 roadmap
-    description:
-      'The year at a glance: frameworks, starters, quality and AI work, by the quarter each
-      lands. The Unreal framework and research have their own roadmaps.'
-    owners:
-      - head.of.dev@company.com
   - slug: unreal-framework
     discipline: dev
     title: Unreal framework
     description:
       'The shared Unreal base every new real-time project starts from: v1.0 foundation, v1.1
-      interface and budgets, then a pilot project. What goes in each release is confirmed with the
+      interface and budgets, pilot project, and keyboard/gamepad navigation. Confirmed with the
       Unreal lead (decision 12).'
+    owners:
+      - head.of.dev@company.com
+  - slug: unity
+    discipline: dev
+    title: Unity starters
+    description:
+      'The shared Unity base template and platform starters for XR, AR, Igloo and digital twin.'
+    owners:
+      - head.of.dev@company.com
+  - slug: web
+    discipline: dev
+    title: Web & design system
+    description:
+      'Web starter v1.0, shared Figma design tokens, design system v2, and automated web
+      accessibility and performance checks.'
     owners:
       - head.of.dev@company.com
   - slug: research
     discipline: dev
     title: Research
     description:
-      Time-boxed research pieces, each with a hypothesis and exit criteria, ending in a go or
-      no-go note. Backlog items (R5 to R15) are scored in action 1.2.1.3 and join once they become
-      key results.
+      'Time-boxed R&D pieces (R1–R4), each with a hypothesis and exit criteria, plus quarterly
+      team playbacks. Backlog items (R5–R15) are scored in 1.2.1.3 and join once they become key
+      results.'
     owners:
       - head.of.dev@company.com
+  - slug: upskilling
+    discipline: dev
+    title: Upskilling & capability
+    description:
+      'Knowledge hub, internal Unreal guide, lunch-and-learns, hands-on AI workflow training, and
+      the shared prompt and skills library.'
+    owners:
+      - head.of.dev@company.com
+  - slug: process
+    discipline: dev
+    title: Process, quality & AI governance
+    description:
+      'Scaffolding and CI, quality scorecard, joint discovery, UX-cut protocol, AI guidelines,
+      human-in-the-loop review rules and automated security checks.'
+    owners:
+      - head.of.dev@company.com
+  - slug: pitch-and-demos
+    discipline: dev
+    title: Pitch & commercial
+    description:
+      'Platform scoping guide, dedicated demo environment, rapid-response pitch kit, pitch
+      library, Igloo guidance and showcase demo, and rapid AI prototyping.'
+    owners:
+      - head.of.dev@company.com
+  - slug: ux-research-and-workshopping
+    discipline: ux
+    title: Research & workshopping
+    description:
+      'Discovery research, joint workshops, rapid prototyping, research findings library and
+      post-launch usage reviews.'
+    owners:
+      - head.of.ux@company.com
+  - slug: ux-accessibility
+    discipline: ux
+    title: Accessibility
+    description:
+      'Accessibility handoff notes, spatial accessibility guidance, assistive-technology testing
+      sessions and scorecard checks.'
+    owners:
+      - head.of.ux@company.com
+  - slug: ux-process
+    discipline: ux
+    title: UX process & handoff
+    description:
+      'Handoff spec and design QA, UX-cut protocol, AI tools and research consent rules, and
+      tracking design rework.'
+    owners:
+      - head.of.ux@company.com
+  - slug: ux-craft-and-systems
+    discipline: ux
+    title: Craft, systems & real-time UI
+    description:
+      'Immersive patterns, real-time UI kit, design critiques, real-time training, skills matrix
+      and UX case studies. Web design tokens and Figma library v2 sit on Web & design system.'
+    owners:
+      - head.of.ux@company.com
 goals:
   - slug: p1
     kind: pillar
@@ -73,7 +136,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 10
-            roadmap: roadmap-2027
+            roadmap: pitch-and-demos
             children:
               - slug: a1-1-1-1
                 kind: action
@@ -124,6 +187,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q2
             effortDays: 4
+            roadmap: pitch-and-demos
             children:
               - slug: a1-1-2-1
                 kind: action
@@ -150,7 +214,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q3
             effortDays: 12
-            roadmap: roadmap-2027
+            roadmap: pitch-and-demos
             children:
               - slug: a1-1-3-1
                 kind: action
@@ -317,7 +381,7 @@ goals:
                     due: 2027-06
               - slug: a1-2-4-2
                 kind: action
-                type: spike
+                type: prototype
                 title: Prototype R3 and write the go/no-go note
                 criteria: Prototype and decision
                 owners:
@@ -346,7 +410,7 @@ goals:
             children:
               - slug: a1-2-5-1
                 kind: action
-                type: spike
+                type: prototype
                 title: Complete R4 with a go/no-go note
                 criteria: Prototype and decision
                 owners:
@@ -371,6 +435,7 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q4
+            roadmap: research
             children:
               - slug: a1-2-6-1
                 kind: action
@@ -429,6 +494,7 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q1
+            roadmap: pitch-and-demos
             children:
               - slug: a1-3-1-1
                 kind: action
@@ -455,6 +521,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q3
             effortDays: 10
+            roadmap: pitch-and-demos
             children:
               - slug: a1-3-2-1
                 kind: action
@@ -497,7 +564,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 15
-            roadmap: roadmap-2027
+            roadmap: pitch-and-demos
             children:
               - slug: a1-3-3-1
                 kind: action
@@ -569,7 +636,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q2
             effortDays: 8
-            roadmap: roadmap-2027
+            roadmap: web
             children:
               - slug: a2-1-2-1
                 kind: action
@@ -630,7 +697,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q3
             effortDays: 14
-            roadmap: roadmap-2027
+            roadmap: web
             children:
               - slug: a2-1-3-1
                 kind: action
@@ -678,7 +745,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 26
-            roadmap: roadmap-2027
+            roadmap: web
             children:
               - slug: a2-1-4-1
                 kind: action
@@ -735,7 +802,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q1
             effortDays: 5
-            roadmap: roadmap-2027
+            roadmap: unity
             children:
               - slug: a2-2-1-1
                 kind: action
@@ -770,7 +837,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q2
             effortDays: 10
-            roadmap: roadmap-2027
+            roadmap: unity
             children:
               - slug: a2-2-2-1
                 kind: action
@@ -820,7 +887,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q3
             effortDays: 10
-            roadmap: roadmap-2027
+            roadmap: unity
             children:
               - slug: a2-2-3-1
                 kind: action
@@ -870,7 +937,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q3
             effortDays: 12
-            roadmap: roadmap-2027
+            roadmap: unity
             children:
               - slug: a2-2-4-1
                 kind: action
@@ -916,7 +983,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 12
-            roadmap: roadmap-2027
+            roadmap: unity
             children:
               - slug: a2-2-5-1
                 kind: action
@@ -1196,6 +1263,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q2
             effortDays: 8
+            roadmap: process
             children:
               - slug: a2-4-2-1
                 kind: action
@@ -1230,7 +1298,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 15
-            roadmap: roadmap-2027
+            roadmap: process
             children:
               - slug: a2-4-3-1
                 kind: action
@@ -1300,6 +1368,7 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q2
+            roadmap: process
             children:
               - slug: a3-1-1-1
                 kind: action
@@ -1360,7 +1429,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q3
             effortDays: 10
-            roadmap: roadmap-2027
+            roadmap: process
             children:
               - slug: a3-1-2-1
                 kind: action
@@ -1372,7 +1441,7 @@ goals:
                 targetQuarter: Q2
               - slug: a3-1-2-2
                 kind: action
-                type: spike
+                type: prototype
                 title: Pilot the scorecard on a first live project
                 criteria: One completed scorecard
                 owners:
@@ -1380,7 +1449,7 @@ goals:
                 targetQuarter: Q3
               - slug: a3-1-2-3
                 kind: action
-                type: spike
+                type: prototype
                 title: Pilot the scorecard on a second live project
                 criteria: Second completed scorecard
                 owners:
@@ -1436,7 +1505,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q1
             effortDays: 6
-            roadmap: roadmap-2027
+            roadmap: web
             children:
               - slug: a3-2-1-1
                 kind: action
@@ -1488,6 +1557,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q3
             effortDays: 12
+            roadmap: web
             children:
               - slug: a3-2-3-1
                 kind: action
@@ -1514,10 +1584,11 @@ goals:
               - unassigned@company.com
             targetQuarter: Q3
             effortDays: 8
+            roadmap: unreal-framework
             children:
               - slug: a3-2-4-1
                 kind: action
-                type: spike
+                type: prototype
                 title: Prototype Unreal keyboard and gamepad navigation using CommonUI
                 criteria: Working prototype
                 owners:
@@ -1597,6 +1668,7 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q2
+            roadmap: process
             children:
               - slug: a4-1-1-1
                 kind: action
@@ -1622,6 +1694,7 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q2
+            roadmap: process
             children:
               - slug: a4-1-2-1
                 kind: action
@@ -1782,7 +1855,7 @@ goals:
                 targetQuarter: Q2
               - slug: a4-2-2-4
                 kind: action
-                type: spike
+                type: prototype
                 title: Pilot the scoping template and brief on three new briefs
                 criteria: Pilot feedback
                 owners:
@@ -1909,7 +1982,7 @@ goals:
                 targetQuarter: Q2
               - slug: a4-3-2-3
                 kind: action
-                type: spike
+                type: prototype
                 title: Pilot the asset spec on one real-time project
                 criteria: Pilot project and feedback
                 owners:
@@ -2059,6 +2132,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q2
             effortDays: 6
+            roadmap: upskilling
             children:
               - slug: a5-1-3-1
                 kind: action
@@ -2076,6 +2150,7 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q3
+            roadmap: upskilling
             children:
               - slug: a5-1-4-1
                 kind: action
@@ -2118,6 +2193,7 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q1
+            roadmap: upskilling
             children:
               - slug: a5-2-1-1
                 kind: action
@@ -2143,6 +2219,7 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q4
+            roadmap: upskilling
             children:
               - slug: a5-2-2-1
                 kind: action
@@ -2279,7 +2356,7 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q3
-            roadmap: roadmap-2027
+            roadmap: upskilling
             children:
               - slug: a6-1-2-1
                 kind: action
@@ -2322,7 +2399,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 6
-            roadmap: roadmap-2027
+            roadmap: upskilling
             children:
               - slug: a6-1-3-1
                 kind: action
@@ -2356,6 +2433,7 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q4
+            roadmap: upskilling
             children:
               - slug: a6-1-4-1
                 kind: action
@@ -2407,7 +2485,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 12
-            roadmap: roadmap-2027
+            roadmap: pitch-and-demos
             children:
               - slug: a6-2-1-1
                 kind: action
@@ -2427,7 +2505,7 @@ goals:
                 targetQuarter: Q2
               - slug: a6-2-1-3
                 kind: action
-                type: spike
+                type: prototype
                 title: Run a rapid prototype sprint on a live pursuit or discovery phase
                 criteria: Prototype shown to the client or team
                 owners:
@@ -2507,7 +2585,7 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q1
-            roadmap: roadmap-2027
+            roadmap: process
             children:
               - slug: a6-3-1-1
                 kind: action
@@ -2552,7 +2630,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 10
-            roadmap: roadmap-2027
+            roadmap: process
             children:
               - slug: a6-3-2-1
                 kind: action
@@ -2582,7 +2660,7 @@ goals:
                 targetQuarter: Q2
               - slug: a6-3-2-4
                 kind: action
-                type: spike
+                type: prototype
                 title: Pilot the review rules on two live projects and adjust
                 criteria: Pilot feedback
                 owners:
@@ -2638,7 +2716,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 10
-            roadmap: roadmap-2027
+            roadmap: process
             children:
               - slug: a6-3-4-1
                 kind: action
@@ -2739,7 +2817,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 15
-            roadmap: roadmap-2027
+            roadmap: process
             children:
               - slug: a6-4-2-1
                 kind: action
@@ -2867,6 +2945,7 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q4
+            roadmap: ux-research-and-workshopping
           - slug: ux-k1-1-2
             kind: key_result
             type: project
@@ -2876,6 +2955,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q3
             effortDays: 8
+            roadmap: ux-research-and-workshopping
       - slug: ux-o1-2
         kind: objective
         title: Measure what users actually do
@@ -2891,6 +2971,7 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q3
+            roadmap: ux-research-and-workshopping
           - slug: ux-k1-2-2
             kind: key_result
             type: quick_wins
@@ -2899,6 +2980,7 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q4
+            roadmap: ux-research-and-workshopping
   - slug: ux-p2
     kind: pillar
     discipline: ux
@@ -2931,6 +3013,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q3
             effortDays: 10
+            roadmap: web
             related:
               - k2-1-3
           - slug: ux-k2-1-2
@@ -2944,6 +3027,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 15
+            roadmap: web
             related:
               - k2-1-4
       - slug: ux-o2-2
@@ -2964,6 +3048,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 12
+            roadmap: ux-craft-and-systems
             related:
               - k2-3-2
           - slug: ux-k2-2-2
@@ -2974,6 +3059,7 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q3
+            roadmap: ux-craft-and-systems
             related:
               - k1-3-1
   - slug: ux-p3
@@ -3005,6 +3091,7 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q2
+            roadmap: ux-accessibility
             related:
               - k3-2-3
           - slug: ux-k3-1-2
@@ -3015,6 +3102,7 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q2
+            roadmap: ux-accessibility
             related:
               - k3-2-2
       - slug: ux-o3-2
@@ -3033,6 +3121,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 6
+            roadmap: ux-accessibility
             related:
               - k3-2-5
           - slug: ux-k3-2-2
@@ -3043,6 +3132,7 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q4
+            roadmap: ux-accessibility
             related:
               - k3-1-3
   - slug: ux-p4
@@ -3074,6 +3164,7 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q2
+            roadmap: ux-process
             related:
               - k4-2-3
           - slug: ux-k4-1-2
@@ -3084,6 +3175,7 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q4
+            roadmap: ux-process
       - slug: ux-o4-2
         kind: objective
         title: UX stays through delivery
@@ -3099,6 +3191,7 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q2
+            roadmap: ux-process
             related:
               - k4-1-2
           - slug: ux-k4-2-2
@@ -3109,6 +3202,7 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q2
+            roadmap: ux-research-and-workshopping
             related:
               - k4-1-1
   - slug: ux-p5
@@ -3138,6 +3232,7 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q4
+            roadmap: ux-craft-and-systems
             related:
               - k5-1-1
           - slug: ux-k5-1-2
@@ -3148,6 +3243,7 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q3
+            roadmap: ux-craft-and-systems
       - slug: ux-o5-2
         kind: objective
         title: Critique and sharing
@@ -3163,6 +3259,7 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q4
+            roadmap: ux-craft-and-systems
           - slug: ux-k5-2-2
             kind: key_result
             type: practice
@@ -3171,6 +3268,7 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q4
+            roadmap: ux-craft-and-systems
             related:
               - k1-1-1
   - slug: ux-p6
@@ -3203,6 +3301,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q3
             effortDays: 8
+            roadmap: ux-research-and-workshopping
             related:
               - k6-2-2
           - slug: ux-k6-1-2
@@ -3213,6 +3312,7 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q1
+            roadmap: ux-process
             related:
               - k6-3-1
       - slug: ux-o6-2
@@ -3231,6 +3331,7 @@ goals:
               - unassigned@company.com
             targetQuarter: Q4
             effortDays: 10
+            roadmap: ux-research-and-workshopping
             related:
               - k6-2-1
           - slug: ux-k6-2-2
@@ -3241,5 +3342,6 @@ goals:
             owners:
               - unassigned@company.com
             targetQuarter: Q2
+            roadmap: ux-process
             related:
               - k6-1-1

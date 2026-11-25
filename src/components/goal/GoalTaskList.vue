@@ -2,9 +2,20 @@
   <section aria-labelledby="tasks-heading">
     <h2 id="tasks-heading" class="section-title">
       Tasks
-      <span class="code">{{ doneCount }}/{{ tasks.length }}</span>
+      <span v-if="tasks.length" class="code">{{ doneCount }}/{{ tasks.length }}</span>
+      <button
+        type="button"
+        class="edit-trigger ms-auto"
+        aria-label="Edit tasks"
+        @click="emit('edit')"
+      >
+        <AppIcon name="pencil" :size="14" />
+      </button>
     </h2>
-    <ul class="border-rule border-t">
+    <p v-if="!tasks.length" class="muted">
+      No tasks yet. Break the action into steps to tick off; its progress is the share done.
+    </p>
+    <ul v-else class="border-rule border-t">
       <li v-for="(task, i) in tasks" :key="i" class="border-rule border-b">
         <label
           class="hover:bg-ink/[0.03] flex cursor-pointer items-start gap-3 px-1 py-2.5 text-sm"
@@ -29,11 +40,13 @@
 
 <script setup lang="ts">
   import { computed, ref } from 'vue';
+  import AppIcon from '@/components/AppIcon.vue';
   import { saveTasks } from '@/services/goals.service';
   import type { Goal } from '@/types/goal';
   import { errorMessage } from '@/utils/errors';
 
   const props = defineProps<{ goal: Goal }>();
+  const emit = defineEmits<{ edit: [] }>();
 
   const tasks = computed(() => props.goal.tasks);
   const doneCount = computed(() => tasks.value.filter((t) => t.done).length);

@@ -35,7 +35,7 @@ service cloud.firestore {
     function immutableKeys() { return ['slug','cycle','kind']; }
     function goalKeys() {
       return immutableKeys()
-        .concat(['discipline','type','order','parentId','ancestorIds','title','description','criteria','ownerIds','contributorIds','teams','targetQuarter','effortDays','tags','links','cadence','metric','tasks','roadmapId','relatedIds'])
+        .concat(['discipline','type','order','parentId','ancestorIds','title','description','criteria','ownerIds','contributorIds','teams','due','effortDays','tags','links','cadence','metric','tasks','roadmapId','relatedIds'])
         .concat(serverKeys());
     }
     function updateKeys() {
@@ -62,7 +62,7 @@ service cloud.firestore {
     function validGoal(d) {
       return d.keys().hasAll(goalKeys()) && d.keys().hasOnly(goalKeys())
         && d.slug is string && d.slug.size() > 0
-        && d.cycle is string && d.cycle.size() > 0
+        && validYear(d.cycle)
         && d.title is string && d.title.size() > 0 && d.title.size() <= 200
         && d.description is string && d.description.size() <= 5000
         && d.criteria is string && d.criteria.size() <= 1000
@@ -79,7 +79,7 @@ service cloud.firestore {
         && ownersOk(d.ownerIds)
         && d.contributorIds is list
         && teamsOk(d.teams) && d.teams.size() >= 1
-        && (d.targetQuarter == null || d.targetQuarter in ['Q1','Q2','Q3','Q4','next'])
+        && (d.due == null || validDue(d.due))
         && d.tags is list
         && d.links is list && d.links.size() <= 20
         && d.cadence in ['weekly','fortnightly','monthly','quarterly','due','none']
@@ -89,11 +89,21 @@ service cloud.firestore {
           || (d.roadmapId is string && exists(/databases/$(db)/documents/roadmaps/$(d.roadmapId))));
     }
 
+    // YEAR-1: a strategy year, e.g. '2027'.
+    function validYear(y) {
+      return y is string && y.matches('^[0-9]{4}$');
+    }
+    // YEAR-2: due in any year: a year '2028', a quarter '2027-Q3' or a day '2027-05-14'.
+    function validDue(due) {
+      return due is string
+        && due.matches('^[0-9]{4}(-Q[1-4]|-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01]))?$');
+    }
+
     // Classifications per level (LEVELS[].types): key results are a project or quick wins.
     // Mirrors LEVELS[].types and typeRequired: key results must be typed; actions may be.
     function typeOk(kind, type) {
       return kind == 'key_result' ? type in ['project','quick_wins','research','measure','practice']
-        : kind == 'action' ? (type == null || type in ['quick_win','strategic','deliverable','decision','spike','session'])
+        : kind == 'action' ? (type == null || type in ['quick_win','strategic','deliverable','decision','prototype','session'])
         : type == null;
     }
 
@@ -126,7 +136,7 @@ service cloud.firestore {
     function validRoadmap(d) {
       return d.keys().hasAll(roadmapKeys()) && d.keys().hasOnly(roadmapKeys())
         && d.slug is string && d.slug.size() > 0
-        && d.cycle is string && d.cycle.size() > 0
+        && validYear(d.cycle)
         && d.discipline is string && exists(/databases/$(db)/documents/disciplines/$(d.discipline))
         && d.title is string && d.title.size() > 0 && d.title.size() <= 200
         && d.description is string && d.description.size() <= 5000
@@ -227,7 +237,8 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Roadmaps: the team's own plans, outside the goal tree; strategy items join one through roadmapId.
+    // Roadmaps: the team's own plans, outside the goal tree and across years (cycle is the year
+    // it started); strategy items from any year join one through roadmapId.
     match /roadmaps/{roadmapId} {
       allow read: if member();
       allow create: if member() && validRoadmap(request.resource.data);

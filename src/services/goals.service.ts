@@ -3,6 +3,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDoc,
   onSnapshot,
   query,
   serverTimestamp,
@@ -16,14 +17,17 @@ import type { Goal, GoalEditable, GoalKind, GoalTask } from '@/types/goal';
 
 const goals = collection(db, 'goals');
 
-/** Listens to a whole cycle with one query (NFR-2); the tree is built client-side. */
-export function listenCycle(
-  cycle: string,
+/**
+ * Listens to a few whole years with one query (NFR-2, YEAR-3): the year being viewed and its
+ * neighbours. Trees are built client-side.
+ */
+export function listenYears(
+  years: string[],
   onData: (goals: Goal[]) => void,
   onError: (error: Error) => void,
 ): Unsubscribe {
   return onSnapshot(
-    query(goals, where('cycle', '==', cycle)),
+    query(goals, where('cycle', 'in', years)),
     (snap) => onData(snap.docs.map((d) => ({ ...(d.data() as Omit<Goal, 'id'>), id: d.id }))),
     onError,
   );
@@ -65,8 +69,14 @@ export async function createGoal(
   return ref.id;
 }
 
-/** Saves edits to a goal's editable fields (never status or other server fields). */
-export function updateGoal(id: string, fields: GoalEditable): Promise<void> {
+/** The year a goal belongs to, for opening one outside the loaded years; null if it's gone. */
+export async function goalYear(id: string): Promise<string | null> {
+  const snap = await getDoc(doc(goals, id));
+  return snap.exists() ? (snap.get('cycle') as string) : null;
+}
+
+/** Saves edits to some or all of a goal's editable fields (never status or other server fields). */
+export function updateGoal(id: string, fields: Partial<GoalEditable>): Promise<void> {
   return updateDoc(doc(goals, id), { ...fields });
 }
 

@@ -22,9 +22,11 @@ const goals = (await db.collection('goals').where('cycle', '==', cycle).get()).d
   ...(d.data() as Omit<Goal, 'id'>),
   id: d.id,
 }));
-const roadmaps = (await db.collection('roadmaps').where('cycle', '==', cycle).get()).docs.map(
-  (d) => ({ ...(d.data() as Omit<Roadmap, 'id'>), id: d.id }),
-);
+// Roadmaps span years: those started this year, plus any this year's items sit on.
+const onRoadmaps = new Set(goals.map((g) => g.roadmapId).filter(Boolean));
+const roadmaps = (await db.collection('roadmaps').get()).docs
+  .map((d) => ({ ...(d.data() as Omit<Roadmap, 'id'>), id: d.id }))
+  .filter((r) => r.cycle === cycle || onRoadmaps.has(r.id));
 const emailByUid = new Map(
   (await db.collection('users').get()).docs.map((d) => [d.id, d.get('email') as string]),
 );
@@ -55,7 +57,7 @@ function toSeed(g: Goal): Record<string, unknown> {
     owners: g.ownerIds.map(email),
     ...(g.contributorIds.length && { contributors: g.contributorIds.map(email) }),
     teams: g.teams,
-    ...(g.targetQuarter && { targetQuarter: g.targetQuarter }),
+    ...(g.due && { due: g.due }),
     ...(g.effortDays !== null && { effortDays: g.effortDays }),
     ...(g.tags.length && { tags: g.tags }),
     ...(g.cadence !== defaultCadence(g.kind, g.type) && { cadence: g.cadence }),

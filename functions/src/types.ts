@@ -17,15 +17,18 @@ export type GoalType =
   | 'strategic'
   | 'deliverable'
   | 'decision'
-  | 'spike'
+  | 'prototype'
   | 'session';
 /** Keep in sync with TEAMS in src/utils/hierarchy.ts and teamsOk() in firestore.rules. */
 export type Team = 'dev' | 'ux' | 'ui' | 'vis' | 'pm' | 'am' | 'motion';
 export type Status = 'on_track' | 'at_risk' | 'off_track' | 'done' | 'paused' | 'cancelled';
-/** 'due' = one update by the end of the target quarter; 'none' = rolls up, no updates of its own. */
+/** 'due' = one update by its due date; 'none' = rolls up, no updates of its own. */
 export type Cadence = 'weekly' | 'fortnightly' | 'monthly' | 'quarterly' | 'due' | 'none';
-/** A quarter of the cycle, or 'next': the following year (shown as e.g. 2028). */
-export type Quarter = 'Q1' | 'Q2' | 'Q3' | 'Q4' | 'next';
+/**
+ * When an item is due, in any year (YEAR-2): a year '2028', a quarter '2027-Q3' or a day
+ * '2027-05-14'. Parsed by src/utils/due.ts in the app and cadence.ts in Functions.
+ */
+export type Due = string;
 
 export interface Metric {
   unit: string; // '%', 'ms', 'count', 'score'
@@ -51,7 +54,7 @@ export interface GoalLink {
 export interface Goal {
   id: string;
   slug: string; // stable key for seeding/export
-  cycle: string; // '2027'
+  cycle: string; // the year whose strategy it belongs to, e.g. '2027'
   kind: GoalKind;
   /** disciplines/{id}. Stored on pillars only; the app fills it in below from the pillar. */
   discipline: string | null;
@@ -67,14 +70,14 @@ export interface Goal {
   ownerIds: string[]; // 1–5
   contributorIds: string[];
   teams: Team[]; // at least one
-  targetQuarter: Quarter | null;
+  due: Due | null; // any year, not only its own
   effortDays: number | null; // rough total effort, for projects
   tags: string[];
   links: GoalLink[];
   cadence: Cadence;
   metric: Metric | null; // optional on key results
   tasks: GoalTask[]; // checklist on actions, ≤ 30
-  roadmapId: string | null; // the one roadmap it sits on; its column is targetQuarter
+  roadmapId: string | null; // the one roadmap it sits on; its column comes from due
   relatedIds: string[]; // up to 20 related items in any discipline; shown on both sides
   // ── server-written only ──
   status: Status; // set by updates after create
@@ -97,7 +100,7 @@ export type GoalEditable = Pick<
   | 'ownerIds'
   | 'contributorIds'
   | 'teams'
-  | 'targetQuarter'
+  | 'due'
   | 'effortDays'
   | 'tags'
   | 'links'
@@ -145,11 +148,11 @@ export interface Discipline {
   order: number; // position in the switcher
 }
 
-/** roadmaps/{id}: a team's own roadmap. Strategy items join it through roadmapId and line up by their due quarter. */
+/** roadmaps/{id}: a team's own roadmap, across years. Strategy items join it through roadmapId and line up by their due date. */
 export interface Roadmap {
   id: string;
   slug: string;
-  cycle: string;
+  cycle: string; // the year it was started; it shows items from any year
   discipline: string; // disciplines/{id} it belongs to; items from any discipline can join
   title: string;
   description: string;

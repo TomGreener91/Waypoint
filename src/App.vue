@@ -25,6 +25,9 @@
               Waypoint
             </span>
           </RouterLink>
+          <div v-if="status === 'signedIn'" class="flex items-center">
+            <YearSwitcher />
+          </div>
           <!-- Inside a discipline: jump to another one, and its own tabs. -->
           <template v-if="inDiscipline">
             <div class="hidden items-center md:flex">
@@ -35,7 +38,7 @@
             >
               <li v-for="item in nav" :key="item.name" class="flex">
                 <RouterLink
-                  :to="{ name: item.name, params: { discipline: selected } }"
+                  :to="{ name: item.name, params: { year: cycle, discipline: selected } }"
                   class="nav-link"
                   :class="{ 'is-active': $route.name === item.name }"
                 >
@@ -91,10 +94,13 @@
   import AppLogo from '@/components/AppLogo.vue';
   import DisciplineSwitcher from '@/components/DisciplineSwitcher.vue';
   import UserAvatar from '@/components/UserAvatar.vue';
+  import YearSwitcher from '@/components/YearSwitcher.vue';
   import { useSession } from '@/composables/useSession';
   import { useDisciplinesStore } from '@/stores/disciplines.store';
+  import { useGoalsStore } from '@/stores/goals.store';
 
   const { status, profile, signOut } = useSession();
+  const { cycle } = storeToRefs(useGoalsStore());
 
   const route = useRoute();
   const { selected, current } = storeToRefs(useDisciplinesStore());

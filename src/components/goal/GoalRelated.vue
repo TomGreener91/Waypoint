@@ -1,18 +1,15 @@
 <template>
-  <section :aria-labelledby="embedded ? undefined : 'related-heading'">
-    <h2 v-if="!embedded" id="related-heading" class="section-title">
+  <section aria-labelledby="related-heading">
+    <h2 id="related-heading" class="section-title">
       Related <span v-if="items.length" class="code">{{ items.length }}</span>
     </h2>
-    <p v-else class="field-hint mb-3">
-      Links save as you add or remove them, separately from Save changes.
-    </p>
     <p v-if="!items.length" class="text-ink-2 mb-3 text-sm">
-      Nothing linked yet. Link work in any discipline that this depends on or affects, e.g. the Vis
-      items behind an Unreal framework release.
+      Nothing linked yet. Link work in any discipline or year that this depends on, affects or
+      continues, e.g. the Vis items behind an Unreal framework release, or last year's pillar.
     </p>
     <ul v-else class="border-rule mb-3 border-t">
       <li v-for="r in items" :key="r.id" class="border-rule flex items-center gap-3 border-b py-2">
-        <span class="code w-24 shrink-0 text-xs">{{ prefixed(r) }}</span>
+        <span class="code w-28 shrink-0 text-xs">{{ label(r) }}</span>
         <RouterLink
           :to="{ name: 'goal', params: { id: r.id } }"
           class="text-ink min-w-0 flex-1 truncate hover:underline"
@@ -43,11 +40,14 @@
         class="field-input"
         type="search"
         autocomplete="off"
-        placeholder="Link a related item: search by title or number, e.g. VIS 2.1"
+        :placeholder="`Link a related item: search by title or number, e.g. 1.1, VIS 2.1 or ${Number(goal.cycle) + 1} DEV 1`"
         :disabled="busy || items.length >= MAX"
         @keydown.enter.prevent="matches[0] && link(matches[0])"
       />
-      <ul v-if="matches.length" class="border-rule bg-sheet mt-1 rounded-[5px] border">
+      <ul
+        v-if="matches.length"
+        class="border-rule bg-sheet mt-1 max-h-72 overflow-y-auto rounded-[5px] border"
+      >
         <li v-for="m in matches" :key="m.id">
           <button
             type="button"
@@ -55,7 +55,7 @@
             :disabled="busy"
             @click="link(m)"
           >
-            <span class="code w-24 shrink-0 text-xs">{{ prefixed(m) }}</span>
+            <span class="code w-28 shrink-0 text-xs">{{ m.cycle }} {{ prefixed(m) }}</span>
             <span class="text-ink min-w-0 flex-1 truncate">{{ m.title }}</span>
             <span class="tag">{{ KIND_LABELS[m.kind] }}</span>
           </button>
@@ -80,19 +80,22 @@
   import { errorMessage } from '@/utils/errors';
   import { KIND_LABELS } from '@/utils/hierarchy';
 
-  const props = defineProps<{
-    goal: Goal;
-    /** Inside the edit form: its section supplies the heading. */
-    embedded?: boolean;
-  }>();
+  const props = defineProps<{ goal: Goal }>();
 
   // Matches firestore.rules (relatedIds ≤ 20).
   const MAX = 20;
-  const { goals, byId, related } = storeToRefs(useGoalsStore());
+  // The goal's own year and its neighbours are loaded, so links can cross years (YEAR-3).
+  const { all, byId, related } = storeToRefs(useGoalsStore());
   const { prefixed } = useDisciplinesStore();
 
-  // "DEV 2.3" before "DEV 2.10", disciplines together.
+  /** "VIS 2.1", or "2028 DEV 1.2" for an item in another year. */
+  const label = (g: Goal) =>
+    [g.cycle !== props.goal.cycle && g.cycle, prefixed(g)].filter(Boolean).join(' ');
+
+  // Its own year first, then by year; "DEV 2.3" before "DEV 2.10", disciplines together.
   const byNumber = (a: Goal, b: Goal) =>
+    Number(a.cycle !== props.goal.cycle) - Number(b.cycle !== props.goal.cycle) ||
+    a.cycle.localeCompare(b.cycle) ||
     prefixed(a).localeCompare(prefixed(b), undefined, { numeric: true });
 
   const items = computed(() =>
@@ -103,20 +106,24 @@
   );
 
   const query = ref('');
-  /** Up to 8 candidates by title or number ("VIS 2.1"), excluding itself and existing links. */
+  /** Up to 12 candidates matching all search tokens across year, discipline, number and title. */
   const matches = computed(() => {
-    const q = query.value.trim().toLowerCase();
-    if (!q) return [];
+    const tokens = query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (!tokens.length) return [];
     const taken = new Set([props.goal.id, ...items.value.map((g) => g.id)]);
-    return goals.value
-      .filter(
-        (g) =>
-          !taken.has(g.id) &&
-          g.status !== 'cancelled' &&
-          (g.title.toLowerCase().includes(q) || prefixed(g).toLowerCase().startsWith(q)),
-      )
+    return all.value
+      .filter((g) => {
+        if (taken.has(g.id) || g.status === 'cancelled') return false;
+        const disc = prefixed(g).toLowerCase();
+        const code = g.code.toLowerCase();
+        const title = g.title.toLowerCase();
+        return tokens.every(
+          (t) =>
+            g.cycle.startsWith(t) || code.startsWith(t) || disc.startsWith(t) || title.includes(t),
+        );
+      })
       .sort((a, b) => byNumber(a, b))
-      .slice(0, 8);
+      .slice(0, 12);
   });
 
   const busy = ref(false);

@@ -2,10 +2,12 @@
   <section class="page">
     <header class="page-head">
       <div>
-        <h1>Roadmaps</h1>
+        <h1>
+          Roadmaps <span class="text-ink-2 font-normal">{{ cycle }}</span>
+        </h1>
         <p class="page-lede">
-          Where the work is heading, quarter by quarter. Put an item on a roadmap from its edit
-          form; its Due quarter decides the column, so progress on the tree moves the route along.
+          Where the work is heading, quarter by quarter. Put an item on a roadmap from its page; its
+          due date decides the column and expands the roadmap's span across years when needed.
         </p>
       </div>
       <RouterLink class="btn-action" :to="{ name: 'roadmap-new' }">
@@ -26,7 +28,7 @@
           <li v-for="r in roadmaps" :key="r.id">
             <a :href="`#${r.id}`" class="btn-quiet">
               {{ r.title }}
-              <span class="code text-xs">{{ itemsOf(r.id).length }}</span>
+              <span class="code text-xs">{{ yearItemsOf(r.id).length }}</span>
             </a>
           </li>
         </ul>
@@ -47,10 +49,27 @@
                 {{ r.description }}
               </p>
               <p class="text-ink-2 mt-2 font-mono text-xs">
-                Owned by
+                {{ spanLabel(r) }} · Owned by
                 {{ r.ownerIds.map((id) => usersById.get(id)?.name ?? 'Unknown').join(', ') }} ·
-                {{ itemsOf(r.id).length }} item{{ itemsOf(r.id).length === 1 ? '' : 's' }}
+                {{ yearItemsOf(r.id).length }} item{{
+                  yearItemsOf(r.id).length === 1 ? '' : 's'
+                }}
+                in {{ cycle }}
               </p>
+              <div v-if="otherYearCounts(r.id).length" class="mt-2 flex flex-wrap gap-2">
+                <RouterLink
+                  v-for="oy in otherYearCounts(r.id)"
+                  :key="oy.year"
+                  :to="{
+                    name: 'roadmaps',
+                    params: { year: oy.year, discipline: current?.id ?? r.discipline },
+                    hash: `#${r.id}`,
+                  }"
+                  class="tag hover:underline"
+                >
+                  {{ oy.year }}: {{ oy.count }} item{{ oy.count === 1 ? '' : 's' }}
+                </RouterLink>
+              </div>
             </div>
             <RouterLink class="btn-quiet" :to="{ name: 'roadmap-edit', params: { id: r.id } }">
               <AppIcon name="pencil" /> Edit<span class="sr-only"> {{ r.title }}</span>
@@ -58,13 +77,13 @@
           </div>
 
           <p v-if="!itemsOf(r.id).length" class="empty-state mt-6">
-            Nothing on this roadmap yet. Edit a strategy item and choose this roadmap.
+            Nothing on this roadmap yet. Open a strategy item and choose this roadmap.
           </p>
           <ol v-else class="route mt-8">
             <li v-for="col in columnsOf(r.id)" :key="col.key" class="route-stage">
               <span
                 class="route-node"
-                :class="col.key === 'next' || col.key === 'none' ? 'border-dashed' : ''"
+                :class="col.dashed ? 'border-dashed' : ''"
                 aria-hidden="true"
               ></span>
               <h3 class="font-display text-lg leading-tight">
@@ -76,9 +95,7 @@
                     :to="{ name: 'goal', params: { id: g.id } }"
                     class="group flex items-baseline gap-2"
                   >
-                    <span v-if="g.code" class="code shrink-0 text-xs">{{
-                      disciplinesStore.prefixed(g)
-                    }}</span>
+                    <span v-if="g.code" class="code shrink-0 text-xs">{{ codeOf(g) }}</span>
                     <span class="text-ink min-w-0 flex-1 group-hover:underline">{{ g.title }}</span>
                   </RouterLink>
                   <span class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -86,14 +103,26 @@
                     <span class="code text-xs">{{
                       g.progress === null ? '–' : `${Math.round(g.progress)}%`
                     }}</span>
-                    <span v-if="g.type" class="tag" :title="TYPE[g.type].hint">{{
-                      TYPE_LABELS[g.type]
-                    }}</span>
+                    <span class="tag inline-flex items-center gap-1" :title="KIND_LABELS[g.kind]">
+                      <AppIcon :name="LEVEL[g.kind].icon" :size="12" />
+                      <span class="sr-only">{{ KIND_LABELS[g.kind] }}</span>
+                    </span>
+                    <span
+                      v-if="g.type"
+                      class="tag inline-flex items-center gap-1"
+                      :title="`${TYPE_LABELS[g.type]} — ${TYPE[g.type].hint}`"
+                    >
+                      <AppIcon :name="TYPE[g.type].icon" :size="12" />
+                      <span class="sr-only">{{ TYPE_LABELS[g.type] }}</span>
+                    </span>
+                    <span v-if="col.showDue" class="text-ink-2 font-mono text-xs">
+                      {{ dueLabel(g.due, cycle) }}
+                    </span>
                   </span>
                   <div v-if="related.get(g.id)?.length" class="mt-1.5 flex items-start gap-1.5">
                     <AppIcon name="link" :size="12" class="text-ink-2 mt-1 shrink-0" />
                     <span class="sr-only">Related:</span>
-                    <RelatedItems :goal-id="g.id" :due="g.targetQuarter" compact />
+                    <RelatedItems :goal-id="g.id" :due="g.due" compact />
                   </div>
                 </li>
               </ul>
@@ -116,41 +145,129 @@
   import { useGoalsStore } from '@/stores/goals.store';
   import { useRoadmapsStore } from '@/stores/roadmaps.store';
   import { useUsersStore } from '@/stores/users.store';
-  import type { Goal } from '@/types/goal';
-  import { compareGoals, QUARTERS, quarterLabel, TYPE, TYPE_LABELS } from '@/utils/hierarchy';
+  import type { Goal, Roadmap } from '@/types/goal';
+  import { compareDue, dueBucket, dueLabel, parseDue } from '@/utils/due';
+  import { compareGoals, KIND_LABELS, LEVEL, TYPE, TYPE_LABELS } from '@/utils/hierarchy';
 
   const goalsStore = useGoalsStore();
-  const { goals, cycle, related } = storeToRefs(goalsStore);
+  const { all, cycle, related } = storeToRefs(goalsStore);
   const disciplinesStore = useDisciplinesStore();
   const { current } = storeToRefs(disciplinesStore);
   const { sorted: allRoadmaps, loaded, error } = storeToRefs(useRoadmapsStore());
-  const roadmaps = computed(() =>
-    allRoadmaps.value.filter((r) => r.discipline === disciplinesStore.selected),
-  );
   const { byId: usersById } = storeToRefs(useUsersStore());
   onMounted(() => goalsStore.start());
 
-  // Items on each roadmap, in outline order; cancelled ones drop out.
+  // Items on each roadmap from the loaded years, by due date then outline order; cancelled
+  // ones drop out, and so does finished work due before the year being viewed.
   const byRoadmap = computed(() => {
     const out = new Map<string, Goal[]>();
-    for (const g of [...goals.value].sort(compareGoals)) {
+    const sorted = [...all.value].sort(
+      (a, b) => compareDue(a.due, b.due) || a.cycle.localeCompare(b.cycle) || compareGoals(a, b),
+    );
+    for (const g of sorted) {
       if (!g.roadmapId || g.status === 'cancelled') continue;
+      if (g.status === 'done' && dueBucket(g.due, cycle.value) === 'earlier') continue;
       out.set(g.roadmapId, [...(out.get(g.roadmapId) ?? []), g]);
     }
     return out;
   });
   const itemsOf = (id: string) => byRoadmap.value.get(id) ?? [];
 
-  /** One column per quarter plus next year; an "Undated" column only when something needs it. */
-  const columnsOf = (id: string) => {
+  /** Start/end quarter derived from items (min 1 year), falling back to the roadmap's cycle. */
+  const spanOf = (r: Roadmap) => {
+    const dated = itemsOf(r.id)
+      .map((g) => parseDue(g.due))
+      .filter((p): p is NonNullable<typeof p> => p !== null)
+      .map((p) => ({ year: p.year, q: p.quarter ?? 4, idx: p.year * 4 + (p.quarter ?? 4) - 1 }));
+    if (!dated.length) {
+      const y = Number(r.cycle);
+      return { startYear: y, startQ: 1, endYear: y, endQ: 4 };
+    }
+    const min = dated.reduce((a, b) => (a.idx <= b.idx ? a : b));
+    const max = dated.reduce((a, b) => (a.idx >= b.idx ? a : b));
+    if (min.year === max.year)
+      return { startYear: min.year, startQ: 1, endYear: min.year, endQ: 4 };
+    if (max.idx - min.idx + 1 < 4) {
+      const endIdx = min.idx + 3;
+      return {
+        startYear: min.year,
+        startQ: min.q,
+        endYear: Math.floor(endIdx / 4),
+        endQ: (endIdx % 4) + 1,
+      };
+    }
+    return { startYear: min.year, startQ: min.q, endYear: max.year, endQ: max.q };
+  };
+
+  const spanLabel = (r: Roadmap) => {
+    const s = spanOf(r);
+    return `Q${s.startQ} ${s.startYear} – Q${s.endQ} ${s.endYear}`;
+  };
+
+  const roadmaps = computed(() => {
+    const y = Number(cycle.value);
+    return allRoadmaps.value.filter((r) => {
+      if (r.discipline !== disciplinesStore.selected) return false;
+      const s = spanOf(r);
+      return y >= s.startYear && y <= s.endYear;
+    });
+  });
+
+  const yearItemsOf = (id: string) =>
+    itemsOf(id).filter((g) => {
+      const b = dueBucket(g.due, cycle.value);
+      return b !== 'earlier' && b !== 'later';
+    });
+
+  const otherYearCounts = (id: string) => {
+    const counts = new Map<string, number>();
+    for (const g of itemsOf(id)) {
+      const b = dueBucket(g.due, cycle.value);
+      if (b !== 'earlier' && b !== 'later') continue;
+      const y = String(parseDue(g.due)!.year);
+      counts.set(y, (counts.get(y) ?? 0) + 1);
+    }
+    return [...counts.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([year, count]) => ({ year, count }));
+  };
+
+  /** "2026 DEV 1.2" for items from another year's strategy (YEAR-3), else "DEV 1.2". */
+  const codeOf = (g: Goal) =>
+    [g.cycle !== cycle.value && g.cycle, disciplinesStore.prefixed(g)].filter(Boolean).join(' ');
+
+  interface Column {
+    key: string;
+    label: string;
+    goals: Goal[];
+    /** Dashed node: outside the year's quarters. */
+    dashed: boolean;
+    /** Show each item's due date (when the column alone doesn't say it). */
+    showDue: boolean;
+  }
+
+  /**
+   * The viewed year's four quarters plus undated items; items in other years are summarised as
+   * year count links above the route.
+   */
+  const columnsOf = (id: string): Column[] => {
     const items = itemsOf(id);
-    const cols = QUARTERS.map((q) => ({
+    const year = cycle.value;
+    const inBucket = (b: string) => items.filter((g) => dueBucket(g.due, year) === b);
+    const quarters = (['Q1', 'Q2', 'Q3', 'Q4'] as const).map((q) => ({
       key: q,
-      label: quarterLabel(q, cycle.value),
-      goals: items.filter((g) => g.targetQuarter === q),
+      label: `${q} ${year}`,
+      goals: inBucket(q),
+      dashed: false,
+      showDue: inBucket(q).some((g) => parseDue(g.due)?.precision !== 'quarter'),
     }));
-    const undated = items.filter((g) => !g.targetQuarter);
-    return undated.length ? [...cols, { key: 'none', label: 'Undated', goals: undated }] : cols;
+    const none = inBucket('none');
+    return [
+      ...quarters,
+      ...(none.length
+        ? [{ key: 'none', label: 'No due date', goals: none, dashed: true, showDue: false }]
+        : []),
+    ];
   };
 </script>
 

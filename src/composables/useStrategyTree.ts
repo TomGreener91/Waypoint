@@ -23,7 +23,7 @@ export function useStrategyTree() {
   // Only the discipline in the route (/d/:discipline).
   const scoped = computed(() => goals.value.filter((g) => disciplinesStore.shows(g)));
 
-  const filtering = useGoalFilters(scoped);
+  const filtering = useGoalFilters(scoped, cycle);
   const owners = computed(() =>
     filtering.ownerIds.value
       .map((id) => usersById.value.get(id))

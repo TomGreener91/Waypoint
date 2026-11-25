@@ -66,19 +66,22 @@
       </span>
       <span
         v-if="goal.type"
-        class="tag hidden lg:inline-flex"
+        class="tag hidden items-center gap-1 lg:inline-flex"
         aria-hidden="true"
         :title="TYPE[goal.type].hint"
       >
+        <AppIcon :name="TYPE[goal.type].icon" :size="11" />
         {{ TYPE_LABELS[goal.type]
         }}<span v-if="goal.effortDays !== null" class="normal-case">· {{ goal.effortDays }}d</span>
       </span>
       <span
         v-if="goal.tasks.length"
-        class="code hidden text-xs lg:inline"
+        class="code hover:text-ink hover:border-rule-strong hidden items-center gap-1 rounded-[3px] border border-transparent px-1 text-xs lg:inline-flex"
         aria-hidden="true"
-        :title="`${doneTasks} of ${goal.tasks.length} tasks done`"
-        >{{ doneTasks }}/{{ goal.tasks.length }}</span
+        :title="`${doneTasks} of ${goal.tasks.length} tasks done — click to show tasks`"
+        @click.stop="emit('tasks')"
+        @dblclick.stop
+        ><AppIcon :name="TASK_ICON" :size="12" />{{ doneTasks }}/{{ goal.tasks.length }}</span
       >
       <!-- Mouse shortcut to the toolbar's Related list (keyboard users reach it from there). -->
       <span
@@ -127,7 +130,15 @@
   import ProgressBar from '@/components/goal/ProgressBar.vue';
   import StatusChip from '@/components/goal/StatusChip.vue';
   import type { Goal, GoalKind, UserProfile } from '@/types/goal';
-  import { KIND_LABELS, LEVEL, sizeOf, STATUS_LABELS, TYPE, TYPE_LABELS } from '@/utils/hierarchy';
+  import {
+    KIND_LABELS,
+    LEVEL,
+    sizeOf,
+    STATUS_LABELS,
+    TASK_ICON,
+    TYPE,
+    TYPE_LABELS,
+  } from '@/utils/hierarchy';
 
   const props = defineProps<{
     goal: Goal;
@@ -147,7 +158,7 @@
     /** How many related items it has, in any discipline. */
     relatedCount?: number;
   }>();
-  const emit = defineEmits<{ select: []; toggle: []; open: []; related: [] }>();
+  const emit = defineEmits<{ select: []; toggle: []; open: []; related: []; tasks: [] }>();
 
   // Row rhythm by level: pillars open a new band, actions sit tight under their key result.
   const ROW: Record<GoalKind, string> = {

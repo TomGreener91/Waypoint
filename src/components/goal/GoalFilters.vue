@@ -57,13 +57,8 @@
   import type { UserProfile } from '@/types/goal';
   import { storeToRefs } from 'pinia';
   import { useGoalsStore } from '@/stores/goals.store';
-  import {
-    QUARTERS,
-    quarterLabel,
-    STATUS_LABELS,
-    TEAM_LABELS,
-    TYPE_LABELS,
-  } from '@/utils/hierarchy';
+  import { bucketLabel, DUE_BUCKETS } from '@/utils/due';
+  import { STATUS_LABELS, TEAM_LABELS, TYPE_LABELS } from '@/utils/hierarchy';
 
   const props = defineProps<{
     filters: Partial<Record<FilterKey, string>>;
@@ -91,10 +86,7 @@
       {
         key: 'quarter',
         label: 'Due',
-        options: QUARTERS.map((q) => ({
-          value: q,
-          label: q === 'next' ? quarterLabel(q, cycle.value) : q,
-        })),
+        options: DUE_BUCKETS.map((b) => ({ value: b, label: bucketLabel(b, cycle.value) })),
       },
       {
         key: 'owner',
