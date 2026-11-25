@@ -94,6 +94,7 @@ export function useGoalForm(kind: GoalKind, initial: GoalEditable) {
       if (!link.label.trim()) e[`link-label-${i}`] = 'Enter a label.';
       if (!isWebUrl(link.url.trim())) e[`link-url-${i}`] = 'Enter a full http(s) URL.';
     });
+    if (level.tasks && tasks.value.length === 0) e.tasks = 'Add at least one task.';
     if (tasks.value.length > 30) e.tasks = 'Add at most 30 tasks.';
     tasks.value.forEach((task, i) => {
       if (!task.title.trim()) e[`task-title-${i}`] = 'Enter the task.';

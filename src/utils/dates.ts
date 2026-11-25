@@ -29,11 +29,15 @@ export const within = (ts: Timestamp | null | undefined, hours: number): boolean
 /** Statuses that no longer expect updates. */
 const QUIET = new Set(['done', 'paused', 'cancelled']);
 
-/** Whole days an active goal's update is overdue (0 if not due yet or not expected). */
+/** Days after `nextUpdateDue` before an update is flagged as overdue. */
+export const UPDATE_GRACE_DAYS = 5;
+
+/** Whole days an active goal's update is overdue past the 5-day grace period (0 otherwise). */
 export function daysOverdue(goal: Goal): number {
   if (!goal.nextUpdateDue || QUIET.has(goal.status)) return 0;
   const late = Date.now() - goal.nextUpdateDue.toMillis();
-  return late > 0 ? Math.max(1, Math.floor(late / DAY_MS)) : 0;
+  if (late <= UPDATE_GRACE_DAYS * DAY_MS) return 0;
+  return Math.max(1, Math.floor(late / DAY_MS));
 }
 
 /** "Due 30 Oct 2026", "Overdue by 3 days", "Rolls up" or "No updates expected". */

@@ -21,7 +21,16 @@ export type GoalType =
   | 'session';
 /** Keep in sync with TEAMS in src/utils/hierarchy.ts and teamsOk() in firestore.rules. */
 export type Team = 'dev' | 'ux' | 'ui' | 'vis' | 'pm' | 'am' | 'motion';
-export type Status = 'on_track' | 'at_risk' | 'off_track' | 'done' | 'paused' | 'cancelled';
+export type Status =
+  | 'on_track'
+  | 'at_risk'
+  | 'off_track'
+  | 'blocked'
+  | 'done'
+  | 'paused'
+  | 'cancelled';
+
+export type StatusOverride = 'auto' | 'blocked' | 'paused' | 'cancelled';
 /** 'due' = one update by its due date; 'none' = rolls up, no updates of its own. */
 export type Cadence = 'weekly' | 'fortnightly' | 'monthly' | 'quarterly' | 'due' | 'none';
 /**
@@ -81,6 +90,7 @@ export interface Goal {
   relatedIds: string[]; // up to 20 related items in any discipline; shown on both sides
   // ── server-written only ──
   status: Status; // set by updates after create
+  statusOverride?: StatusOverride; // 'auto' or explicit override ('blocked' | 'paused' | 'cancelled')
   rolledUpStatus: Status;
   progress: number | null; // 0–100
   lastUpdateAt: Timestamp | null;

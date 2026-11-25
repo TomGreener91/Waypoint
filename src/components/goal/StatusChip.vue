@@ -14,7 +14,8 @@
 </template>
 
 <script setup lang="ts">
-  import AppIcon, { type IconName } from '@/components/AppIcon.vue';
+  import AppIcon from '@/components/AppIcon.vue';
+  import type { IconName } from '@/utils/icons';
   import type { Status } from '@/types/goal';
   import { STATUS_LABELS } from '@/utils/hierarchy';
 
@@ -25,6 +26,7 @@
     on_track: { icon: 'circle-check', text: 'text-status-good' },
     at_risk: { icon: 'triangle-alert', text: 'text-status-warn' },
     off_track: { icon: 'circle-x', text: 'text-status-bad' },
+    blocked: { icon: 'octagon-alert', text: 'text-status-bad' },
     done: { icon: 'flag', text: 'text-status-done' },
     paused: { icon: 'circle-pause', text: 'text-status-idle' },
     cancelled: { icon: 'ban', text: 'text-status-idle' },

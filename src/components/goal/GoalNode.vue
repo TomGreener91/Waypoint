@@ -96,6 +96,14 @@
       <span v-if="goal.roadmapId" class="tag-route" aria-hidden="true">
         <AppIcon name="route" :size="11" /><span class="hidden sm:inline">Roadmap</span>
       </span>
+      <span
+        v-if="overdueDays > 0"
+        class="tag border-status-warn/40 text-status-warn hidden items-center gap-1 sm:inline-flex"
+        aria-hidden="true"
+        :title="`Update overdue by ${overdueDays} day${overdueDays === 1 ? '' : 's'}`"
+      >
+        <AppIcon name="clock" :size="11" />Update due
+      </span>
     </span>
 
     <!-- Fixed-width columns keep owners, status and progress lined up on every row. -->
@@ -130,6 +138,7 @@
   import ProgressBar from '@/components/goal/ProgressBar.vue';
   import StatusChip from '@/components/goal/StatusChip.vue';
   import type { Goal, GoalKind, UserProfile } from '@/types/goal';
+  import { daysOverdue } from '@/utils/dates';
   import {
     KIND_LABELS,
     LEVEL,
@@ -188,6 +197,7 @@
   });
 
   const doneTasks = computed(() => props.goal.tasks.filter((t) => t.done).length);
+  const overdueDays = computed(() => daysOverdue(props.goal));
 
   const MAX_AVATARS = 2;
   const shownOwners = computed(() =>
@@ -206,7 +216,7 @@
     const tasks = g.tasks.length ? `, ${doneTasks.value} of ${g.tasks.length} tasks done` : '';
     const names = props.owners.map((o) => o?.name ?? 'unknown').join(' and ');
     const owners = names ? `, ${props.owners.length > 1 ? 'owners' : 'owner'} ${names}` : '';
-    const context = `${props.disciplineShort ? `, ${props.disciplineShort}` : ''}${props.relatedCount ? `, ${props.relatedCount} related` : ''}${g.roadmapId ? ', on a roadmap' : ''}${props.dimmed ? ', shown for context' : ''}`;
+    const context = `${props.disciplineShort ? `, ${props.disciplineShort}` : ''}${props.relatedCount ? `, ${props.relatedCount} related` : ''}${g.roadmapId ? ', on a roadmap' : ''}${overdueDays.value ? `, update overdue by ${overdueDays.value} days` : ''}${props.dimmed ? ', shown for context' : ''}`;
     return `${KIND_LABELS[g.kind]} ${code}${g.title}${type}, ${STATUS_LABELS[g.rolledUpStatus]}${progress}${tasks}${owners}${context}`;
   });
 </script>

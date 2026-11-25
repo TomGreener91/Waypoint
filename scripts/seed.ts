@@ -175,6 +175,8 @@ function check(goal: SeedGoal, parent: SeedGoal | null, path: string): void {
   }
   if (goal.tasks?.length && !level.tasks)
     problems.push(`${at}: only ${LEVELS_WITH('tasks')} have tasks`);
+  if (level.tasks && !goal.tasks?.length)
+    problems.push(`${at}: a ${goal.kind} needs at least one task`);
   if ((goal.tasks?.length ?? 0) > 30) problems.push(`${at}: at most 30 tasks`);
   for (const t of goal.tasks ?? []) {
     if (!t.title) problems.push(`${at}: every task needs a title`);

@@ -6,20 +6,65 @@
 
     <fieldset v-if="!editing">
       <legend class="field-label">Status</legend>
-      <div class="flex flex-wrap gap-2">
-        <label
-          v-for="s in STATUSES"
-          :key="s"
-          class="border-control bg-sheet hover:border-ink has-[:checked]:border-ink has-[:checked]:ring-ink has-[:focus-visible]:outline-accent cursor-pointer rounded-[5px] border px-2.5 py-1.5 has-[:checked]:ring-1 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2"
-        >
+      <div class="grid gap-2 sm:grid-cols-2">
+        <label class="choice-card">
           <input
-            v-model="form.status.value"
+            v-model="form.statusOverride.value"
             type="radio"
-            name="update-status"
-            :value="s"
+            name="update-override"
+            value="auto"
             class="sr-only"
           />
-          <StatusChip :status="s" />
+          <span class="choice-card-title flex items-center gap-2">
+            Automatic
+            <StatusChip :status="autoPreview" />
+          </span>
+          <span class="choice-card-hint">Calculated from progress, tasks and due date.</span>
+        </label>
+
+        <label class="choice-card">
+          <input
+            v-model="form.statusOverride.value"
+            type="radio"
+            name="update-override"
+            value="blocked"
+            class="sr-only"
+          />
+          <span class="choice-card-title flex items-center gap-2">
+            <StatusChip status="blocked" />
+          </span>
+          <span class="choice-card-hint">Flag a blocker until an update clears it.</span>
+        </label>
+
+        <label class="choice-card">
+          <input
+            v-model="form.statusOverride.value"
+            type="radio"
+            name="update-override"
+            value="paused"
+            class="sr-only"
+          />
+          <span class="choice-card-title flex items-center gap-2">
+            <StatusChip status="paused" />
+          </span>
+          <span class="choice-card-hint">On hold; pauses overdue update reminders.</span>
+        </label>
+
+        <label
+          v-if="presetStatus === 'cancelled' || goal.status === 'cancelled'"
+          class="choice-card"
+        >
+          <input
+            v-model="form.statusOverride.value"
+            type="radio"
+            name="update-override"
+            value="cancelled"
+            class="sr-only"
+          />
+          <span class="choice-card-title flex items-center gap-2">
+            <StatusChip status="cancelled" />
+          </span>
+          <span class="choice-card-hint">Archive and hide from default views.</span>
         </label>
       </div>
     </fieldset>
@@ -80,14 +125,19 @@
 </template>
 
 <script setup lang="ts">
+  import { computed } from 'vue';
   import StatusChip from '@/components/goal/StatusChip.vue';
   import { SUMMARY_MAX, useUpdateForm } from '@/composables/useUpdateForm';
   import type { Goal, GoalUpdate, Status } from '@/types/goal';
+  import { scheduleHealth } from '@/utils/health';
 
   const props = defineProps<{ goal: Goal; editing?: GoalUpdate; presetStatus?: Status }>();
   const emit = defineEmits<{ saved: []; cancel: [] }>();
 
-  const STATUSES: Status[] = ['on_track', 'at_risk', 'off_track', 'done', 'paused', 'cancelled'];
+  const autoPreview = computed<Status>(() => {
+    if (props.goal.progress === 100) return 'done';
+    return scheduleHealth(props.goal)?.status ?? 'on_track';
+  });
   const FIELDS = [
     {
       key: 'summary',

@@ -1,6 +1,7 @@
 import { computed, type Ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import type { Goal, Team } from '@/types/goal';
+import { daysOverdue } from '@/utils/dates';
 import { dueBucket } from '@/utils/due';
 
 export const FILTER_KEYS = ['team', 'quarter', 'owner', 'status', 'type', 'tag'] as const;
@@ -22,10 +23,13 @@ export function useGoalFilters(goals: Ref<Goal[]>, year: Ref<string>) {
   const showCancelled = computed(() => route.query.cancelled === '1');
   /** Roadmap focus: only items that deliver a roadmap stage (plus their ancestors). */
   const onRoadmap = computed(() => route.query.roadmap === '1');
-  const active = computed(() => Object.keys(filters.value).length > 0 || onRoadmap.value);
+  const onlyOverdue = computed(() => route.query.overdue === '1');
+  const active = computed(
+    () => Object.keys(filters.value).length > 0 || onRoadmap.value || onlyOverdue.value,
+  );
 
   /** Sets one filter (empty clears it); replaces history so Back leaves the page. */
-  function setFilter(key: FilterKey | 'cancelled' | 'roadmap', value: string): void {
+  function setFilter(key: FilterKey | 'cancelled' | 'roadmap' | 'overdue', value: string): void {
     void router.replace({ query: { ...route.query, [key]: value || undefined, focus: undefined } });
   }
 
@@ -42,7 +46,8 @@ export function useGoalFilters(goals: Ref<Goal[]>, year: Ref<string>) {
       (!f.status || g.rolledUpStatus === f.status) &&
       (!f.tag || g.tags.includes(f.tag)) &&
       (!f.type || g.type === f.type) &&
-      (!onRoadmap.value || g.roadmapId !== null)
+      (!onRoadmap.value || g.roadmapId !== null) &&
+      (!onlyOverdue.value || daysOverdue(g) > 0)
     );
   };
 
@@ -68,6 +73,7 @@ export function useGoalFilters(goals: Ref<Goal[]>, year: Ref<string>) {
     filters,
     showCancelled,
     onRoadmap,
+    onlyOverdue,
     active,
     setFilter,
     clear,

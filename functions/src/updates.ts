@@ -3,12 +3,13 @@ import { logger } from 'firebase-functions';
 import { onDocumentCreated } from 'firebase-functions/v2/firestore';
 import { db } from './admin.js';
 import { nextDue } from './cadence.js';
-import type { Goal, Status } from './types.js';
+import type { Goal, Status, StatusOverride } from './types.js';
 
 const dueOrNull = (d: Date | null) => (d ? Timestamp.fromDate(d) : null);
 
 interface UpdateDoc {
   status: Status;
+  statusOverride?: StatusOverride;
   value: number | null;
   createdAt: Timestamp;
 }
@@ -30,6 +31,7 @@ export const onUpdateCreated = onDocumentCreated(
 
       const patch: Record<string, unknown> = {
         status: update.status,
+        statusOverride: update.statusOverride ?? 'auto',
         lastUpdateAt: update.createdAt,
         nextUpdateDue: dueOrNull(nextDue(update.createdAt.toDate(), goal.cadence, goal)),
       };

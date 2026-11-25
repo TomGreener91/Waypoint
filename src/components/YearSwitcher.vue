@@ -20,7 +20,7 @@
   const { selected } = storeToRefs(useDisciplinesStore());
 
   // Pages that exist in every year; switching keeps you on the same one.
-  const SAME_PAGE = ['home', 'tree', 'roadmaps', 'attention', 'mine'];
+  const SAME_PAGE = ['home', 'tree', 'roadmaps', 'progress', 'attention', 'mine'];
 
   /**
    * YEAR-1: opens another year on the same page where it has one. An item belongs to one year,

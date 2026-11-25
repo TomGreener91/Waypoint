@@ -58,7 +58,7 @@ export function useGoalCreate() {
       links: [],
       cadence: defaultCadence(kind, type),
       metric: null,
-      tasks: [],
+      tasks: level.tasks ? [{ title: 'Complete the action', due: null, done: false }] : [],
       roadmapId: null,
     };
   }

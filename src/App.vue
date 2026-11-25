@@ -64,6 +64,15 @@
               <AppIcon name="log-out" />
             </button>
           </template>
+          <RouterLink
+            v-if="status === 'signedIn'"
+            to="/guide"
+            class="btn-icon"
+            aria-label="User guide"
+            title="User guide"
+          >
+            <AppIcon name="book-open" />
+          </RouterLink>
           <button
             type="button"
             class="btn-icon"
@@ -107,11 +116,12 @@
   const nav = [
     { name: 'tree', label: 'Strategy' },
     { name: 'roadmaps', label: 'Roadmaps' },
+    { name: 'progress', label: 'Progress' },
     { name: 'attention', label: 'Attention' },
     { name: 'mine', label: 'My goals' },
   ];
   // The home page and account pages sit above the disciplines, so they show no discipline tabs.
-  const ABOVE = ['home', 'disciplines', 'profile', 'login'];
+  const ABOVE = ['home', 'disciplines', 'profile', 'login', 'guide'];
   const inDiscipline = computed(
     () => status.value === 'signedIn' && !!current.value && !ABOVE.includes(String(route.name)),
   );

@@ -46,6 +46,7 @@
           :filters="filters"
           :show-cancelled="showCancelled"
           :on-roadmap="onRoadmap"
+          :only-overdue="onlyOverdue"
           :active="active"
           :tags="tags"
           :owners="owners"
@@ -311,6 +312,7 @@
     filters,
     showCancelled,
     onRoadmap,
+    onlyOverdue,
     active,
     setFilter,
     clear,

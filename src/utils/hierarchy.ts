@@ -1,4 +1,4 @@
-import type { IconName } from '@/components/AppIcon.vue';
+import type { IconName } from '@/utils/icons';
 import type { Cadence, Goal, GoalKind, GoalType, Status, Team } from '@/types/goal';
 
 /**
@@ -255,6 +255,7 @@ export const STATUS_LABELS: Record<Status, string> = {
   on_track: 'On track',
   at_risk: 'At risk',
   off_track: 'Off track',
+  blocked: 'Blocked',
   done: 'Done',
   paused: 'Paused',
   cancelled: 'Cancelled',

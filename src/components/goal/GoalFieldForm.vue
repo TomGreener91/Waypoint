@@ -163,7 +163,7 @@
         v-model="form.tagsText.value"
         class="field-input"
         aria-describedby="tags-hint"
-        placeholder="dora, accessibility"
+        placeholder="innovation, efficiency"
       />
       <p id="tags-hint" class="field-hint">Separate tags with commas.</p>
     </div>

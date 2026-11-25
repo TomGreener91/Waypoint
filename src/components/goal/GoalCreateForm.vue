@@ -76,6 +76,21 @@
 
     <DuePicker v-model="form.due.value" :error="form.errors.value.due" field-id="due" />
 
+    <div v-if="form.level.tasks && form.tasks.value[0]">
+      <label for="task-title-0" class="field-label">First task</label>
+      <input
+        id="task-title-0"
+        v-model="form.tasks.value[0].title"
+        class="field-input"
+        maxlength="200"
+        :aria-invalid="!!form.errors.value['task-title-0']"
+      />
+      <p v-if="form.errors.value['task-title-0']" class="field-error">
+        {{ form.errors.value['task-title-0'] }}
+      </p>
+      <p v-else class="field-hint">Actions need at least one task to track progress.</p>
+    </div>
+
     <p class="field-hint">
       You'll own it, and it starts with
       {{ target.parent ? 'its parent’s teams' : 'your teams' }}. Add the rest on its page.

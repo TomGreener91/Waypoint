@@ -1,7 +1,12 @@
 // Pure roll-up logic (ROLL-1, ROLL-2). No Firebase imports; unit-tested in tests/rollup.test.ts.
-import type { GoalKind, GoalTask, GoalType, Metric, Status } from './types.js';
+import type { GoalKind, GoalTask, GoalType, Metric, Status, StatusOverride } from './types.js';
 
-const SEVERITY: Partial<Record<Status, number>> = { on_track: 1, at_risk: 2, off_track: 3 };
+const SEVERITY: Partial<Record<Status, number>> = {
+  on_track: 1,
+  at_risk: 2,
+  off_track: 3,
+  blocked: 4,
+};
 
 /** done, paused and cancelled don't take part in roll-up. */
 export const isActive = (status: Status): boolean => status in SEVERITY;
@@ -19,6 +24,36 @@ export const worst = (statuses: Status[]): Status =>
  */
 export const rolledUpStatus = (own: Status, childRolledUp: Status[]): Status =>
   isActive(own) ? worst([own, ...childRolledUp]) : own;
+
+const DAY_MS = 86_400_000;
+
+/**
+ * Computes a goal's own status automatically from progress and due date unless an explicit
+ * override ('blocked' | 'paused' | 'cancelled') is active.
+ */
+export function autoStatus(
+  goal: ProgressGoal & { statusOverride?: StatusOverride; dueEndMs?: number | null },
+  progress: number | null,
+  now = Date.now(),
+): Status {
+  const ov = goal.statusOverride;
+  if (ov === 'blocked') return 'blocked';
+  if (ov === 'paused') return 'paused';
+  if (ov === 'cancelled') return 'cancelled';
+
+  const hasTasks = goal.kind === 'action' && goal.tasks.length > 0;
+  if (hasTasks && progress === 100) return 'done';
+  if (!hasTasks && goal.kind === 'action' && goal.status === 'done') return 'done';
+  if (goal.kind !== 'action' && progress === 100) return 'done';
+
+  const pct = progress ?? 0;
+  if (goal.dueEndMs && pct < 100) {
+    if (now > goal.dueEndMs) return 'off_track';
+    const daysLeft = Math.ceil((goal.dueEndMs - now) / DAY_MS);
+    if (daysLeft <= 14 && pct < 50) return 'at_risk';
+  }
+  return 'on_track';
+}
 
 const clamp = (min: number, max: number, n: number) => Math.min(max, Math.max(min, n));
 const round1 = (n: number) => Math.round(n * 10) / 10;
@@ -68,10 +103,10 @@ const METRIC_FIRST: string[] = ['quick_wins', 'measure'];
 export function goalProgress(goal: ProgressGoal, children: ProgressChild[]): number | null {
   switch (goal.kind) {
     case 'action':
-      if (goal.status === 'done') return 100;
-      return goal.tasks.length
-        ? round1((goal.tasks.filter((t) => t.done).length / goal.tasks.length) * 100)
-        : 0;
+      if (goal.tasks.length) {
+        return round1((goal.tasks.filter((t) => t.done).length / goal.tasks.length) * 100);
+      }
+      return goal.status === 'done' ? 100 : 0;
     case 'key_result': {
       if (goal.metric && METRIC_FIRST.includes(goal.type ?? '')) return metricProgress(goal.metric);
       const fromActions = mean(counted(children, 'action'));

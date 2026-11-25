@@ -64,7 +64,7 @@ Read before working:
 
 - **JSDoc**: Include a 1-line JSDoc summary explaining intent/"why" for every exported function, action, and composable.
 - **Error UI**: Never fail silently; pair async error handling with visible UI feedback (toast/banner/skeleton).
-- **Docs & Commits**: Follow `RELEASE_PROCESS.md` conventional commit prefixes (`feat:`, `fix:`, `docs:`). Use `docs:` when editing docs to avoid triggering automated releases. Update relevant `README.md` files upon changes.
+- **Docs & Commits**: Follow `RELEASE_PROCESS.md` conventional commit prefixes (`feat:`, `fix:`, `docs:`). Use `docs:` when editing docs to avoid triggering automated releases. Update relevant `README.md` files upon changes, and keep `src/views/GuideView.vue` updated whenever user-facing behaviour, workflows, or views change.
 
 ## Commands
 

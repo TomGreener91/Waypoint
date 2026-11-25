@@ -97,6 +97,7 @@
   onMounted(() => goalsStore.start());
 
   const SEVERITY: Record<Status, number> = {
+    blocked: 4,
     off_track: 3,
     at_risk: 2,
     on_track: 1,

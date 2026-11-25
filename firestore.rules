@@ -60,7 +60,8 @@ service cloud.firestore {
 
     // GOAL-3: shape and required fields.
     function validGoal(d) {
-      return d.keys().hasAll(goalKeys()) && d.keys().hasOnly(goalKeys())
+      return d.keys().hasAll(goalKeys()) && d.keys().hasOnly(goalKeys().concat(['statusOverride']))
+        && (!('statusOverride' in d) || d.statusOverride in ['auto','blocked','paused','cancelled'])
         && d.slug is string && d.slug.size() > 0
         && validYear(d.cycle)
         && d.title is string && d.title.size() > 0 && d.title.size() <= 200
@@ -84,7 +85,7 @@ service cloud.firestore {
         && d.links is list && d.links.size() <= 20
         && d.cadence in ['weekly','fortnightly','monthly','quarterly','due','none']
         && (d.metric == null || (d.kind == 'key_result' && validMetric(d.metric)))
-        && d.tasks is list && d.tasks.size() <= 30
+        && d.tasks is list && d.tasks.size() <= 30 && (d.kind != 'action' || d.tasks.size() >= 1)
         && (d.roadmapId == null
           || (d.roadmapId is string && exists(/databases/$(db)/documents/roadmaps/$(d.roadmapId))));
     }
@@ -175,7 +176,7 @@ service cloud.firestore {
         && validCreate(request.resource.data)
         && validParent(request.resource.data);
       allow update: if member()
-        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(serverKeys())
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(serverKeys().concat(['statusOverride']))
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(immutableKeys())
         && validGoal(request.resource.data)
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['parentId','ancestorIds'])
@@ -191,10 +192,11 @@ service cloud.firestore {
         allow read: if member();
         allow create: if member()
           && request.resource.data.keys().hasAll(updateKeys())
-          && request.resource.data.keys().hasOnly(updateKeys())
+          && request.resource.data.keys().hasOnly(updateKeys().concat(['statusOverride']))
           && request.resource.data.authorId == request.auth.uid
           && request.resource.data.createdAt == request.time
-          && request.resource.data.status in ['on_track','at_risk','off_track','done','paused','cancelled']
+          && request.resource.data.status in ['on_track','at_risk','off_track','blocked','done','paused','cancelled']
+          && (!('statusOverride' in request.resource.data) || request.resource.data.statusOverride in ['auto','blocked','paused','cancelled'])
           && (request.resource.data.value == null
               || (request.resource.data.value is number && goal(goalId).metric != null))
           && validUpdateText(request.resource.data);

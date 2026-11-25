@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .bg {
+        fill: #1d1c19;
+        stroke: #47443e;
+      }
+      .route {
+        stroke: #ece6da;
+      }
+      .dot {
+        fill: #ece6da;
+      }
+      .marker {
+        fill: #ff6b3d;
+      }
+    }
+  </style>
+  <rect
+    class="bg"
+    x="1"
+    y="1"
+    width="30"
+    height="30"
+    rx="7"
+    fill="#f3f0e8"
+    stroke="#c4bba9"
+    stroke-width="1.5"
+  />
+  <path
+    class="route"
+    d="M6.5 23.5 12.2 17.2 17.5 19.8 23.2 10.2"
+    stroke="#1d1c1a"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <circle class="dot" cx="6.5" cy="23.5" r="2.2" fill="#1d1c1a" />
+  <circle class="dot" cx="12.2" cy="17.2" r="2.2" fill="#1d1c1a" />
+  <circle class="dot" cx="17.5" cy="19.8" r="2.2" fill="#1d1c1a" />
+  <rect
+    class="marker"
+    x="19.8"
+    y="6.8"
+    width="6.8"
+    height="6.8"
+    rx="0.9"
+    transform="rotate(45 23.2 10.2)"
+    fill="#d6431c"
+  />
+</svg>

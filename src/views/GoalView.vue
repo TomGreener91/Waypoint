@@ -33,24 +33,6 @@
               discipline.short
             }}</span>
             <span class="tag">{{ KIND_LABELS[goal.kind] }}</span>
-            <span v-if="goal.type" class="tag" :title="TYPE[goal.type].hint">
-              {{ TYPE_LABELS[goal.type]
-              }}<span v-if="goal.effortDays !== null" class="normal-case">
-                · {{ goal.effortDays }} days, {{ sizeOf(goal.effortDays)?.toLowerCase() }}</span
-              >
-            </span>
-            <RouterLink
-              v-if="roadmap"
-              :to="{
-                name: 'roadmaps',
-                params: { year: goal.cycle, discipline: roadmap.discipline },
-                hash: `#${roadmap.id}`,
-              }"
-              class="tag-route hover:underline"
-            >
-              <AppIcon name="route" :size="11" /> {{ roadmap.title
-              }}<template v-if="goal.due"> · {{ dueLabel(goal.due) }}</template>
-            </RouterLink>
           </p>
           <div class="mt-3 flex items-start gap-2">
             <h1>
@@ -77,25 +59,14 @@
             <span v-if="goal.status !== goal.rolledUpStatus" class="muted">
               Own status {{ STATUS_LABELS[goal.status].toLowerCase() }}; rolled up from below.
             </span>
+            <span
+              v-if="health"
+              class="tag border-status-warn/40 text-status-warn inline-flex items-center gap-1 normal-case"
+            >
+              <AppIcon name="triangle-alert" :size="12" />
+              {{ STATUS_LABELS[health.status] }} suggested · {{ health.reason }}
+            </span>
           </div>
-        </div>
-        <div class="flex shrink-0 flex-wrap gap-2 lg:max-w-sm lg:justify-end">
-          <button
-            v-if="targets.length"
-            type="button"
-            class="btn-quiet"
-            @click="panel = { type: 'move' }"
-          >
-            <AppIcon name="corner-down-right" /> Move
-          </button>
-          <button
-            v-if="goal.status !== 'cancelled' || deletable"
-            type="button"
-            class="btn-quiet"
-            @click="panel = { type: 'remove' }"
-          >
-            <AppIcon name="ban" /> Cancel / Delete
-          </button>
         </div>
       </header>
 
@@ -310,6 +281,28 @@
               </li>
             </ul>
           </section>
+
+          <div
+            v-if="targets.length || goal.status !== 'cancelled' || deletable"
+            class="border-rule flex flex-wrap gap-2 border-t pt-4"
+          >
+            <button
+              v-if="targets.length"
+              type="button"
+              class="btn-quiet"
+              @click="panel = { type: 'move' }"
+            >
+              <AppIcon name="corner-down-right" /> Move
+            </button>
+            <button
+              v-if="goal.status !== 'cancelled' || deletable"
+              type="button"
+              class="btn-quiet"
+              @click="panel = { type: 'remove' }"
+            >
+              <AppIcon name="ban" /> Cancel / Delete
+            </button>
+          </div>
         </aside>
       </div>
     </template>
@@ -334,13 +327,12 @@
   import { EDIT_FIELDS } from '@/composables/useGoalFieldEditor';
   import { useGoalModals } from '@/composables/useGoalModals';
   import { useGoalPage } from '@/composables/useGoalPage';
-  import { dueLabel } from '@/utils/due';
+  import { scheduleHealth } from '@/utils/health';
   import {
     KIND_LABELS,
     KIND_ORDER,
     LEVEL,
     TYPE,
-    sizeOf,
     STATUS_LABELS,
     TYPE_LABELS,
   } from '@/utils/hierarchy';
@@ -357,7 +349,6 @@
     contributors,
     links,
     targets,
-    roadmap,
     shownProgress,
     panel,
     updates,
@@ -369,6 +360,7 @@
     remove,
   } = useGoalPage();
   const { editing, heading, panelTitle } = useGoalModals(goal, panel);
+  const health = computed(() => (goal.value ? scheduleHealth(goal.value) : null));
 
   // "Key results", or "Key results and actions" when an objective holds both.
   const childHeading = computed(() => {

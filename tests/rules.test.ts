@@ -300,7 +300,13 @@ describe('goal create (GOAL-1, GOAL-2, GOAL-5)', () => {
     await assertSucceeds(
       setDoc(
         doc(carol(), 'goals', 'I1'),
-        objectiveChild({ kind: 'action', type: null, metric: null, cadence: 'due' }),
+        objectiveChild({
+          kind: 'action',
+          type: null,
+          metric: null,
+          cadence: 'due',
+          tasks: [{ title: 'Complete the action', due: null, done: false }],
+        }),
       ),
     );
     await assertSucceeds(
@@ -312,7 +318,14 @@ describe('goal create (GOAL-1, GOAL-2, GOAL-5)', () => {
           parentId: 'K',
           ancestorIds: ['P', 'O', 'K'],
           metric: null,
+          tasks: [{ title: 'Complete the action', due: null, done: false }],
         }),
+      ),
+    );
+    await assertFails(
+      setDoc(
+        doc(bob(), 'goals', 'AnoTask'),
+        objectiveChild({ kind: 'action', type: null, metric: null, cadence: 'due', tasks: [] }),
       ),
     );
   });
@@ -371,7 +384,13 @@ describe('goal create (GOAL-1, GOAL-2, GOAL-5)', () => {
 
   it('lets actions take an action type, or none', async () => {
     const action = (type: string | null) =>
-      objectiveChild({ kind: 'action', type, metric: null, cadence: 'due' });
+      objectiveChild({
+        kind: 'action',
+        type,
+        metric: null,
+        cadence: 'due',
+        tasks: [{ title: 'Complete the action', due: null, done: false }],
+      });
     await assertSucceeds(setDoc(doc(bob(), 'goals', 'A1'), action('quick_win')));
     await assertSucceeds(setDoc(doc(bob(), 'goals', 'A2'), action('strategic')));
     for (const [i, type] of ['deliverable', 'decision', 'prototype', 'session'].entries()) {
@@ -595,6 +614,7 @@ describe('actions, tasks and roadmaps', () => {
       ancestorIds: ['P', 'O', 'K'],
       cadence: 'due',
       due: '2027-Q2',
+      tasks: [{ title: 'Complete the action', due: null, done: false }],
       ...over,
     });
 

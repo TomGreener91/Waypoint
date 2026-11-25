@@ -2,16 +2,31 @@ import { computed, ref } from 'vue';
 import { storeToRefs } from 'pinia';
 import { editUpdate, postUpdate } from '@/services/updates.service';
 import { useAuthStore } from '@/stores/auth.store';
-import type { Goal, GoalUpdate, Status } from '@/types/goal';
+import type { Goal, GoalUpdate, Status, StatusOverride } from '@/types/goal';
 import { errorMessage } from '@/utils/errors';
+import { scheduleHealth } from '@/utils/health';
 
 export const SUMMARY_MAX = 500;
 export const TEXT_MAX = 2000;
 
+function initialOverride(goal: Goal, editing?: GoalUpdate, presetStatus?: Status): StatusOverride {
+  if (editing?.statusOverride) return editing.statusOverride;
+  if (presetStatus === 'cancelled' || presetStatus === 'blocked' || presetStatus === 'paused') {
+    return presetStatus;
+  }
+  if (goal.statusOverride && goal.statusOverride !== 'auto') return goal.statusOverride;
+  return 'auto';
+}
+
 /** State and submit for UpdateForm: post a new update (UPD-1) or reword one (UPD-4). */
 export function useUpdateForm(goal: Goal, editing?: GoalUpdate, presetStatus?: Status) {
   const { uid } = storeToRefs(useAuthStore());
-  const status = ref<Status>(editing?.status ?? presetStatus ?? goal.status);
+  const statusOverride = ref<StatusOverride>(initialOverride(goal, editing, presetStatus));
+  const status = computed<Status>(() => {
+    if (statusOverride.value !== 'auto') return statusOverride.value;
+    if (goal.progress === 100) return 'done';
+    return scheduleHealth(goal)?.status ?? 'on_track';
+  });
   const value = ref(editing?.value?.toString() ?? goal.metric?.current.toString() ?? '');
   const summary = ref(editing?.summary ?? '');
   const risks = ref(editing?.risks ?? '');
@@ -57,7 +72,12 @@ export function useUpdateForm(goal: Goal, editing?: GoalUpdate, presetStatus?: S
       if (editing) await editUpdate(goal.id, editing.id, text);
       else {
         const v = hasMetric.value && value.value.trim() !== '' ? Number(value.value) : null;
-        await postUpdate(goal.id, uid.value, { ...text, status: status.value, value: v });
+        await postUpdate(goal.id, uid.value, {
+          ...text,
+          status: status.value,
+          statusOverride: statusOverride.value,
+          value: v,
+        });
       }
       return true;
     } catch (e) {
@@ -70,6 +90,7 @@ export function useUpdateForm(goal: Goal, editing?: GoalUpdate, presetStatus?: S
 
   return {
     status,
+    statusOverride,
     value,
     summary,
     risks,

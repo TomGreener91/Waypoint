@@ -31,7 +31,7 @@
   const { cycle } = storeToRefs(useGoalsStore());
 
   // Pages that exist in every discipline; switching keeps you on the same one.
-  const SAME_PAGE = ['tree', 'roadmaps', 'attention', 'mine'];
+  const SAME_PAGE = ['tree', 'roadmaps', 'progress', 'attention', 'mine'];
 
   /** Opens another discipline, on the same page when it has one, else its strategy. */
   const open = (discipline: string) => {

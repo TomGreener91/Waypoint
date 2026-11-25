@@ -18,11 +18,30 @@ const readSaved = (): string | null => {
   }
 };
 
+const OVERRIDES = new Set(['blocked', 'paused', 'cancelled']);
+
+/**
+ * Mirrors task completion immediately on actions so the UI never lags behind Cloud Functions
+ * while triggers catch up; the server still writes the canonical values and parent roll-ups.
+ */
+function withOptimisticActions(list: Goal[]): Goal[] {
+  return list.map((g) => {
+    if (g.kind !== 'action' || !g.tasks.length || OVERRIDES.has(g.statusOverride ?? '')) {
+      return g;
+    }
+    const done = g.tasks.filter((t) => t.done).length;
+    const progress = Math.round((done / g.tasks.length) * 1000) / 10;
+    const status = progress === 100 ? 'done' : g.status === 'done' ? 'on_track' : g.status;
+    if (progress === g.progress && status === g.status && status === g.rolledUpStatus) return g;
+    return { ...g, progress, status, rolledUpStatus: status };
+  });
+}
+
 /** Numbers each year's outline on its own (YEAR-1): 2027 and 2028 can both have a pillar 2. */
 function numberByYear(list: Goal[]): Goal[] {
   const byYear = new Map<string, Goal[]>();
   for (const g of list) byYear.set(g.cycle, [...(byYear.get(g.cycle) ?? []), g]);
-  return [...byYear.values()].flatMap(withCodes);
+  return withOptimisticActions([...byYear.values()].flatMap(withCodes));
 }
 
 export const useGoalsStore = defineStore('goals', () => {
