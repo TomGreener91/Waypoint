@@ -1,3 +1,11 @@
+# [1.1.0](https://github.com/TomGreener91/Waypoint/compare/v1.0.0...v1.1.0) (2026-11-27)
+
+### Features
+
+- **goals:** add 2026 Q4 seed, focused roadmaps, and inline editing UX (YEAR-1, EDIT-1, ROAD-1) ([550de52](https://github.com/TomGreener91/Waypoint/commit/550de52b6d7ec4591c70076f8c5f1aebbe4951a9))
+- **goals:** add auto status, blocked flag, progress view, and user guide (ROLL-1, UPD-1, GOAL-9) ([82d9409](https://github.com/TomGreener91/Waypoint/commit/82d94098e19f646776aca66d52ad7911adb3159c))
+- merge years, inline editing, progress view, and user guide ([98c8b40](https://github.com/TomGreener91/Waypoint/commit/98c8b40ec251a845a12bb2b26ecdc0d5163f88da))
+
 # 1.0.0 (2026-11-03)
 
 ### Bug Fixes
