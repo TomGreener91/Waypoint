@@ -189,7 +189,14 @@ beforeEach(async () => {
       ...server,
     });
     await setDoc(doc(db, 'goals', 'I'), {
-      ...objectiveChild({ slug: 'i', kind: 'action', type: null, metric: null, cadence: 'due' }),
+      ...objectiveChild({
+        slug: 'i',
+        kind: 'action',
+        type: null,
+        metric: null,
+        cadence: 'due',
+        tasks: [{ title: 'Complete the action', due: null, done: false }],
+      }),
       ...server,
     });
     const hoursAgo = (h: number) => Timestamp.fromMillis(Date.now() - h * 3_600_000);
@@ -551,7 +558,8 @@ describe('updates (UPD-1, UPD-4)', () => {
   });
 
   it('validates status, summary, author, time and keys', async () => {
-    await assertFails(post(bob(), 'O', update({ status: 'blocked' })));
+    await assertSucceeds(post(bob(), 'O', update({ status: 'blocked' })));
+    await assertFails(post(bob(), 'O', update({ status: 'sideways' })));
     await assertFails(post(bob(), 'O', update({ summary: '' })));
     await assertFails(post(bob(), 'O', update({ summary: 'x'.repeat(501) })));
     await assertFails(post(bob(), 'O', update({ risks: 'x'.repeat(2001) })));
