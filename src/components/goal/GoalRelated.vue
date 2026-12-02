@@ -84,7 +84,7 @@
 
   // Matches firestore.rules (relatedIds ≤ 20).
   const MAX = 20;
-  // The goal's own year and its neighbours are loaded, so links can cross years (YEAR-3).
+  // The goal's own year and its neighbours are loaded, so links can cross years.
   const { all, byId, related } = storeToRefs(useGoalsStore());
   const { prefixed } = useDisciplinesStore();
 

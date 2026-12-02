@@ -39,7 +39,7 @@
   const titleId = useId();
 
   // A native modal <dialog>: focus moves in and is trapped, Esc closes, and focus returns to
-  // the button that opened it when it closes (NFR-3).
+  // the button that opened it when it closes.
   watch(
     () => props.open,
     async (open) => {

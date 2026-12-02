@@ -7,7 +7,7 @@ import type { Cadence, Goal } from '@/types/goal';
 import { errorMessage } from '@/utils/errors';
 
 /**
- * Single-choice details on a goal's page (EDIT-1): discipline, roadmap and update rhythm save
+ * Single-choice details on a goal's page: discipline, roadmap and update rhythm save
  * as soon as one is picked, with the outcome announced next to them.
  */
 export function useGoalQuickEdit(goal: () => Goal) {

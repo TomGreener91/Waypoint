@@ -1,7 +1,7 @@
 /**
- * Years and due dates (YEAR-1, YEAR-2). A due date is absolute and as precise as the owner
+ * Years and due dates. A due date is absolute and as precise as the owner
  * knows it: a year ('2028'), a quarter ('2027-Q3') or a day ('2027-05-14'). It is due by the
- * end of that period, in Europe/London (NFR-9). functions/src/cadence.ts mirrors the parsing.
+ * end of that period, in Europe/London. functions/src/cadence.ts mirrors the parsing.
  */
 
 export type DuePrecision = 'year' | 'quarter' | 'date';
@@ -122,7 +122,7 @@ export function yearOptions(extra: string[] = []): string[] {
 
 /**
  * The years loaded together with `year`: it and its neighbours, so items continued from last
- * year or due next year show up in links and on roadmaps (one query, YEAR-3).
+ * year or due next year show up in links and on roadmaps (one query).
  */
 export const yearWindow = (year: string): string[] =>
   [-1, 0, 1].map((d) => String(Number(year) + d));

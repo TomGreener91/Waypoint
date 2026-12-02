@@ -5,7 +5,7 @@ import type { Goal, GoalEditable } from '@/types/goal';
 import { errorMessage } from '@/utils/errors';
 import { LEVEL } from '@/utils/hierarchy';
 
-/** The parts of a goal that open in a modal from its page (EDIT-1). */
+/** The parts of a goal that open in a modal from its page. */
 export type EditField =
   | 'title'
   | 'criteria'
@@ -59,7 +59,7 @@ export const EDIT_FIELDS: Record<EditField, FieldConfig> = {
 };
 
 /**
- * Edits one part of a goal in a modal (EDIT-1): the whole form is loaded so validation and
+ * Edits one part of a goal in a modal: the whole form is loaded so validation and
  * defaults match, but only that part's fields are saved.
  */
 export function useGoalFieldEditor(goal: Goal, field: EditField) {

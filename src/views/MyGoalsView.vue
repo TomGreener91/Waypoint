@@ -49,7 +49,7 @@
   const disciplinesStore = useDisciplinesStore();
   onMounted(() => goalsStore.start());
 
-  // VIEW-5: cancelled goals drop out; goals without a due date sort last, in outline order.
+  // Cancelled goals drop out; goals without a due date sort last, in outline order.
   const mine = computed(() =>
     goals.value
       .filter(

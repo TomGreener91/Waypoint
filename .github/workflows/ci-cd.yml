@@ -210,7 +210,7 @@ jobs:
           firebase-service-account: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           project-id: ${{ secrets.FIREBASE_PROJECT_ID }}
 
-  # Rules, indexes and Functions (NFR-8). Only for releases from main, and only once the
+  # Rules, indexes and Functions. Only for releases from main, and only once the
   # repository variable FIREBASE_BACKEND_DEPLOY is 'true' (i.e. a real project exists).
   deploy-firebase-backend:
     name: Deploy rules, indexes and Functions

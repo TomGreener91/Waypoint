@@ -37,7 +37,7 @@ function withOptimisticActions(list: Goal[]): Goal[] {
   });
 }
 
-/** Numbers each year's outline on its own (YEAR-1): 2027 and 2028 can both have a pillar 2. */
+/** Numbers each year's outline on its own: 2027 and 2028 can both have a pillar 2. */
 function numberByYear(list: Goal[]): Goal[] {
   const byYear = new Map<string, Goal[]>();
   for (const g of list) byYear.set(g.cycle, [...(byYear.get(g.cycle) ?? []), g]);
@@ -46,7 +46,7 @@ function numberByYear(list: Goal[]): Goal[] {
 
 export const useGoalsStore = defineStore('goals', () => {
   /**
-   * The year being viewed (YEAR-1). Set from the route (/:year/…) or the goal being viewed, and
+   * The year being viewed. Set from the route (/:year/…) or the goal being viewed, and
    * remembered per browser; first visits open this year, or next year once Q4 planning starts.
    */
   const cycle = ref(readSaved() ?? defaultYear());
@@ -62,7 +62,7 @@ export const useGoalsStore = defineStore('goals', () => {
   const goals = computed(() => all.value.filter((g) => g.cycle === cycle.value));
   /** Any loaded goal, in any of the loaded years (links and roadmaps cross years). */
   const byId = computed(() => new Map(all.value.map((g) => [g.id, g])));
-  /** Related items for each goal, both directions, across the loaded years (VIEW-3, YEAR-3). */
+  /** Related items for each goal, both directions, across the loaded years. */
   const related = computed(() => relatedMap(all.value));
   /** Years to choose from in the header. */
   const years = computed(() => yearOptions([cycle.value]));

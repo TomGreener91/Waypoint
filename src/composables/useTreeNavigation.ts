@@ -11,7 +11,7 @@ export interface VisibleNode {
 
 const OPEN_LEVELS = 2;
 
-/** WAI-ARIA tree keyboard model (NFR-3): roving focus, arrows, Home/End, expand/collapse. */
+/** WAI-ARIA tree keyboard model: roving focus, arrows, Home/End, expand/collapse. */
 export function useTreeNavigation(
   roots: Ref<GoalTreeNode[]>,
   treeEl: Ref<HTMLElement | null>,

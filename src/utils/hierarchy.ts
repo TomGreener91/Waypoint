@@ -99,7 +99,7 @@ export const KIND_LABELS = Object.fromEntries(LEVELS.map((l) => [l.kind, l.label
   string
 >;
 
-/** GOAL-1: which kinds may sit under a parent of each kind, derived from LEVELS. */
+/** Which kinds may sit under a parent of each kind, derived from LEVELS. */
 export const CHILD_KINDS = Object.fromEntries(
   LEVELS.map((l) => [l.kind, LEVELS.filter((c) => c.parents.includes(l.kind)).map((c) => c.kind)]),
 ) as Record<GoalKind, GoalKind[]>;
@@ -215,7 +215,7 @@ export const TYPE_LABELS = Object.fromEntries(TYPES.map((t) => [t.id, t.label]))
   string
 >;
 
-/** UPD-5 defaults: actions update once when due; key results follow their type; the rest roll up. */
+/** Default update cadence: actions update once when due; key results follow their type; the rest roll up. */
 export function defaultCadence(kind: GoalKind, type: GoalType | null): Cadence {
   if (kind === 'action') return 'due';
   if (kind === 'key_result' && type) return TYPE[type].cadence ?? 'none';

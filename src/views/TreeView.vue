@@ -287,7 +287,7 @@
   import { compareGoals, KIND_LABELS, LEVELS, TASK_ICON } from '@/utils/hierarchy';
 
   const { creatableKinds } = useGoalPermissions();
-  // New items open in a modal, then on their own page (EDIT-2).
+  // New items open in a modal, then on their own page.
   const creator = useGoalCreate();
   const createTitle = computed(() =>
     creator.target.value ? `New ${KIND_LABELS[creator.target.value.kind].toLowerCase()}` : '',

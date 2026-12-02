@@ -25,14 +25,14 @@ const ProgressView = () => import('@/views/ProgressView.vue');
 const RoadmapEditView = () => import('@/views/RoadmapEditView.vue');
 const DisciplinesView = () => import('@/views/DisciplinesView.vue');
 
-// The year being viewed leads every address that depends on it (YEAR-1), e.g. /2027/d/dev.
+// The year being viewed leads every address that depends on it, e.g. /2027/d/dev.
 const YEAR = ':year(\\d{4})';
 const viewedYear = () => useGoalsStore().cycle;
 
 const routes: RouteRecordRaw[] = [
   { path: '/login', name: 'login', component: LoginView, meta: { public: true } },
   // Home: every discipline in a year. Each discipline's own space lives under
-  // /:year/d/:discipline (DISC-2); without a year, the one last viewed.
+  // /:year/d/:discipline; without a year, the one last viewed.
   { path: `/${YEAR}?`, name: 'home', component: HomeView },
   { path: `/${YEAR}/d/:discipline`, name: 'tree', component: TreeView },
   { path: `/${YEAR}/d/:discipline/roadmaps`, name: 'roadmaps', component: RoadmapsView },
@@ -74,7 +74,7 @@ export const router = createRouter({
   },
 });
 
-// AUTH-1: everything except /login needs a signed-in member.
+// Everything except /login needs a signed-in member.
 router.beforeEach(async (to) => {
   const authStore = useAuthStore();
   await authStore.ready;

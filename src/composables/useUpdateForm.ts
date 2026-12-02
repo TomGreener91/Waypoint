@@ -18,7 +18,7 @@ function initialOverride(goal: Goal, editing?: GoalUpdate, presetStatus?: Status
   return 'auto';
 }
 
-/** State and submit for UpdateForm: post a new update (UPD-1) or reword one (UPD-4). */
+/** State and submit for UpdateForm: post a new update or reword one. */
 export function useUpdateForm(goal: Goal, editing?: GoalUpdate, presetStatus?: Status) {
   const { uid } = storeToRefs(useAuthStore());
   const statusOverride = ref<StatusOverride>(initialOverride(goal, editing, presetStatus));

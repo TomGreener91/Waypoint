@@ -15,7 +15,7 @@ export function watchAuth(callback: (user: User | null) => void): Unsubscribe {
   return onAuthStateChanged(auth, callback);
 }
 
-/** Google popup sign-in (AUTH-1); the domain check happens in Security Rules (AUTH-2). */
+/** Google popup sign-in; the domain check happens in Security Rules. */
 export async function signInWithGoogle(): Promise<void> {
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
@@ -34,7 +34,7 @@ export async function devSignIn(email: string, name: string): Promise<void> {
   await signInWithCredential(auth, GoogleAuthProvider.credential(idToken));
 }
 
-/** Temporary guest sign-in (AUTH-5): an anonymous account, so the live site works before real sign-in. */
+/** Temporary guest sign-in: an anonymous account, so the live site works before real sign-in. */
 export async function signInAsGuest(): Promise<void> {
   await signInAnonymously(auth);
 }
@@ -44,7 +44,7 @@ export function signOutUser(): Promise<void> {
   return signOut(auth);
 }
 
-/** Reads the admin custom claim (AUTH-4); `refresh` picks up claims set since sign-in. */
+/** Reads the admin custom claim; `refresh` picks up claims set since sign-in. */
 export async function readIsAdmin(user: User, refresh = false): Promise<boolean> {
   const token = await user.getIdTokenResult(refresh);
   return token.claims.admin === true;

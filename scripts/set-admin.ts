@@ -1,5 +1,5 @@
 /**
- * Grants or removes the `admin` custom claim (AUTH-4):
+ * Grants or removes the `admin` custom claim:
  *   npm run set-admin -- someone@company.com [--remove]
  * Targets the emulators unless FIREBASE_PROJECT is set.
  */

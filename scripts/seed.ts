@@ -1,5 +1,5 @@
 /**
- * Upserts a strategy cycle from YAML (GOAL-8): `npm run seed -- seed/strategy-2027.yaml`.
+ * Upserts a strategy cycle from YAML: `npm run seed -- seed/strategy-2027.yaml`.
  * Idempotent by `slug` (goals and roadmaps); people are matched by email. Accepts `owners: [..]`
  * or a single `owner`, and `teams: [..]` or a single `team` (`both` = dev + ux). Goals point at
  * a roadmap with `roadmap: <roadmap slug>`; `due` ('2028', '2027-Q3' or '2027-05-14', any year)
@@ -248,7 +248,7 @@ if (missing.length)
   fail(`not in Firebase Auth yet (they must sign in once):\n  ${missing.join('\n  ')}`);
 const uidOf = (email: string) => uidByEmail.get(email.toLowerCase())!;
 
-// Profiles in the shape the app creates on first sign-in (AUTH-3).
+// Profiles in the shape the app creates on first sign-in.
 for (const [email, uid] of uidByEmail) {
   const ref = db.collection('users').doc(uid);
   if (!(await ref.get()).exists) {
@@ -357,7 +357,7 @@ function upsert(
   const ref = db.collection('goals').doc(id);
   if (existingId) {
     // Status and other server fields belong to updates and Functions; leave them alone.
-    // Drops the pre-YEAR-2 relative quarter, now `due`.
+    // Drops the old relative quarter, now `due`.
     batches.at(-1)!.set(ref, { ...fields, targetQuarter: FieldValue.delete() }, { merge: true });
     updated++;
   } else {

@@ -45,7 +45,7 @@
   const disciplinesStore = useDisciplinesStore();
   const { related, byId, cycle } = storeToRefs(useGoalsStore());
 
-  // Items from another year carry it: "2028 DEV 2.1" (YEAR-3). Same year first, then by year.
+  // Items from another year carry it: "2028 DEV 2.1". Same year first, then by year.
   const items = computed(() =>
     (related.value.get(props.goalId) ?? [])
       .map((id) => byId.value.get(id))

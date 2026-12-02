@@ -16,7 +16,7 @@ export interface CreateTarget {
 }
 
 /**
- * Adds an item from a modal (EDIT-2): it asks only for what's needed to create it, then opens
+ * Adds an item from a modal: it asks only for what's needed to create it, then opens
  * its page, where everything else is edited in place.
  */
 export function useGoalCreate() {

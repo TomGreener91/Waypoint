@@ -11,7 +11,7 @@ import { useUsersStore } from '@/stores/users.store';
 import type { UserProfile } from '@/types/goal';
 import { errorMessage } from '@/utils/errors';
 
-/** TreeView wiring: cycle data → filters (VIEW-2) → tree (VIEW-1) → keyboard model (NFR-3). */
+/** TreeView wiring: cycle data → filters → tree → keyboard model. */
 export function useStrategyTree() {
   const route = useRoute();
   const router = useRouter();

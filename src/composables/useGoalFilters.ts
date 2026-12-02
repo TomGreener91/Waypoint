@@ -7,7 +7,7 @@ import { dueBucket } from '@/utils/due';
 export const FILTER_KEYS = ['team', 'quarter', 'owner', 'status', 'type', 'tag'] as const;
 export type FilterKey = (typeof FILTER_KEYS)[number];
 
-/** VIEW-2: filters live in the URL query so filtered views can be shared; cancelled goals are hidden by default (GOAL-7). */
+/** Filters live in the URL query so filtered views can be shared; cancelled goals are hidden by default. */
 export function useGoalFilters(goals: Ref<Goal[]>, year: Ref<string>) {
   const route = useRoute();
   const router = useRouter();

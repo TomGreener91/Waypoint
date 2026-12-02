@@ -62,7 +62,7 @@
     at_risk: 1,
   };
 
-  // VIEW-4: own status at risk / off track, overdue update (past 5d grace), or schedule health flag.
+  // Own status at risk / off track, overdue update (past 5d grace), or schedule health flag.
   const flagged = computed(() =>
     goals.value.filter(
       (g) =>

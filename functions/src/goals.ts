@@ -60,7 +60,7 @@ async function recompute(goalId: string): Promise<void> {
   });
 }
 
-/** GOAL-7: after a move, rewrites the ancestorIds of everything below the moved goal. */
+/** After a move, rewrites the ancestorIds of everything below the moved goal. */
 async function fixDescendants(goalId: string, ancestorIds: string[]): Promise<void> {
   const below = await db.collection('goals').where('ancestorIds', 'array-contains', goalId).get();
   const batch = db.batch();
@@ -73,12 +73,12 @@ async function fixDescendants(goalId: string, ancestorIds: string[]): Promise<vo
 
 const ROLLUP_INPUTS = ['status', 'rolledUpStatus', 'progress', 'parentId'] as const;
 
-/** ROLL-1–3: keeps roll-up fields current from any goal up to its root. */
+/** Keeps roll-up fields current from any goal up to its root. */
 export const onGoalWritten = onDocumentWritten('goals/{goalId}', async (event) => {
   const before = event.data?.before.data() as GoalDoc | undefined;
   const after = event.data?.after.data() as GoalDoc | undefined;
   if (!after) {
-    // Admins delete only empty, never-updated goals (GOAL-10); the parent recounts and re-rolls.
+    // Members delete only empty, never-updated goals; the parent recounts and re-rolls.
     if (before?.parentId) await recompute(before.parentId);
     return;
   }
