@@ -34,7 +34,7 @@ export type StatusOverride = 'auto' | 'blocked' | 'paused' | 'cancelled';
 /** 'due' = one update by its due date; 'none' = rolls up, no updates of its own. */
 export type Cadence = 'weekly' | 'fortnightly' | 'monthly' | 'quarterly' | 'due' | 'none';
 /**
- * When an item is due, in any year (YEAR-2): a year '2028', a quarter '2027-Q3' or a day
+ * When an item is due, in any year: a year '2028', a quarter '2027-Q3' or a day
  * '2027-05-14'. Parsed by src/utils/due.ts in the app and cadence.ts in Functions.
  */
 export type Due = string;
@@ -128,7 +128,7 @@ export interface UserProfile {
   teams: Team[];
 }
 
-/** goals/{goalId}/updates/{id} (UPD-1). Status and value are fixed once posted. */
+/** goals/{goalId}/updates/{id}. Status and value are fixed once posted. */
 export interface GoalUpdate {
   id: string;
   authorId: string;
@@ -142,7 +142,7 @@ export interface GoalUpdate {
   createdAt: Timestamp;
 }
 
-/** goals/{goalId}/comments/{id}, attached to one update (COM-1). */
+/** goals/{goalId}/comments/{id}, attached to one update. */
 export interface UpdateComment {
   id: string;
   updateId: string;

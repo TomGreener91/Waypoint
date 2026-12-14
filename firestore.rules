@@ -7,7 +7,7 @@ service cloud.firestore {
         request.auth.token.email_verified
         && request.auth.token.email.matches('.*@company[.]com$')));   // TODO(domain): real company domain
     }
-    // AUTH-5 (temporary): anonymous "Continue as guest" accounts count as members until real
+    // ACC-4 (temporary): anonymous "Continue as guest" accounts count as members until real
     // sign-in is set up. Remove this and turn off Anonymous sign-in in the console to close it.
     function guest() { return request.auth.token.firebase.sign_in_provider == 'anonymous'; }
     function goalPath(id) { return /databases/$(db)/documents/goals/$(id); }
@@ -31,7 +31,7 @@ service cloud.firestore {
     function serverKeys() {
       return ['status','rolledUpStatus','progress','lastUpdateAt','nextUpdateDue','createdAt','childCount'];
     }
-    // Fixed at creation. parentId/ancestorIds change only through validMove (GOAL-7).
+    // Fixed at creation. parentId/ancestorIds change only through validMove (GOAL-8).
     function immutableKeys() { return ['slug','cycle','kind']; }
     function goalKeys() {
       return immutableKeys()
@@ -48,7 +48,7 @@ service cloud.firestore {
         && d.learnings is string && d.learnings.size() <= 2000;
     }
 
-    // GOAL-5: a metric is optional on key results; other levels have none.
+    // GOAL-3: a measure is optional on key results; other levels have none.
     function validMetric(m) {
       return m is map
         && m.keys().hasAll(['unit','direction','baseline','target','current'])
@@ -58,7 +58,7 @@ service cloud.firestore {
         && m.baseline is number && m.target is number && m.current is number;
     }
 
-    // GOAL-3: shape and required fields.
+    // GOAL-1: shape and required fields.
     function validGoal(d) {
       return d.keys().hasAll(goalKeys()) && d.keys().hasOnly(goalKeys().concat(['statusOverride']))
         && (!('statusOverride' in d) || d.statusOverride in ['auto','blocked','paused','cancelled'])
@@ -90,11 +90,11 @@ service cloud.firestore {
           || (d.roadmapId is string && exists(/databases/$(db)/documents/roadmaps/$(d.roadmapId))));
     }
 
-    // YEAR-1: a strategy year, e.g. '2027'.
+    // STR-3: a strategy year, e.g. '2027'.
     function validYear(y) {
       return y is string && y.matches('^[0-9]{4}$');
     }
-    // YEAR-2: due in any year: a year '2028', a quarter '2027-Q3' or a day '2027-05-14'.
+    // GOAL-2: due in any year: a year '2028', a quarter '2027-Q3' or a day '2027-05-14'.
     function validDue(due) {
       return due is string
         && due.matches('^[0-9]{4}(-Q[1-4]|-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01]))?$');
@@ -108,7 +108,7 @@ service cloud.firestore {
         : type == null;
     }
 
-    // GOAL-1: allowed parent kinds (LEVELS[].parents); children stay in their parent's cycle.
+    // STR-1: allowed parent kinds (LEVELS[].parents); children stay in their parent's cycle.
     function parentKindOk(kind, parentKind) {
       return (kind == 'objective' && parentKind == 'pillar')
         || (kind == 'key_result' && parentKind == 'objective')
@@ -124,7 +124,7 @@ service cloud.firestore {
           && d.ancestorIds == goal(d.parentId).ancestorIds.concat([d.parentId]);
     }
 
-    // GOAL-7: same rules as creating under the new parent, and never under itself or a descendant.
+    // GOAL-8: same rules as creating under the new parent, and never under itself or a descendant.
     // Functions then rewrite the descendants' ancestorIds.
     function validMove(goalId, d) {
       return d.kind != 'pillar'
@@ -153,7 +153,7 @@ service cloud.firestore {
 
     match /users/{uid} {
       allow read: if member();
-      // AUTH-3: profile created on first sign-in.
+      // ACC-3: profile created on first sign-in.
       allow create: if member() && request.auth.uid == uid
         && request.resource.data.keys().hasAll(['name','email','photoURL','teams'])
         && request.resource.data.keys().hasOnly(['name','email','photoURL','teams'])
@@ -170,7 +170,7 @@ service cloud.firestore {
 
     match /goals/{goalId} {
       allow read: if member();
-      // GOAL-2: a shared team roadmap: every member can add, edit and move anything.
+      // A shared team strategy: every member can add, edit and move anything.
       allow create: if member()
         && validGoal(request.resource.data)
         && validCreate(request.resource.data)
@@ -181,13 +181,13 @@ service cloud.firestore {
         && validGoal(request.resource.data)
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['parentId','ancestorIds'])
             || validMove(goalId, request.resource.data));
-      // GOAL-10: any member removes a mistake: nothing below it and no update ever applied.
-      // Real work that stops is cancelled instead (GOAL-7) and kept.
+      // GOAL-9: any member removes a mistake: nothing below it and no update ever applied.
+      // Real work that stops is cancelled instead and kept.
       // ponytail: childCount lags a new child by a trigger run; a race can orphan that child,
       // which the tree then shows at the root.
       allow delete: if member() && resource.data.childCount == 0 && resource.data.lastUpdateAt == null;
 
-      // UPD-1: any member posts updates; this is the only way a goal's status changes (GOAL-4).
+      // UPD-1: any member posts updates; an update is the only way to override a goal's status (STAT-3).
       match /updates/{updateId} {
         allow read: if member();
         allow create: if member()
@@ -209,7 +209,7 @@ service cloud.firestore {
         allow delete: if false;
       }
 
-      // COM-1: anyone on the domain can comment on an update; authors can withdraw within 24h.
+      // UPD-7: anyone on the domain can comment on an update; authors can withdraw within 24h.
       match /comments/{commentId} {
         allow read: if member();
         allow create: if member()

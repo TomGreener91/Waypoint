@@ -15,7 +15,7 @@ import { compareGoals, KIND_LABELS } from '@/utils/hierarchy';
 
 const isWebUrl = (url: string) => /^https?:\/\//i.test(url);
 
-/** Everything GoalView shows for `/goals/:id` (VIEW-3), from the cycle store plus two listeners. */
+/** Everything GoalView shows for `/goals/:id`, from the cycle store plus two listeners. */
 export function useGoalPage() {
   const route = useRoute();
   const goalsStore = useGoalsStore();
@@ -90,7 +90,7 @@ export function useGoalPage() {
   // Only ever link out to http(s), whatever ended up in the data.
   const links = computed(() => goal.value?.links.filter((l) => isWebUrl(l.url)) ?? []);
 
-  // GOAL-10: anyone can delete a mistake: nothing below it and no update yet (rules enforce it).
+  // Anyone can delete a mistake: nothing below it and no update yet (rules enforce it).
   const router = useRouter();
   const deletable = computed(
     () =>
@@ -130,7 +130,7 @@ export function useGoalPage() {
   );
 
   /**
-   * Progress to show: an action's comes straight from its ticked tasks (ROLL-2), so ticking one
+   * Progress to show: an action's comes straight from its ticked tasks, so ticking one
    * moves the bar at once instead of waiting for the roll-up Function to write it back.
    */
   const shownProgress = computed(() => {

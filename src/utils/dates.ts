@@ -1,7 +1,7 @@
 import type { Timestamp } from 'firebase/firestore';
 import type { Goal } from '@/types/goal';
 
-// All dates show in Europe/London (NFR-9), whatever the viewer's machine says.
+// All dates show in Europe/London, whatever the viewer's machine says.
 const dateFmt = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Europe/London',
   dateStyle: 'medium',

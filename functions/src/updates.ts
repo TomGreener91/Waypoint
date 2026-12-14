@@ -14,7 +14,7 @@ interface UpdateDoc {
   createdAt: Timestamp;
 }
 
-/** UPD-2: applies a new update to its goal (status, metric value, due dates). */
+/** Applies a new update to its goal (status, metric value, due dates). */
 export const onUpdateCreated = onDocumentCreated(
   'goals/{goalId}/updates/{updateId}',
   async (event) => {

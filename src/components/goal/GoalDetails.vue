@@ -155,7 +155,7 @@
   );
   const carriesEffort = computed(() => (props.goal.type ? TYPE[props.goal.type].effort : false));
 
-  /** The pencil at the end of an editable row; opens that part's modal (EDIT-1). */
+  /** The pencil at the end of an editable row; opens that part's modal. */
   const EditButton: FunctionalComponent<{ label: string }> = (p, { attrs }) =>
     h('dd', { class: 'detail-edit' }, [
       h(

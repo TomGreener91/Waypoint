@@ -24,7 +24,7 @@ No notifications or email: Waypoint is the source of truth, and overdue updates 
 
 ## Data model
 
-One `goals` collection holds every node of the tree. A cycle is a year (YEAR-1): the year being viewed loads in **one query** together with the years either side (`where('cycle','in',['2026','2027','2028'])`), and each year's tree is built and numbered client-side. The neighbours are there so links across years (YEAR-3), roadmaps and goal pages see last and next year without more reads; opening an item from further away reads its `cycle` once and moves the window.
+One `goals` collection holds every node of the tree. A cycle is a year (STR-3): the year being viewed loads in **one query** (NFR-2) together with the years either side (`where('cycle','in',['2026','2027','2028'])`), and each year's tree is built and numbered client-side. The neighbours are there so links across years (STR-5), roadmaps and goal pages see last and next year without more reads; opening an item from further away reads its `cycle` once and moves the window.
 
 ### The hierarchy
 
@@ -86,7 +86,7 @@ export interface Goal {
   ownerIds: string[]; // 1–5
   contributorIds: string[];
   teams: Team[];
-  due: string | null; // any year (YEAR-2): '2028', '2027-Q3' or '2027-05-14'; parsed by utils/due.ts
+  due: string | null; // any year (GOAL-2): '2028', '2027-Q3' or '2027-05-14'; parsed by utils/due.ts
   effortDays: number | null; // projects
   tags: string[];
   links: GoalLink[];
@@ -96,7 +96,8 @@ export interface Goal {
   roadmapId: string | null; // at most one roadmap; the column comes from due
   relatedIds: string[]; // up to 20, any discipline; shown on both sides
   // ── server-written only ──
-  status: Status; // set by updates after create
+  status: Status; // automatic (STAT-2) unless an update overrides it
+  statusOverride: StatusOverride; // 'auto' | 'blocked' | 'paused' | 'cancelled'; set by updates
   rolledUpStatus: Status;
   progress: number | null; // 0–100
   lastUpdateAt: Timestamp | null;
@@ -110,9 +111,9 @@ export interface Goal {
 users/{uid}                       name, email, photoURL, teams
 goals/{goalId}                    Goal
 roadmaps/{roadmapId}              slug, cycle, discipline, title, description, ownerIds   (ROAD-1; one query, all years; cycle = the year it started)
-disciplines/{id}                  name, short (prefix such as VIS), order       (DISC-1; one small query)
-goals/{goalId}/updates/{id}       authorId, status, value?, summary, risks, decisions, learnings, createdAt
-goals/{goalId}/comments/{id}      updateId, authorId, body, createdAt   (COM-1; one listener per goal page)
+disciplines/{id}                  name, short (prefix such as VIS), order       (STR-2; one small query)
+goals/{goalId}/updates/{id}       authorId, status, statusOverride, value?, summary, risks, decisions, learnings, createdAt
+goals/{goalId}/comments/{id}      updateId, authorId, body, createdAt   (UPD-7; one listener per goal page)
 ```
 
 ### Indexes
@@ -126,7 +127,7 @@ None beyond Firestore's automatic single-field indexes: every query is one equal
 In a transaction:
 
 1. Skip if the goal already has a newer `lastUpdateAt` (triggers can arrive out of order)
-2. `goal.status = update.status`
+2. `goal.statusOverride = update.statusOverride ?? 'auto'`, `goal.status = update.status` (STAT-3)
 3. If `update.value` is set: `goal.metric.current = update.value`
 4. `lastUpdateAt = update.createdAt`, `nextUpdateDue = createdAt + cadence`
 
@@ -134,13 +135,15 @@ In a transaction:
 
 On every write, `recompute(goal)` in a transaction (goal + one query for its children):
 
-1. `rolledUpStatus = worst(own status, active children's rolledUpStatus)`, or the own status if that is `done`/`paused`/`cancelled`; `progress` from `goalProgress` (ROLL-2): an action's tasks, a key result's actions or metric, the mean of an objective's key results and of a pillar's objectives, ignoring cancelled children.
-2. Set `nextUpdateDue` from `lastUpdateAt ?? createdAt` and the cadence: `due` means the end of its due date, whether a day, a quarter or a year (London time, `dueEnd` in `cadence.ts`), `none` means no date.
-3. Write only if something changed: this is the loop guard.
+1. `progress` from `goalProgress` (STAT-5): an action's tasks, a key result's actions or metric, the mean of an objective's key results and of a pillar's objectives, ignoring cancelled children.
+2. Own `status` from `autoStatus` (STAT-2): the override if one is set; otherwise `done` at 100%, `off_track` past its due date, `at_risk` within 14 days of it under 50%, else `on_track`. Time passing alone doesn't trigger a recompute; the browser's `scheduleHealth` (`src/utils/health.ts`) applies the same thresholds live.
+3. `rolledUpStatus = worst(own status, active children's rolledUpStatus)`, or the own status if that is `done`/`paused`/`cancelled` (STAT-4).
+4. Set `nextUpdateDue` from `lastUpdateAt ?? createdAt` and the cadence: `due` means the end of its due date, whether a day, a quarter or a year (London time, `dueEnd` in `cadence.ts`), `none` means no date.
+5. Write only if something changed: this is the loop guard.
 
-When `status`, `rolledUpStatus`, `progress` or `parentId` changed (or the goal is new), also recompute the parent (and the old parent after a move). The parent's write re-triggers the function for the parent, so changes ripple up to the root. After a move, the function rewrites the descendants' `ancestorIds` (GOAL-7).
+When `status`, `rolledUpStatus`, `progress` or `parentId` changed (or the goal is new), also recompute the parent (and the old parent after a move). The parent's write re-triggers the function for the parent, so changes ripple up to the root. After a move, the function rewrites the descendants' `ancestorIds` (GOAL-8).
 
-Severity: `off_track (3) > at_risk (2) > on_track (1)`. `done`, `paused` and `cancelled` children are ignored. Due dates use `functions/src/cadence.ts` (calendar months for monthly/quarterly).
+Severity: `blocked (4) > off_track (3) > at_risk (2) > on_track (1)`. `done`, `paused` and `cancelled` children are ignored. Due dates use `functions/src/cadence.ts` (calendar months for monthly/quarterly).
 
 Goals that existed before the Functions were running get their derived fields on their next write; re-running `npm run seed` backfills the seeded ones.
 
@@ -165,13 +168,13 @@ export const metricProgress = (m: Metric): number =>
 
 `firestore.rules` is the source of truth; every rule has a test in `tests/rules.test.ts` (NFR-1). In short:
 
-- **Members** (verified email on the company domain) read everything; nobody else reads anything (AUTH-2). Temporarily, anonymous guest accounts are members too (AUTH-5); delete `guest()` and turn off Anonymous sign-in to close it.
-- **Users** create and edit only their own profile; only `name`, `photoURL` and `teams` change after creation (AUTH-3).
-- **Goals**: any member creates, edits and moves anything (GOAL-2); the rules check shape and structure, not who. Shape, parent kinds, types, owners (who must exist), teams, tasks, the year (four digits), the due date's format and the roadmap (which must exist) are validated (GOAL-1, GOAL-3, GOAL-5, GOAL-9, ROAD-2, YEAR-1, YEAR-2). Server fields start at fixed defaults and are never client-written afterwards (ROLL-3). `slug`, `cycle` and `kind` are fixed; moves follow the create rules under the new parent (GOAL-7). Any member deletes, but only a goal with `childCount == 0` and no applied update (GOAL-10).
+- **Members** (verified email on the company domain) read everything; nobody else reads anything (ACC-2). Temporarily, anonymous guest accounts are members too (ACC-4); delete `guest()` and turn off Anonymous sign-in to close it.
+- **Users** create and edit only their own profile; only `name`, `photoURL` and `teams` change after creation (ACC-3).
+- **Goals**: any member creates, edits and moves anything; the rules check shape and structure, not who. Shape, parent kinds, types, owners (who must exist), teams, tasks, the year (four digits), the due date's format and the roadmap (which must exist) are validated (STR-1, STR-3, GOAL-1, GOAL-2, GOAL-3, GOAL-5, ROAD-2). Server fields start at fixed defaults and are never client-written afterwards, nor is `statusOverride` (STAT-6). `slug`, `cycle` and `kind` are fixed; moves follow the create rules under the new parent (GOAL-8). Any member deletes, but only a goal with `childCount == 0` and no applied update (GOAL-9).
 - **Updates**: any member posts; status and value are fixed once posted; the author can reword for 24h; never deleted (UPD-1, UPD-4).
-- **Comments**: any member comments on an existing update; authors can delete their own within 24h; no edits (COM-1).
-- **Disciplines**: any member adds or renames one (name, a prefix of up to 6 characters, order); never deleted (DISC-1). A pillar must name a discipline that exists; nothing below a pillar may name one.
-- **Related items**: `relatedIds` is a list of up to 20 strings. They are not checked for existence (too many reads); the app drops links to items that are gone (DISC-3).
+- **Comments**: any member comments on an existing update; authors can delete their own within 24h; no edits (UPD-7).
+- **Disciplines**: any member adds or renames one (name, a prefix of up to 6 characters, order); never deleted (STR-2). A pillar must name a discipline that exists; nothing below a pillar may name one.
+- **Related items**: `relatedIds` is a list of up to 20 strings. They are not checked for existence (too many reads); the app drops links to items that are gone (STR-5).
 - **Roadmaps**: any member creates and edits; never deleted, because goals point at them (ROAD-1). They span years; `cycle` only records the year a roadmap started.
 - Everything else is denied.
 
@@ -195,11 +198,11 @@ src/
     due.ts                   due dates (year, quarter, day), labels, buckets, year options
   composables/
     useGoalTree.ts           flat list → tree
-    useGoalFilters.ts        filters synced to the route query (VIEW-2)
+    useGoalFilters.ts        filters synced to the route query (VIEW-3)
     useTreeNavigation.ts     WAI-ARIA tree keyboard model (NFR-3)
-    useGoalFieldEditor.ts    one part of a goal in a modal; saves only its fields (EDIT-1)
+    useGoalFieldEditor.ts    one part of a goal in a modal; saves only its fields (GOAL-7)
     useGoalQuickEdit.ts      single choices saved as picked: discipline, roadmap, cadence
-    useGoalCreate.ts         new item in a modal, then its page (EDIT-2)
+    useGoalCreate.ts         new item in a modal, then its page (GOAL-6)
     …                        one composable per view/form with more than ~50 lines of logic
   types/goal.ts
   views/
@@ -240,7 +243,7 @@ The template's CSP blocks Firebase. Add:
 | #   | Decision                                          | Why                                                                                                                       | Revisit if                                                         |
 | --- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | 1   | One `goals` collection with `kind`                | One query per cycle, one generic tree component                                                                           | More than ~2,000 goals per cycle                                   |
-| 2   | Status changes only via updates                   | Every status change carries a reason; history for free                                                                    | Users find it too heavy for trivial changes                        |
+| 2   | Status is worked out; only overrides need updates | Status follows evidence (progress, due dates); every override (blocked, on hold, cancelled) carries a reason              | Teams need to set at risk or off track by hand                     |
 | 3   | Roll-ups computed in Functions                    | Clients can't fake them; trivial cost at this scale                                                                       | Trigger latency becomes noticeable                                 |
 | 4   | No notifications (email, digest, follow)          | The app is the source of truth; nothing to maintain or tune                                                               | Overdue updates pile up despite the Attention view                 |
 | 5   | Comments live per goal, keyed by `updateId`       | One listener per goal page instead of one per update                                                                      | Comments need to exist without an update                           |
@@ -249,7 +252,7 @@ The template's CSP blocks Firebase. Add:
 | 8   | Levels defined in one config (`LEVELS`)           | Deeper or differently classified levels are a config change                                                               | Levels need per-team or per-cycle variations                       |
 | 9   | Tasks are a checklist, not a level                | Steps inside an action don't need owners, status or updates                                                               | Tasks need their own owners or history                             |
 | 10  | Self-hosted fonts (`@fontsource`)                 | A crafted look without a CDN; the CSP allows only `'self'`                                                                | Bundle size matters more than the type                             |
-| 11  | Everyone edits everything                         | A shared team roadmap; ownership is a label, not a lock                                                                   | Mistakes or vandalism need an audit trail (HIST-1)                 |
+| 11  | Everyone edits everything                         | A shared team roadmap; ownership is a label, not a lock                                                                   | Mistakes or vandalism need an audit trail (GOAL-10)                |
 | 12  | Discipline stored on pillars only                 | Moving a pillar between disciplines is one field; items below follow without a rewrite                                    | A query needs one discipline's items without the rest              |
 | 13  | Related links stored once, shown both ways        | One write per link and no two-sided consistency to keep; the app unions both directions                                   | Links need a kind (e.g. depends on) or a note                      |
 | 14  | A year loads with its neighbours (one `in` query) | Cross-year links, roadmaps and Q4 planning need last and next year; three small years are still one cheap query           | A year grows past ~1,000 goals, or links reach further than a year |

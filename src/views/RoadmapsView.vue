@@ -232,7 +232,7 @@
       .map(([year, count]) => ({ year, count }));
   };
 
-  /** "2026 DEV 1.2" for items from another year's strategy (YEAR-3), else "DEV 1.2". */
+  /** "2026 DEV 1.2" for items from another year's strategy, else "DEV 1.2". */
   const codeOf = (g: Goal) =>
     [g.cycle !== cycle.value && g.cycle, disciplinesStore.prefixed(g)].filter(Boolean).join(' ');
 

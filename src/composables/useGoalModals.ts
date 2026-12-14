@@ -11,7 +11,7 @@ export type GoalPanel =
   | null;
 
 /**
- * The goal page's modals (EDIT-1, EDIT-3): one for updates, cancelling and moving, one for
+ * The goal page's modals: one for updates, cancelling and moving, one for
  * editing a part. Both close when you go to another goal.
  */
 export function useGoalModals(goal: Ref<Goal | undefined>, panel: Ref<GoalPanel>) {

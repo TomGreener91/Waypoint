@@ -25,7 +25,7 @@ export type NewUpdate = UpdateText & {
 const read = <T>(d: QueryDocumentSnapshot): T =>
   ({ ...d.data({ serverTimestamps: 'estimate' }), id: d.id }) as T;
 
-/** Listens to a goal's update timeline, newest first (UPD-3). */
+/** Listens to a goal's update timeline, newest first. */
 export function listenUpdates(
   goalId: string,
   onData: (updates: GoalUpdate[]) => void,
@@ -38,7 +38,7 @@ export function listenUpdates(
   );
 }
 
-/** Posts an update (UPD-1); a Function then applies it to the goal (UPD-2). */
+/** Posts an update; a Function then applies it to the goal. */
 export async function postUpdate(
   goalId: string,
   authorId: string,
@@ -51,7 +51,7 @@ export async function postUpdate(
   });
 }
 
-/** Rewords an update within its 24h window (UPD-4); status and value can't change. */
+/** Rewords an update within its 24h window; status and value can't change. */
 export function editUpdate(goalId: string, updateId: string, text: UpdateText): Promise<void> {
   return updateDoc(doc(db, 'goals', goalId, 'updates', updateId), { ...text });
 }
@@ -69,7 +69,7 @@ export function listenComments(
   );
 }
 
-/** Adds a comment to an update (COM-1). */
+/** Adds a comment to an update. */
 export async function addComment(
   goalId: string,
   updateId: string,

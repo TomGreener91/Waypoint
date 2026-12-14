@@ -1,6 +1,6 @@
 # Strategy content
 
-`2027-master-list.md` is the editable source of truth for the 2027 strategy content. Edit it, then regenerate `seed/strategy-2027.yaml` from it. Re-seeding keeps ticked tasks (GOAL-8). The editing format is at the top of the master list.
+`2027-master-list.md` is the editable source of truth for the 2027 strategy content. Edit it, then regenerate `seed/strategy-2027.yaml` from it. Re-seeding keeps ticked tasks (DATA-1). The editing format is at the top of the master list.
 
 ## Conventions
 

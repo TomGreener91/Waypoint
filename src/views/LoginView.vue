@@ -111,7 +111,7 @@
       ? defineAsyncComponent(() => import('@/components/DevSignIn.vue'))
       : null;
 
-  // AUTH-5 (temporary): anonymous guest sign-in, switched on per build.
+  // Temporary: anonymous guest sign-in, switched on per build.
   const GUEST_SIGNIN = import.meta.env.VITE_GUEST_SIGNIN === 'true';
 
   const WAYPOINTS: [number, number][] = [
@@ -136,7 +136,7 @@
     return typeof r === 'string' && r.startsWith('/') && !r.startsWith('//') ? r : '/';
   };
 
-  // AUTH-1: back to the page they asked for once signed in.
+  // Back to the page they asked for once signed in.
   watch(
     status,
     (s) => {

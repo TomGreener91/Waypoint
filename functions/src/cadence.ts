@@ -1,5 +1,5 @@
 // Pure due-date maths for update cadences (UPD-2, UPD-5). Tested in tests/rollup.test.ts.
-// Due dates follow Europe/London (NFR-9).
+// Due dates follow Europe/London (NFR-8).
 import type { Cadence, Due } from './types.js';
 
 const DAY_MS = 86_400_000;
@@ -33,7 +33,7 @@ export function quarterEnd(year: number, quarter: 1 | 2 | 3 | 4): Date {
 const DUE_RE = /^(\d{4})(?:-Q([1-4])|-(\d{2})-(\d{2}))?$/;
 
 /**
- * The last moment a due date covers, in London (YEAR-2): the end of the day, quarter or year.
+ * The last moment a due date covers, in London (GOAL-2): the end of the day, quarter or year.
  * Null when there is none or it isn't a valid due date.
  */
 export function dueEnd(due: Due | null | undefined): Date | null {

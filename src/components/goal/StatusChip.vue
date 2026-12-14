@@ -21,7 +21,7 @@
 
   defineProps<{ status: Status; compact?: boolean; icon?: boolean }>();
 
-  // Text and icon carry the meaning; colour only reinforces it (NFR-3).
+  // Text and icon carry the meaning; colour only reinforces it.
   const STYLE: Record<Status, { icon: IconName; text: string }> = {
     on_track: { icon: 'circle-check', text: 'text-status-good' },
     at_risk: { icon: 'triangle-alert', text: 'text-status-warn' },

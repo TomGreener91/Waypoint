@@ -18,7 +18,7 @@
   --color-sheet: #fbf9f4;
   --color-ink: #1d1c1a;
 
-  /* 6.2:1 on paper; safe for small text (NFR-3) */
+  /* 6.2:1 on paper; safe for small text */
   --color-ink-2: #5c5850;
 
   /* Decoration only (guides, ticks); never text */

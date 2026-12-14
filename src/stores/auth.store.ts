@@ -13,7 +13,7 @@ import type { Team, UserProfile } from '@/types/goal';
 import { errorMessage, isPermissionDenied } from '@/utils/errors';
 import { logger } from '@/utils/logger';
 
-/** `denied`: signed in with Google but outside the company domain (AUTH-2). */
+/** `denied`: signed in with Google but outside the company domain. */
 export type AuthStatus = 'loading' | 'signedOut' | 'denied' | 'signedIn';
 
 export const useAuthStore = defineStore('auth', () => {
@@ -68,7 +68,7 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  /** Signs in as a temporary guest (AUTH-5); `name` labels the new profile. */
+  /** Signs in as a temporary guest; `name` labels the new profile. */
   async function signInGuest(name: string): Promise<void> {
     error.value = null;
     guestName = name.trim() || undefined;
@@ -85,7 +85,7 @@ export const useAuthStore = defineStore('auth', () => {
     await signOutUser();
   }
 
-  /** Saves the user's teams (AUTH-3). */
+  /** Saves the user's teams. */
   async function setTeams(teams: Team[]): Promise<void> {
     if (!profile.value) return;
     await saveTeams(profile.value.uid, teams);

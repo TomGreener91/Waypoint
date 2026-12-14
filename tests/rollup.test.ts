@@ -35,7 +35,7 @@ const child = (
   status: Status = 'on_track',
 ): ProgressChild => ({ kind, progress, status });
 
-describe('worst / rolledUpStatus (ROLL-1)', () => {
+describe('worst / rolledUpStatus (STAT-4)', () => {
   it('ranks off_track > at_risk > on_track', () => {
     expect(worst(['on_track', 'at_risk'])).toBe('at_risk');
     expect(worst(['at_risk', 'off_track', 'on_track'])).toBe('off_track');
@@ -60,7 +60,7 @@ describe('worst / rolledUpStatus (ROLL-1)', () => {
   });
 });
 
-describe('metricProgress (GOAL-5)', () => {
+describe('metricProgress (GOAL-3)', () => {
   it('measures increase and decrease metrics', () => {
     expect(metricProgress(metric({ baseline: 78, target: 95, current: 86.5 }))).toBe(50);
     expect(
@@ -82,7 +82,7 @@ describe('metricProgress (GOAL-5)', () => {
   });
 });
 
-describe('goalProgress (ROLL-2)', () => {
+describe('goalProgress (STAT-5)', () => {
   const task = (done: boolean) => ({ title: 't', due: null, done });
 
   it('counts an action as done, or by its tasks', () => {
@@ -160,7 +160,7 @@ describe('nextDue (UPD-2, UPD-5)', () => {
     );
   });
 
-  it("is the end of the due date in London for 'due' (YEAR-2)", () => {
+  it("is the end of the due date in London for 'due' (GOAL-2)", () => {
     // 30 Jun is in BST, so the quarter ends at 22:59:59.999 UTC.
     expect(quarterEnd(2027, 2).toISOString()).toBe('2027-06-30T22:59:59.999Z');
     expect(quarterEnd(2027, 4).toISOString()).toBe('2027-12-31T23:59:59.999Z');

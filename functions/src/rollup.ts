@@ -1,4 +1,4 @@
-// Pure roll-up logic (ROLL-1, ROLL-2). No Firebase imports; unit-tested in tests/rollup.test.ts.
+// Pure roll-up logic (STAT-2, STAT-4, STAT-5). No Firebase imports; unit-tested in tests/rollup.test.ts.
 import type { GoalKind, GoalTask, GoalType, Metric, Status, StatusOverride } from './types.js';
 
 const SEVERITY: Partial<Record<Status, number>> = {
@@ -11,7 +11,7 @@ const SEVERITY: Partial<Record<Status, number>> = {
 /** done, paused and cancelled don't take part in roll-up. */
 export const isActive = (status: Status): boolean => status in SEVERITY;
 
-/** The most severe active status (off_track > at_risk > on_track); on_track when none are active. */
+/** The most severe active status (blocked > off_track > at_risk > on_track), else on_track. */
 export const worst = (statuses: Status[]): Status =>
   statuses.reduce<Status>(
     (acc, s) => ((SEVERITY[s] ?? 0) > (SEVERITY[acc] ?? 0) ? s : acc),
@@ -19,7 +19,7 @@ export const worst = (statuses: Status[]): Status =>
   );
 
 /**
- * ROLL-1: the worst of a goal's own status and its active children's rolled-up statuses.
+ * STAT-4: the worst of a goal's own status and its active children's rolled-up statuses.
  * A goal that is itself done, paused or cancelled keeps that status.
  */
 export const rolledUpStatus = (own: Status, childRolledUp: Status[]): Status =>
@@ -28,8 +28,8 @@ export const rolledUpStatus = (own: Status, childRolledUp: Status[]): Status =>
 const DAY_MS = 86_400_000;
 
 /**
- * Computes a goal's own status automatically from progress and due date unless an explicit
- * override ('blocked' | 'paused' | 'cancelled') is active.
+ * STAT-2, STAT-3: computes a goal's own status automatically from progress and due date unless
+ * an explicit override ('blocked' | 'paused' | 'cancelled') is active.
  */
 export function autoStatus(
   goal: ProgressGoal & { statusOverride?: StatusOverride; dueEndMs?: number | null },
@@ -60,7 +60,7 @@ const round1 = (n: number) => Math.round(n * 10) / 10;
 const mean = (values: number[]) =>
   values.length ? round1(values.reduce((a, b) => a + b, 0) / values.length) : null;
 
-/** GOAL-5: (current − baseline) / (target − baseline), clamped 0–100; works for 'decrease' too. */
+/** GOAL-3: (current − baseline) / (target − baseline), clamped 0–100; works for 'decrease' too. */
 export function metricProgress(m: Metric): number {
   if (m.target === m.baseline) {
     const reached = m.direction === 'increase' ? m.current >= m.target : m.current <= m.target;
@@ -90,7 +90,7 @@ const counted = (children: ProgressChild[], kind: GoalKind) =>
     .map((c) => c.progress as number);
 
 /**
- * ROLL-2, following the strategy doc:
+ * STAT-5, following the strategy doc:
  * - action: 100 when done, else the share of its tasks done (0 with no tasks);
  * - key result: a quick-wins or measure type with a measure uses it; otherwise the
  *   mean of its actions, which is the share done when actions have no tasks;

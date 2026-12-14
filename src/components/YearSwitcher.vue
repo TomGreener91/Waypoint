@@ -23,7 +23,7 @@
   const SAME_PAGE = ['home', 'tree', 'roadmaps', 'progress', 'attention', 'mine'];
 
   /**
-   * YEAR-1: opens another year on the same page where it has one. An item belongs to one year,
+   * Opens another year on the same page where it has one. An item belongs to one year,
    * so from its page you land on that discipline's strategy for the new year.
    */
   function onChange(event: Event): void {

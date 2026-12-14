@@ -1,5 +1,5 @@
 /**
- * Exports a cycle in the seed YAML format (NFR-6), so it round-trips with seed.ts:
+ * Exports a cycle in the seed YAML format, so it round-trips with seed.ts:
  *   npm run export -- 2027 [out.yaml]
  * Writes to stdout without a file. Targets the emulators unless FIREBASE_PROJECT is set.
  * Status and history aren't part of the seed format; they stay in Firestore.

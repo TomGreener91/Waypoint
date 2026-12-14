@@ -4,7 +4,7 @@ import { listenComments, listenUpdates } from '@/services/updates.service';
 import type { Goal, GoalUpdate, UpdateComment } from '@/types/goal';
 import { errorMessage } from '@/utils/errors';
 
-/** Live updates and comments for one goal page (two listeners), plus value deltas for UPD-3. */
+/** Live updates and comments for one goal page (two listeners), plus value deltas for the timeline. */
 export function useGoalActivity(goal: Ref<Goal | undefined>) {
   const updates = ref<GoalUpdate[]>([]);
   const comments = ref<UpdateComment[]>([]);

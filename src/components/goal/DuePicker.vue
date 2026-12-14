@@ -58,7 +58,7 @@
     /** Id for the selected precision option, so a form error can focus it. */
     fieldId?: string;
   }>();
-  /** '2028', '2027-Q3', '2027-05-14' or null (YEAR-2). */
+  /** '2028', '2027-Q3', '2027-05-14' or null. */
   const model = defineModel<string | null>({ required: true });
 
   const PRECISIONS: { value: DuePrecision | 'none'; label: string }[] = [

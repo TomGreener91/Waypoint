@@ -2,10 +2,8 @@
 
 Strategy, goals and progress tracking for the Dev and UX teams: a goal tree (pillar → objective → key result → action, with tasks on actions), roadmaps laid out by quarter, regular updates with comments, and automatic status and progress roll-up. Vue 3 + TypeScript + Vite + Pinia + Tailwind 4 on Firebase.
 
-- Product and scope: [docs/PRD.md](docs/PRD.md)
-- Requirements: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md)
+- Purpose, requirements and open work: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md)
 - Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-- Milestones: [docs/BACKLOG.md](docs/BACKLOG.md)
 - Agent instructions and conventions: [AGENTS.md](AGENTS.md) (`CLAUDE.md` imports it) and [.supporting_docs/RELEASE_PROCESS.md](.supporting_docs/RELEASE_PROCESS.md)
 
 > **Local only for now.** Everything runs against the Firebase Emulator Suite using the offline demo project `demo-waypoint`. No Firebase account, `firebase login` or real project is needed.
@@ -34,8 +32,8 @@ The Firebase CLI is a dev dependency. Use `npx firebase …` (or the npm scripts
 | `npm run test`                            | Vitest: Security Rules and roll-up tests. Needs the emulators running; uses its own project ID, so dev data is untouched.        |
 | `npm run test:ci`                         | Same tests, starting and stopping the Firestore and Auth emulators itself (what CI runs; stop `npm run emulators` first).        |
 | `npm run seed -- seed/strategy-2027.yaml` | Upserts a cycle from YAML, keyed by `slug` (safe to re-run). Creates fake Google accounts for unknown emails on the emulators.   |
-| `npm run set-admin -- <email> [--remove]` | Grants or removes the `admin` claim (AUTH-4).                                                                                    |
-| `npm run export -- <cycle> [out.yaml]`    | Exports a cycle in the seed format (NFR-6); stdout without a file. Round-trips with `seed`.                                      |
+| `npm run set-admin -- <email> [--remove]` | Grants or removes the `admin` claim.                                                                                             |
+| `npm run export -- <cycle> [out.yaml]`    | Exports a cycle in the seed format; stdout without a file. Round-trips with `seed`.                                              |
 | `npm run build`                           | Type-check and production build to `dist/`.                                                                                      |
 
 `seed` and `set-admin` target the emulators unless `FIREBASE_PROJECT=<project-id>` is set (then they need Application Default Credentials, e.g. `gcloud auth application-default login`).
@@ -78,7 +76,7 @@ Quickest: in development mode the login page has **Development only: sign in as*
 
 Or click **Sign in with Google**. The emulator's popup lists existing fake accounts: the seed creates `head.of.dev` and `head.of.ux` `@company.com` (pillar owners) and an `unassigned@company.com` placeholder that owns everything else until the review assigns owners. The dev-only buttons on the sign-in page also create `dev.lead` and `ux.lead`. Pick one, or choose **Add new account** and enter an email on the allowed domain (currently the placeholder `company.com`).
 
-Security Rules only let in verified emails on the company domain. Anyone else sees **Access denied** (AUTH-2): try **Add new account** with a `@gmail.com` address.
+Security Rules only let in verified emails on the company domain. Anyone else sees **Access denied**: try **Add new account** with a `@gmail.com` address.
 
 Everyone signed in on the domain can do everything: add, edit, move, tick tasks, post updates, and delete mistakes (items with nothing below them and no updates). Owners show who is accountable; they don't restrict anyone.
 
@@ -129,7 +127,7 @@ npm run lint:types
 npm run health-check
 ```
 
-Commits follow Conventional Commits (enforced by commitlint and husky) and reference requirement IDs, e.g. `feat(goals): status roll-up (ROLL-1)`. See [.supporting_docs/RELEASE_PROCESS.md](.supporting_docs/RELEASE_PROCESS.md).
+Commits follow Conventional Commits (enforced by commitlint and husky) and reference requirement IDs, e.g. `feat(goals): automatic status (STAT-2)`. See [.supporting_docs/RELEASE_PROCESS.md](.supporting_docs/RELEASE_PROCESS.md).
 
 ## Moving to a real Firebase project
 

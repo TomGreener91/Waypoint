@@ -39,7 +39,7 @@ const bob = () => as('bob'); // owns the objective
 const carol = () => as('carol'); // contributor on the objective
 const dave = () => as('dave'); // member, no goals
 const eve = () => as('eve', { email: 'eve@gmail.com' }); // outside the domain
-/** An anonymous "Continue as guest" account (AUTH-5): no email at all. */
+/** An anonymous "Continue as guest" account: no email at all. */
 const guest = (uid = 'gus') =>
   env
     .authenticatedContext(uid, { firebase: { sign_in_provider: 'anonymous' } })
@@ -214,7 +214,7 @@ afterAll(async () => {
   await env.cleanup();
 });
 
-describe('access (AUTH-2)', () => {
+describe('access (ACC-2)', () => {
   it('lets members read goals and users', async () => {
     await assertSucceeds(getDoc(doc(dave(), 'goals', 'P')));
     await assertSucceeds(getDoc(doc(dave(), 'users', 'bob')));
@@ -234,7 +234,7 @@ describe('access (AUTH-2)', () => {
   });
 });
 
-describe('users (AUTH-3)', () => {
+describe('users (ACC-3)', () => {
   const profile = { name: 'Frank', email: 'frank@company.com', photoURL: null, teams: [] };
 
   it('creates your own profile on first sign-in', async () => {
@@ -251,7 +251,7 @@ describe('users (AUTH-3)', () => {
     await assertFails(setDoc(doc(eve(), 'users', 'eve'), { ...profile, email: 'eve@gmail.com' }));
   });
 
-  it('lets a guest create a profile with no email and read the strategy (AUTH-5)', async () => {
+  it('lets a guest create a profile with no email and read the strategy (ACC-4)', async () => {
     const guestProfile = { name: 'Guest gus', email: '', photoURL: null, teams: [] };
     await assertSucceeds(setDoc(doc(guest(), 'users', 'gus'), guestProfile));
     await assertFails(
@@ -269,7 +269,7 @@ describe('users (AUTH-3)', () => {
   });
 });
 
-describe('goal create (GOAL-1, GOAL-2, GOAL-5)', () => {
+describe('goal create (STR-1, GOAL-1, GOAL-3)', () => {
   it('lets admins create pillars and objectives', async () => {
     await assertSucceeds(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal()));
     await assertSucceeds(
@@ -453,7 +453,7 @@ describe('goal create (GOAL-1, GOAL-2, GOAL-5)', () => {
   });
 });
 
-describe('goal update and delete (GOAL-4, ROLL-3)', () => {
+describe('goal update and delete (STAT-6, GOAL-9)', () => {
   it('lets owners, contributors and admins edit', async () => {
     await assertSucceeds(updateDoc(doc(bob(), 'goals', 'O'), { title: 'Renamed' }));
     await assertSucceeds(updateDoc(doc(carol(), 'goals', 'O'), { tags: ['dora'] }));
@@ -511,7 +511,7 @@ describe('goal update and delete (GOAL-4, ROLL-3)', () => {
   });
 });
 
-describe('move (GOAL-7)', () => {
+describe('move (GOAL-8)', () => {
   it('lets editors move a key result or action under another goal they edit', async () => {
     await assertSucceeds(
       updateDoc(doc(bob(), 'goals', 'I'), { parentId: 'K', ancestorIds: ['P', 'O', 'K'] }),
@@ -586,7 +586,7 @@ describe('updates (UPD-1, UPD-4)', () => {
   });
 });
 
-describe('comments (COM-1)', () => {
+describe('comments (UPD-7)', () => {
   const add = (db: Firestore, data: Record<string, unknown>) =>
     setDoc(doc(collection(db, 'goals', 'O', 'comments')), data);
 
@@ -613,7 +613,7 @@ describe('comments (COM-1)', () => {
   });
 });
 
-describe('actions, tasks and roadmaps', () => {
+describe('actions, tasks and roadmaps (STR-1, GOAL-5, ROAD-2)', () => {
   const action = (over: Record<string, unknown> = {}) =>
     newGoal({
       kind: 'action',
@@ -665,7 +665,7 @@ describe('actions, tasks and roadmaps', () => {
   });
 });
 
-describe('years and due dates (YEAR-1, YEAR-2)', () => {
+describe('years and due dates (STR-3, GOAL-2)', () => {
   it('takes a due date in any year: a year, a quarter or a day', async () => {
     for (const due of ['2028', '2027-Q3', '2026-Q4', '2027-05-14', '2030-12-31', null]) {
       await assertSucceeds(updateDoc(doc(bob(), 'goals', 'O'), { due }));
@@ -691,7 +691,7 @@ describe('years and due dates (YEAR-1, YEAR-2)', () => {
   });
 });
 
-describe('disciplines and related items', () => {
+describe('disciplines and related items (STR-2, STR-5)', () => {
   it('needs pillars to name a discipline that exists, and nothing else to name one', async () => {
     await assertSucceeds(setDoc(doc(bob(), 'goals', 'Pd1'), newGoal()));
     await assertFails(setDoc(doc(bob(), 'goals', 'Pd2'), newGoal({ discipline: 'nope' })));
@@ -733,7 +733,7 @@ describe('disciplines and related items', () => {
   });
 });
 
-describe('roadmaps', () => {
+describe('roadmaps (ROAD-1)', () => {
   it('lets members read and outsiders not', async () => {
     await assertSucceeds(getDoc(doc(dave(), 'roadmaps', 'RM')));
     await assertFails(getDoc(doc(eve(), 'roadmaps', 'RM')));

@@ -18,7 +18,7 @@ import type { Goal, GoalEditable, GoalKind, GoalTask } from '@/types/goal';
 const goals = collection(db, 'goals');
 
 /**
- * Listens to a few whole years with one query (NFR-2, YEAR-3): the year being viewed and its
+ * Listens to a few whole years with one query: the year being viewed and its
  * neighbours. Trees are built client-side.
  */
 export function listenYears(
@@ -80,7 +80,7 @@ export function updateGoal(id: string, fields: Partial<GoalEditable>): Promise<v
   return updateDoc(doc(goals, id), { ...fields });
 }
 
-/** Deletes a mistake (GOAL-10): nothing below it, never updated; rules enforce it. */
+/** Deletes a mistake: nothing below it, never updated; rules enforce it. */
 export function deleteGoal(id: string): Promise<void> {
   return deleteDoc(doc(goals, id));
 }
@@ -90,7 +90,7 @@ export function saveTasks(id: string, tasks: GoalTask[]): Promise<void> {
   return updateDoc(doc(goals, id), { tasks });
 }
 
-/** Re-parents a goal to position `order` (GOAL-7); a Function then fixes its descendants' ancestorIds. */
+/** Re-parents a goal to position `order`; a Function then fixes its descendants' ancestorIds. */
 export function moveGoal(goal: Goal, newParent: Goal, order: number): Promise<void> {
   return updateDoc(doc(goals, goal.id), {
     parentId: newParent.id,
@@ -99,7 +99,7 @@ export function moveGoal(goal: Goal, newParent: Goal, order: number): Promise<vo
   });
 }
 
-/** Relates two goals (any discipline); stored once, shown on both (VIEW-3). */
+/** Relates two goals (any discipline); stored once, shown on both. */
 export function addRelated(goal: Goal, otherId: string): Promise<void> {
   return updateDoc(doc(goals, goal.id), {
     relatedIds: [...new Set([...goal.relatedIds, otherId])],

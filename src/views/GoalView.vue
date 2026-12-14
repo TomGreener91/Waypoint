@@ -78,7 +78,7 @@
         update with another status to bring it back.
       </p>
 
-      <!-- Updates, moves and edits open over the page instead of pushing it down (EDIT-1, EDIT-3). -->
+      <!-- Updates, moves and edits open over the page instead of pushing it down. -->
       <AppModal
         :open="!!panel"
         :title="panelTitle"
