@@ -1,3 +1,9 @@
+## [1.1.1](https://github.com/TomGreener91/Waypoint/compare/v1.1.0...v1.1.1) (2026-12-16)
+
+### Bug Fixes
+
+- **release:** publish latest main changes ([41c954a](https://github.com/TomGreener91/Waypoint/commit/41c954a699791122f56c01c42228626d39bf706d))
+
 # [1.1.0](https://github.com/TomGreener91/Waypoint/compare/v1.0.0...v1.1.0) (2026-11-27)
 
 ### Features
