@@ -217,7 +217,7 @@ src/
 functions/src/
   index.ts  admin.ts  rollup.ts  cadence.ts  updates.ts  goals.ts  types.ts
 scripts/   seed.ts  export.ts  set-admin.ts
-seed/      strategy-2027.yaml
+seed/      strategy-sample.yaml
 tests/     rules.test.ts  rollup.test.ts
 firebase.json  firestore.rules  firestore.indexes.json  .firebaserc
 ```

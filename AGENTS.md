@@ -70,7 +70,7 @@ Read before working:
 ```sh
 npm run dev                                   # app (connects to emulators in dev)
 firebase emulators:start --import=.emulator-data --export-on-exit
-npm run seed -- seed/strategy-2027.yaml       # against emulators unless FIREBASE_PROJECT is set
+npm run seed -- seed/strategy-sample.yaml       # against emulators unless FIREBASE_PROJECT is set
 npx vitest run                                # rules + rollup tests (emulators must be running)
 npm run build && firebase deploy --only firestore,functions   # manual until M3 CI
 ```

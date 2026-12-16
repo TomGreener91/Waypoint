@@ -24,17 +24,17 @@ The Firebase CLI is a dev dependency. Use `npx firebase …` (or the npm scripts
 
 ## Running
 
-| Command                                   | What it does                                                                                                                     |
-| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run dev:all`                         | Builds Functions, starts the emulators and the Vite dev server together. Ctrl+C stops both and exports emulator data.            |
-| `npm run emulators`                       | Builds Functions and starts the emulators only (Auth, Firestore, Functions, Hosting, UI), importing/exporting `.emulator-data/`. |
-| `npm run dev`                             | Vite dev server only (start the emulators separately).                                                                           |
-| `npm run test`                            | Vitest: Security Rules and roll-up tests. Needs the emulators running; uses its own project ID, so dev data is untouched.        |
-| `npm run test:ci`                         | Same tests, starting and stopping the Firestore and Auth emulators itself (what CI runs; stop `npm run emulators` first).        |
-| `npm run seed -- seed/strategy-2027.yaml` | Upserts a cycle from YAML, keyed by `slug` (safe to re-run). Creates fake Google accounts for unknown emails on the emulators.   |
-| `npm run set-admin -- <email> [--remove]` | Grants or removes the `admin` claim.                                                                                             |
-| `npm run export -- <cycle> [out.yaml]`    | Exports a cycle in the seed format; stdout without a file. Round-trips with `seed`.                                              |
-| `npm run build`                           | Type-check and production build to `dist/`.                                                                                      |
+| Command                                     | What it does                                                                                                                     |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev:all`                           | Builds Functions, starts the emulators and the Vite dev server together. Ctrl+C stops both and exports emulator data.            |
+| `npm run emulators`                         | Builds Functions and starts the emulators only (Auth, Firestore, Functions, Hosting, UI), importing/exporting `.emulator-data/`. |
+| `npm run dev`                               | Vite dev server only (start the emulators separately).                                                                           |
+| `npm run test`                              | Vitest: Security Rules and roll-up tests. Needs the emulators running; uses its own project ID, so dev data is untouched.        |
+| `npm run test:ci`                           | Same tests, starting and stopping the Firestore and Auth emulators itself (what CI runs; stop `npm run emulators` first).        |
+| `npm run seed -- seed/strategy-sample.yaml` | Upserts a cycle from YAML, keyed by `slug` (safe to re-run). Creates fake Google accounts for unknown emails on the emulators.   |
+| `npm run set-admin -- <email> [--remove]`   | Grants or removes the `admin` claim.                                                                                             |
+| `npm run export -- <cycle> [out.yaml]`      | Exports a cycle in the seed format; stdout without a file. Round-trips with `seed`.                                              |
+| `npm run build`                             | Type-check and production build to `dist/`.                                                                                      |
 
 `seed` and `set-admin` target the emulators unless `FIREBASE_PROJECT=<project-id>` is set (then they need Application Default Credentials, e.g. `gcloud auth application-default login`).
 
@@ -42,7 +42,7 @@ The Firebase CLI is a dev dependency. Use `npx firebase …` (or the npm scripts
 
 ```sh
 npm run emulators                              # terminal 1
-npm run seed -- seed/strategy-2027.yaml        # terminal 2: sample 2027 tree + 4 fake accounts
+npm run seed -- seed/strategy-sample.yaml      # terminal 2: sample 2027 tree + 4 fake accounts
 npm run set-admin -- head.of.dev@company.com   # optional: the admin claim gates nothing today
 npm run dev                                    # then open http://localhost:26353
 ```
@@ -104,7 +104,7 @@ Pick the year in the header. Every strategy page carries it in the address (`/20
 - **Editing**: there's no edit page. On the goal page, the pencil next to a part (title, criteria, notes, tasks, measure, links, or a row in Details) opens it in a modal; discipline, roadmap and update rhythm save as soon as you pick them. New items start in a modal from the tree, then open on their page.
 - **Views**: filters on the tree (team, quarter, owner, status, tag, show cancelled) stay in the URL, so filtered views can be shared. **Attention** lists at-risk, off-track and overdue goals by owner; **My goals** lists yours by next due date.
 
-If you seeded before the Functions were running, run `npm run seed -- seed/strategy-2027.yaml` again to backfill progress and due dates.
+If you seeded before the Functions were running, run `npm run seed -- seed/strategy-sample.yaml` again to backfill progress and due dates.
 
 Waypoint sends no notifications or email. It's the source of truth: check **Attention** and **My goals** for what's due.
 
@@ -135,7 +135,7 @@ Commits follow Conventional Commits (enforced by commitlint and husky) and refer
 2. Enable **Google** in Authentication → Sign-in method, and add the hosting domain to the authorised domains.
 3. Register a Web app and copy its config into `.env.production.local` (gitignored) using [.env.example](.env.example), or set the same `VITE_FIREBASE_*` names as GitHub repository variables (Settings → Secrets and variables → Actions → Variables) for CI builds.
 4. Point the CLI at it: `npx firebase login`, then `npx firebase use --add <project-id>` (or replace `demo-waypoint` in `.firebaserc`).
-5. Replace the placeholder domain `company[.]com` in `firestore.rules` and the `COMPANY` placeholders in `seed/strategy-2027.yaml`.
+5. Replace the placeholder domain `company[.]com` in `firestore.rules` and create your own strategy YAML based on `seed/strategy-sample.yaml`.
 6. Deploy rules, indexes and Functions: `npm run build && npx firebase deploy --only firestore,functions`.
 7. For CI deploys, add the `FIREBASE_SERVICE_ACCOUNT` and `FIREBASE_PROJECT_ID` repo secrets (used by `.github/workflows/ci-cd.yml`). Hosting deploys on every release. To also deploy rules, indexes and Functions on releases from `main`, set the repository variable `FIREBASE_BACKEND_DEPLOY` to `true`. The service account needs the Firebase Admin role (or Firebase Rules Admin, Cloud Functions Admin, Service Account User and Cloud Datastore Index Admin).
 

@@ -1,0 +1,168 @@
+# Sample strategy cycle, loaded with:
+#   npm run seed -- seed/strategy-sample.yaml
+# Levels: pillar > objective > key result > action, with tasks as a checklist on an action.
+cycle: '2027'
+disciplines:
+  - id: team-1
+    name: Team 1
+    short: T1
+  - id: team-2
+    name: Team 2
+    short: T2
+roadmaps:
+  - slug: core-platform
+    discipline: team-1
+    title: Core platform
+    description: Foundation work to improve reliability and delivery speed.
+    owners:
+      - head.of.dev@company.com
+  - slug: user-experience
+    discipline: team-2
+    title: User experience
+    description: Research and design improvements for onboarding and core workflows.
+    owners:
+      - head.of.ux@company.com
+goals:
+  - slug: p1
+    kind: pillar
+    discipline: team-1
+    title: Deliver a reliable core platform
+    criteria: Core services meet target uptime and deployment lead time goals
+    owners:
+      - head.of.dev@company.com
+    teams:
+      - team-1
+      - team-2
+    children:
+      - slug: o1-1
+        kind: objective
+        title: Improve deployment speed and reliability
+        criteria: Automated checks and rollbacks reduce failed releases
+        owners:
+          - head.of.dev@company.com
+        children:
+          - slug: kr1-1-1
+            kind: key_result
+            type: project
+            title: Automate release pipeline and health checks
+            criteria: 99% of deployments complete without manual intervention
+            owners:
+              - head.of.dev@company.com
+            due: 2027-Q2
+            effortDays: 10
+            roadmap: core-platform
+            metric:
+              unit: '%'
+              direction: increase
+              baseline: 80
+              target: 99
+              current: 85
+            children:
+              - slug: a1-1-1-1
+                kind: action
+                type: deliverable
+                title: Add automated smoke tests to the deployment pipeline
+                criteria: Smoke suite runs on every release candidate
+                owners:
+                  - dev.lead@company.com
+                due: 2027-Q1
+                tasks:
+                  - title: Define critical path checks
+                  - title: Wire smoke suite into CI workflow
+              - slug: a1-1-1-2
+                kind: action
+                type: decision
+                title: Agree rollback thresholds and alerting owners
+                criteria: Documented runbook signed off by Team 1 leads
+                owners:
+                  - head.of.dev@company.com
+                due: 2027-Q2
+                tasks:
+                  - title: Draft rollback criteria
+                  - title: Review with on-call leads
+          - slug: kr1-1-2
+            kind: key_result
+            type: quick_wins
+            title: Clean up legacy build scripts
+            criteria: Build times reduced and unused scripts removed
+            owners:
+              - dev.lead@company.com
+            due: 2027-Q1
+            roadmap: core-platform
+            children:
+              - slug: a1-1-2-1
+                kind: action
+                type: deliverable
+                title: Remove deprecated environment flags from build config
+                criteria: Clean build passes with zero deprecation warnings
+                owners:
+                  - dev.lead@company.com
+                due: 2027-Q1
+                tasks:
+                  - title: Audit build scripts
+                  - title: Remove unused flags
+  - slug: p2
+    kind: pillar
+    discipline: team-2
+    title: Streamline customer onboarding
+    criteria: New users reach their first milestone without support intervention
+    owners:
+      - head.of.ux@company.com
+    teams:
+      - team-2
+    children:
+      - slug: o2-1
+        kind: objective
+        title: Reduce time to first value
+        criteria: Onboarding completion rate improves across all cohorts
+        owners:
+          - head.of.ux@company.com
+        children:
+          - slug: kr2-1-1
+            kind: key_result
+            type: research
+            title: Test guided setup flow with new users
+            criteria: Go/no-go decision from usability sessions with 8 participants
+            owners:
+              - ux.lead@company.com
+            due: 2027-Q2
+            effortDays: 6
+            roadmap: user-experience
+            children:
+              - slug: a2-1-1-1
+                kind: action
+                type: deliverable
+                title: Build clickable prototype for the guided setup flow
+                criteria: Prototype ready for user testing sessions
+                owners:
+                  - ux.lead@company.com
+                due: 2027-Q1
+                tasks:
+                  - title: Map key onboarding steps
+                  - title: Assemble interactive prototype
+          - slug: kr2-1-2
+            kind: key_result
+            type: measure
+            title: Halve median onboarding duration
+            criteria: Median setup time drops from 25 minutes to 10 minutes
+            owners:
+              - head.of.ux@company.com
+            due: 2027-Q4
+            metric:
+              unit: minutes
+              direction: decrease
+              baseline: 25
+              target: 10
+              current: 18
+            children:
+              - slug: a2-1-2-1
+                kind: action
+                type: deliverable
+                title: Instrument onboarding funnel events and weekly dashboard
+                criteria: Setup duration tracked end-to-end
+                owners:
+                  - head.of.ux@company.com
+                due: 2027-Q3
+                tasks:
+                  - title: Define funnel events
+                  - title: Verify event reporting in staging

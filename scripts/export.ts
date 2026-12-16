@@ -41,7 +41,7 @@ const disciplines = (await db.collection('disciplines').get()).docs
 const byParent = new Map<string | null, Goal[]>();
 for (const g of goals) byParent.set(g.parentId, [...(byParent.get(g.parentId) ?? []), g]);
 
-// Same field names and nesting as seed/strategy-2027.yaml; empty optional fields are left out.
+// Same field names and nesting as seed/strategy-sample.yaml; empty optional fields are left out.
 function toSeed(g: Goal): Record<string, unknown> {
   const children = (byParent.get(g.id) ?? []).sort(compareGoals);
   const roadmap = g.roadmapId ? roadmapSlug.get(g.roadmapId) : undefined;

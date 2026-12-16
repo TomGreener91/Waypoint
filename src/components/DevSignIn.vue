@@ -31,7 +31,7 @@
   import { devSignIn } from '@/services/auth.service';
   import { errorMessage } from '@/utils/errors';
 
-  // Matches the owners in seed/strategy-2027.yaml (the seed creates them as Google accounts).
+  // Matches the owners in seed/strategy-sample.yaml (the seed creates them as Google accounts).
   const DEV_ACCOUNTS = [
     { email: 'head.of.dev@company.com', name: 'Head Of Dev', note: 'owns the Dev pillars' },
     { email: 'head.of.ux@company.com', name: 'Head Of Ux', note: 'owns the UX pillars' },

@@ -1,5 +1,5 @@
 /**
- * Upserts a strategy cycle from YAML: `npm run seed -- seed/strategy-2027.yaml`.
+ * Upserts a strategy cycle from YAML: `npm run seed -- seed/strategy-sample.yaml`.
  * Idempotent by `slug` (goals and roadmaps); people are matched by email. Accepts `owners: [..]`
  * or a single `owner`, and `teams: [..]` or a single `team` (`both` = dev + ux). Goals point at
  * a roadmap with `roadmap: <roadmap slug>`; `due` ('2028', '2027-Q3' or '2027-05-14', any year)

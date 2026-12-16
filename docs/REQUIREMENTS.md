@@ -131,11 +131,11 @@ Tracking starts once Waypoint is live (see [Open work](#open-work)).
 
 ### Data (DATA)
 
-| ID     | Requirement     | Acceptance criteria                                                                                                                                                                                                                                     | Status  |
-| ------ | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| DATA-1 | Seed            | The master list in `docs/strategy/` is the source of truth for content and generates the seed YAML. `npm run seed -- seed/strategy-2027.yaml` creates the tree and roadmaps; it is idempotent via a `slug` per item and roadmap, and keeps ticked tasks | Shipped |
-| DATA-2 | Export          | `npm run export -- <year> [out.yaml]` writes a year in the seed format, so export and seed round-trip                                                                                                                                                   | Shipped |
-| DATA-3 | Markdown export | A year as Markdown (Obsidian-ready) for the year-end review                                                                                                                                                                                             | Later   |
+| ID     | Requirement     | Acceptance criteria                                                                                                                                             | Status  |
+| ------ | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| DATA-1 | Seed            | `npm run seed -- seed/strategy-sample.yaml` creates the tree and roadmaps from YAML; it is idempotent via a `slug` per item and roadmap, and keeps ticked tasks | Shipped |
+| DATA-2 | Export          | `npm run export -- <year> [out.yaml]` writes a year in the seed format, so export and seed round-trip                                                           | Shipped |
+| DATA-3 | Markdown export | A year as Markdown (Obsidian-ready) for the year-end review                                                                                                     | Later   |
 
 ### Non-functional (NFR)
 
