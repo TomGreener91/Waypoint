@@ -233,7 +233,8 @@ The template's CSP blocks Firebase. Add:
 ```ts
 'script-src':  ["'self'", 'https://apis.google.com'],
 'connect-src': ["'self'", 'https://*.googleapis.com', 'https://securetoken.googleapis.com',
-                'https://identitytoolkit.googleapis.com', 'https://firestore.googleapis.com'],
+                'https://identitytoolkit.googleapis.com', 'https://firestore.googleapis.com',
+                'https://europe-west2-<project-id>.cloudfunctions.net'],
 'frame-src':   ['https://<project-id>.firebaseapp.com', 'https://accounts.google.com'],
 'img-src':     ["'self'", 'data:', 'blob:', 'https://lh3.googleusercontent.com'],   // Google avatars
 ```

@@ -35,6 +35,9 @@ export default defineConfig(({ mode }) => {
               'https://securetoken.googleapis.com',
               'https://identitytoolkit.googleapis.com',
               'https://firestore.googleapis.com',
+              ...(env.VITE_FIREBASE_PROJECT_ID
+                ? [`https://europe-west2-${env.VITE_FIREBASE_PROJECT_ID}.cloudfunctions.net`]
+                : ['https://*.cloudfunctions.net']),
               ...emulatorConnect,
             ],
             'frame-src': [
