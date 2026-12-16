@@ -1,3 +1,9 @@
+# [1.2.0](https://github.com/TomGreener91/Waypoint/compare/v1.1.1...v1.2.0) (2026-12-16)
+
+### Features
+
+- **auth,goals:** single owner picker, email sign-in, and admin users (ACC-1..5, GOAL-1) ([aa5c7dc](https://github.com/TomGreener91/Waypoint/commit/aa5c7dc1e426da3cfa86822bf6c5c9da6a7944ac))
+
 ## [1.1.1](https://github.com/TomGreener91/Waypoint/compare/v1.1.0...v1.1.1) (2026-12-16)
 
 ### Bug Fixes
