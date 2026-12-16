@@ -1,3 +1,9 @@
+# [1.4.0](https://github.com/TomGreener91/Waypoint/compare/v1.3.0...v1.4.0) (2026-12-16)
+
+### Features
+
+- **auth:** use users/{uid}.isAdmin for admin access (ACC-5) ([bd17231](https://github.com/TomGreener91/Waypoint/commit/bd17231d697e3316a7382a160e00d06d7f1d0bfb))
+
 # [1.3.0](https://github.com/TomGreener91/Waypoint/compare/v1.2.0...v1.3.0) (2026-12-16)
 
 ### Features
