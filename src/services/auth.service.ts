@@ -12,7 +12,8 @@ import {
   type Unsubscribe,
   type User,
 } from 'firebase/auth';
-import { auth } from '@/services/firebase';
+import { doc, getDoc } from 'firebase/firestore';
+import { auth, db } from '@/services/firebase';
 
 /** Calls back with the signed-in user (or null) now and on every change. */
 export function watchAuth(callback: (user: User | null) => void): Unsubscribe {
@@ -63,8 +64,10 @@ export function signOutUser(): Promise<void> {
   return signOut(auth);
 }
 
-/** Reads the admin custom claim; `refresh` picks up claims set since sign-in. */
+/** Checks admin access via custom claim or a server/Console-managed `admins/{uid}` doc. */
 export async function readIsAdmin(user: User, refresh = false): Promise<boolean> {
   const token = await user.getIdTokenResult(refresh);
-  return token.claims.admin === true;
+  if (token.claims.admin === true) return true;
+  const snap = await getDoc(doc(db, 'admins', user.uid));
+  return snap.exists();
 }
