@@ -1,3 +1,9 @@
+## [1.4.2](https://github.com/TomGreener91/Waypoint/compare/v1.4.1...v1.4.2) (2026-12-16)
+
+### Bug Fixes
+
+- **csp:** allow Cloud Functions origin in connect-src ([ac65b8f](https://github.com/TomGreener91/Waypoint/commit/ac65b8f40960908edfe5c3c579f4b1ace633a740))
+
 ## [1.4.1](https://github.com/TomGreener91/Waypoint/compare/v1.4.0...v1.4.1) (2026-12-16)
 
 ### Bug Fixes
