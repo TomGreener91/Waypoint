@@ -1,3 +1,9 @@
+# [1.3.0](https://github.com/TomGreener91/Waypoint/compare/v1.2.0...v1.3.0) (2026-12-16)
+
+### Features
+
+- **auth:** support admins/{uid} Firestore docs for admin access (ACC-5) ([6174ca3](https://github.com/TomGreener91/Waypoint/commit/6174ca376b127b15480ed05b633018ce74c04be1))
+
 # [1.2.0](https://github.com/TomGreener91/Waypoint/compare/v1.1.1...v1.2.0) (2026-12-16)
 
 ### Features
