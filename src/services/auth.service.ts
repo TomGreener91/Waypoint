@@ -64,10 +64,10 @@ export function signOutUser(): Promise<void> {
   return signOut(auth);
 }
 
-/** Checks admin access via custom claim or a server/Console-managed `admins/{uid}` doc. */
+/** Checks admin access via custom claim or `users/{uid}.isAdmin`. */
 export async function readIsAdmin(user: User, refresh = false): Promise<boolean> {
   const token = await user.getIdTokenResult(refresh);
   if (token.claims.admin === true) return true;
-  const snap = await getDoc(doc(db, 'admins', user.uid));
-  return snap.exists();
+  const snap = await getDoc(doc(db, 'users', user.uid));
+  return snap.data()?.isAdmin === true;
 }

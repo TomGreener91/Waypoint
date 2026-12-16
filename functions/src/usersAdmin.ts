@@ -1,4 +1,5 @@
 import { getAuth } from 'firebase-admin/auth';
+import { FieldValue } from 'firebase-admin/firestore';
 import { HttpsError, onCall, type CallableRequest } from 'firebase-functions/v2/https';
 import { db } from './admin.js';
 
@@ -13,17 +14,17 @@ export interface AdminUserRecord {
 async function requireAdmin(req: CallableRequest): Promise<string> {
   if (!req.auth) throw new HttpsError('unauthenticated', 'Sign in first.');
   if (req.auth.token.admin === true) return req.auth.uid;
-  const snap = await db.collection('admins').doc(req.auth.uid).get();
-  if (snap.exists) return req.auth.uid;
+  const snap = await db.collection('users').doc(req.auth.uid).get();
+  if (snap.data()?.isAdmin === true) return req.auth.uid;
   throw new HttpsError('permission-denied', 'Admins only.');
 }
 
-/** Lists Firebase Auth users with their admin status (custom claim or `admins/{uid}` doc). */
+/** Lists Firebase Auth users with their admin status (custom claim or `users/{uid}.isAdmin`). */
 export const adminListUsers = onCall(async (req): Promise<{ users: AdminUserRecord[] }> => {
   await requireAdmin(req);
   const [res, adminsSnap] = await Promise.all([
     getAuth().listUsers(1000),
-    db.collection('admins').get(),
+    db.collection('users').where('isAdmin', '==', true).get(),
   ]);
   const adminUids = new Set(adminsSnap.docs.map((d) => d.id));
   const users: AdminUserRecord[] = res.users
@@ -75,16 +76,19 @@ export const adminCreateUser = onCall(
 
     if (isAdmin) {
       await auth.setCustomUserClaims(created.uid, { admin: true });
-      await db.collection('admins').doc(created.uid).set({ email });
     }
 
-    await db.collection('users').doc(created.uid).set({
-      uid: created.uid,
-      email,
-      name,
-      photoURL: null,
-      teams: [],
-    });
+    await db
+      .collection('users')
+      .doc(created.uid)
+      .set({
+        uid: created.uid,
+        email,
+        name,
+        photoURL: null,
+        teams: [],
+        ...(isAdmin ? { isAdmin: true } : {}),
+      });
 
     return {
       user: {
@@ -113,7 +117,7 @@ export const adminResetPassword = onCall(
   },
 );
 
-/** Grants or revokes admin access for a user (custom claim + `admins/{uid}` doc). */
+/** Grants or revokes admin access for a user (custom claim + `users/{uid}.isAdmin`). */
 export const adminSetUserAdmin = onCall(
   async (req: CallableRequest<{ uid?: string; admin?: boolean }>): Promise<{ ok: true }> => {
     const callerUid = await requireAdmin(req);
@@ -127,12 +131,10 @@ export const adminSetUserAdmin = onCall(
     const user = await auth.getUser(uid);
     const { admin: _prev, ...rest } = user.customClaims ?? {};
     await auth.setCustomUserClaims(uid, makeAdmin ? { ...rest, admin: true } : rest);
-    const adminRef = db.collection('admins').doc(uid);
-    if (makeAdmin) {
-      await adminRef.set({ email: user.email ?? '' });
-    } else {
-      await adminRef.delete();
-    }
+    await db
+      .collection('users')
+      .doc(uid)
+      .set({ isAdmin: makeAdmin ? true : FieldValue.delete() }, { merge: true });
     return { ok: true };
   },
 );
@@ -147,10 +149,7 @@ export const adminDeleteUser = onCall(
       throw new HttpsError('failed-precondition', 'You cannot delete your own account.');
     }
     await getAuth().deleteUser(uid);
-    await Promise.all([
-      db.collection('users').doc(uid).delete(),
-      db.collection('admins').doc(uid).delete(),
-    ]);
+    await db.collection('users').doc(uid).delete();
     return { ok: true };
   },
 );

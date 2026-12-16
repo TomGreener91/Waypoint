@@ -233,15 +233,17 @@ describe('access (ACC-2)', () => {
     await assertFails(setDoc(doc(admin(), 'goals', 'O', 'followers', 'alice'), { uid: 'alice' }));
   });
 
-  it('lets users read only their own admins/{uid} doc, never write from client', async () => {
-    await env.withSecurityRulesDisabled(async (ctx) => {
-      const db = ctx.firestore() as unknown as Firestore;
-      await setDoc(doc(db, 'admins', 'alice'), { email: 'alice@company.com' });
-    });
-    await assertSucceeds(getDoc(doc(admin(), 'admins', 'alice')));
-    await assertFails(getDoc(doc(bob(), 'admins', 'alice')));
-    await assertFails(setDoc(doc(bob(), 'admins', 'bob'), { email: 'bob@company.com' }));
-    await assertFails(setDoc(doc(admin(), 'admins', 'bob'), { email: 'bob@company.com' }));
+  it('never lets clients set isAdmin on users/{uid}', async () => {
+    await assertFails(updateDoc(doc(bob(), 'users', 'bob'), { isAdmin: true }));
+    await assertFails(
+      setDoc(doc(as('frank'), 'users', 'frank'), {
+        name: 'Frank',
+        email: 'frank@company.com',
+        photoURL: null,
+        teams: [],
+        isAdmin: true,
+      }),
+    );
   });
 });
 
