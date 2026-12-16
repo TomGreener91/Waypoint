@@ -43,7 +43,7 @@ export const EDIT_FIELDS: Record<EditField, FieldConfig> = {
   // A new type brings its usual update rhythm, and drops effort if it no longer carries any.
   type: { title: () => 'Type', keys: ['type', 'cadence', 'effortDays'], errors: /^type$/ },
   people: {
-    title: () => 'Owners and contributors',
+    title: () => 'Owner and contributors',
     keys: ['ownerIds', 'contributorIds'],
     errors: /^owners$/,
     wide: true,

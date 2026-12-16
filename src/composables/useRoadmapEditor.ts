@@ -50,8 +50,8 @@ export function useRoadmapEditor() {
   function validate(): boolean {
     const e: Record<string, string> = {};
     if (!title.value.trim()) e['roadmap-title'] = 'Enter a title.';
-    if (!ownerIds.value.length || ownerIds.value.length > 5) {
-      e['roadmap-owners'] = 'Choose one to five owners.';
+    if (ownerIds.value.length !== 1) {
+      e['roadmap-owners'] = 'Choose an owner.';
     }
     errors.value = e;
     return Object.keys(e).length === 0;

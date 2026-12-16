@@ -52,6 +52,15 @@
         <div class="flex shrink-0 items-center gap-1 sm:gap-2">
           <template v-if="status === 'signedIn'">
             <RouterLink
+              v-if="isAdmin"
+              to="/admin"
+              class="btn-icon"
+              aria-label="User management"
+              title="User management"
+            >
+              <AppIcon name="shield" />
+            </RouterLink>
+            <RouterLink
               to="/profile"
               class="text-ink hover:bg-ink/5 flex items-center gap-2 rounded-[5px] px-1.5 py-1 text-sm"
               active-class="bg-ink/5"
@@ -108,7 +117,7 @@
   import { useDisciplinesStore } from '@/stores/disciplines.store';
   import { useGoalsStore } from '@/stores/goals.store';
 
-  const { status, profile, signOut } = useSession();
+  const { status, profile, isAdmin, signOut } = useSession();
   const { cycle } = storeToRefs(useGoalsStore());
 
   const route = useRoute();
@@ -121,7 +130,7 @@
     { name: 'mine', label: 'My goals' },
   ];
   // The home page and account pages sit above the disciplines, so they show no discipline tabs.
-  const ABOVE = ['home', 'disciplines', 'profile', 'login', 'guide'];
+  const ABOVE = ['home', 'disciplines', 'profile', 'admin', 'login', 'guide'];
   const inDiscipline = computed(
     () => status.value === 'signedIn' && !!current.value && !ABOVE.includes(String(route.name)),
   );

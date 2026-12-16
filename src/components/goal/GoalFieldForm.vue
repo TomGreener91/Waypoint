@@ -79,38 +79,31 @@
       <p v-if="errors.type" id="type-error" class="field-error">{{ errors.type }}</p>
     </fieldset>
 
-    <template v-else-if="field === 'people'">
-      <fieldset :aria-describedby="errors.owners ? 'owners-error' : 'owners-hint'">
-        <legend class="field-label">Owners</legend>
-        <p id="owners-hint" class="field-hint mb-2">One to five people accountable for it.</p>
-        <div class="checkbox-grid">
-          <label v-for="(user, i) in users" :key="user.uid" class="checkbox-row">
-            <input
-              :id="i === 0 ? 'owners' : undefined"
-              v-model="form.ownerIds.value"
-              type="checkbox"
-              :value="user.uid"
-              :aria-invalid="!!errors.owners"
-            />
-            {{ user.name }}
-          </label>
-        </div>
+    <div v-else-if="field === 'people'" class="grid gap-6 sm:grid-cols-2">
+      <div>
+        <label for="owners" class="field-label">Owner</label>
+        <p id="owners-hint" class="field-hint mb-2">The person accountable for it.</p>
+        <UserPicker
+          v-model="form.ownerIds.value"
+          :users="users"
+          input-id="owners"
+          :aria-invalid="!!errors.owners"
+          :aria-describedby="errors.owners ? 'owners-error' : 'owners-hint'"
+        />
         <p v-if="errors.owners" id="owners-error" class="field-error">{{ errors.owners }}</p>
-      </fieldset>
-      <fieldset>
-        <legend class="field-label">Contributors</legend>
-        <div class="checkbox-grid">
-          <label
-            v-for="user in users.filter((u) => !form.ownerIds.value.includes(u.uid))"
-            :key="user.uid"
-            class="checkbox-row"
-          >
-            <input v-model="form.contributorIds.value" type="checkbox" :value="user.uid" />
-            {{ user.name }}
-          </label>
-        </div>
-      </fieldset>
-    </template>
+      </div>
+      <div>
+        <label for="contributors" class="field-label">Contributors</label>
+        <p class="field-hint mb-2">Anyone else helping deliver it.</p>
+        <UserPicker
+          v-model="form.contributorIds.value"
+          :users="users"
+          :excluded-ids="form.ownerIds.value"
+          multiple
+          input-id="contributors"
+        />
+      </div>
+    </div>
 
     <fieldset
       v-else-if="field === 'teams'"
@@ -204,6 +197,7 @@
 <script setup lang="ts">
   import { storeToRefs } from 'pinia';
   import AppIcon from '@/components/AppIcon.vue';
+  import UserPicker from '@/components/UserPicker.vue';
   import DuePicker from '@/components/goal/DuePicker.vue';
   import GoalLinksEditor from '@/components/goal/GoalLinksEditor.vue';
   import GoalMetricFields from '@/components/goal/GoalMetricFields.vue';

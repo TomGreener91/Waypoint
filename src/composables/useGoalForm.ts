@@ -74,8 +74,7 @@ export function useGoalForm(kind: GoalKind, initial: GoalEditable) {
     }
     if (criteria.value.length > 1000) e.criteria = 'Keep it under 1,000 characters.';
     if (description.value.length > 5000) e.description = 'Keep the notes under 5,000 characters.';
-    if (!ownerIds.value.length) e.owners = 'Choose at least one owner.';
-    else if (ownerIds.value.length > 5) e.owners = 'Choose at most five owners.';
+    if (ownerIds.value.length !== 1) e.owners = 'Choose an owner.';
     if (!teams.value.length) e.teams = 'Choose at least one team.';
     if (due.value && !parseDue(due.value)) e.due = 'Choose a year, a quarter or a real date.';
     if (showEffort.value && effortDays.value.trim() !== '') {

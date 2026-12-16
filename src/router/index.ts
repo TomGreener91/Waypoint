@@ -19,6 +19,7 @@ const GoalView = () => import('@/views/GoalView.vue');
 const AttentionView = () => import('@/views/AttentionView.vue');
 const MyGoalsView = () => import('@/views/MyGoalsView.vue');
 const ProfileView = () => import('@/views/ProfileView.vue');
+const AdminView = () => import('@/views/AdminView.vue');
 const GuideView = () => import('@/views/GuideView.vue');
 const RoadmapsView = () => import('@/views/RoadmapsView.vue');
 const ProgressView = () => import('@/views/ProgressView.vue');
@@ -59,6 +60,7 @@ const routes: RouteRecordRaw[] = [
   // Items are edited on their own page now; old edit links open it.
   { path: '/goals/:id/edit', redirect: (to) => `/goals/${String(to.params.id)}` },
   { path: '/profile', name: 'profile', component: ProfileView },
+  { path: '/admin', name: 'admin', component: AdminView },
   { path: '/guide', name: 'guide', component: GuideView },
   { path: '/disciplines', name: 'disciplines', component: DisciplinesView },
   { path: '/:pathMatch(.*)*', redirect: '/' },

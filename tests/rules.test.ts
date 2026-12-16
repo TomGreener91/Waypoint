@@ -220,11 +220,11 @@ describe('access (ACC-2)', () => {
     await assertSucceeds(getDoc(doc(dave(), 'users', 'bob')));
   });
 
-  it('denies signed-out users, other domains and unverified emails', async () => {
+  it('denies signed-out users, and allows any signed-in user', async () => {
     await assertFails(getDoc(doc(anon(), 'goals', 'P')));
-    await assertFails(getDoc(doc(eve(), 'goals', 'P')));
-    await assertFails(getDoc(doc(eve(), 'users', 'bob')));
-    await assertFails(getDoc(doc(as('frank', { verified: false }), 'goals', 'P')));
+    await assertSucceeds(getDoc(doc(eve(), 'goals', 'P')));
+    await assertSucceeds(getDoc(doc(eve(), 'users', 'bob')));
+    await assertSucceeds(getDoc(doc(as('frank', { verified: false }), 'goals', 'P')));
   });
 
   it('denies collections the rules do not cover, even to admins', async () => {
@@ -248,7 +248,7 @@ describe('users (ACC-3)', () => {
     );
     await assertFails(setDoc(doc(as('frank'), 'users', 'frank'), { ...profile, admin: true }));
     await assertFails(setDoc(doc(as('frank'), 'users', 'frank'), { ...profile, teams: ['dev'] }));
-    await assertFails(setDoc(doc(eve(), 'users', 'eve'), { ...profile, email: 'eve@gmail.com' }));
+    await assertFails(setDoc(doc(anon(), 'users', 'eve'), { ...profile, email: 'eve@gmail.com' }));
   });
 
   it('lets a guest create a profile with no email and read the strategy (ACC-4)', async () => {
@@ -288,7 +288,7 @@ describe('goal create (STR-1, GOAL-1, GOAL-3)', () => {
 
   it('lets any member create pillars and objectives; outsiders never', async () => {
     await assertSucceeds(setDoc(doc(bob(), 'goals', 'Pnew'), newGoal()));
-    await assertFails(setDoc(doc(eve(), 'goals', 'Pnew2'), newGoal()));
+    await assertFails(setDoc(doc(anon(), 'goals', 'Pnew2'), newGoal()));
     await assertSucceeds(
       setDoc(
         doc(bob(), 'goals', 'Onew'),
@@ -429,6 +429,9 @@ describe('goal create (STR-1, GOAL-1, GOAL-3)', () => {
     await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ ownerIds: ['nobody'] })));
     await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ ownerIds: [] })));
     await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ ownerIds: ['bob', 'bob'] })));
+    await assertFails(
+      setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ ownerIds: ['bob', 'dave'] })),
+    );
     await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ teams: [] })));
     await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ teams: ['dev', 'dev'] })));
     await assertFails(setDoc(doc(admin(), 'goals', 'Pnew'), newGoal({ extra: true })));
@@ -449,7 +452,7 @@ describe('goal create (STR-1, GOAL-1, GOAL-3)', () => {
   });
 
   it('denies goal creation outside the domain', async () => {
-    await assertFails(setDoc(doc(eve(), 'goals', 'Pnew'), newGoal()));
+    await assertFails(setDoc(doc(anon(), 'goals', 'Pnew'), newGoal()));
   });
 });
 
@@ -460,19 +463,23 @@ describe('goal update and delete (STAT-6, GOAL-9)', () => {
     await assertSucceeds(updateDoc(doc(admin(), 'goals', 'O'), { ownerIds: ['dave'] }));
   });
 
-  it('treats every owner as an editor, and accepts multiple teams', async () => {
+  it('requires a single owner, and accepts multiple teams', async () => {
+    await assertFails(updateDoc(doc(bob(), 'goals', 'O'), { ownerIds: ['bob', 'dave'] }));
     await assertSucceeds(
-      updateDoc(doc(bob(), 'goals', 'O'), { ownerIds: ['bob', 'dave'], teams: ['dev', 'vis'] }),
+      updateDoc(doc(bob(), 'goals', 'O'), { ownerIds: ['dave'], teams: ['dev', 'vis'] }),
     );
-    await assertSucceeds(updateDoc(doc(dave(), 'goals', 'O'), { title: 'Co-owned' }));
-    await assertSucceeds(
+    await assertSucceeds(updateDoc(doc(dave(), 'goals', 'O'), { title: 'Reassigned' }));
+    await assertFails(
       setDoc(doc(dave(), 'goals', 'Knew'), objectiveChild({ ownerIds: ['dave', 'bob'] })),
+    );
+    await assertSucceeds(
+      setDoc(doc(dave(), 'goals', 'Knew'), objectiveChild({ ownerIds: ['dave'] })),
     );
   });
 
   it('lets any member edit; outsiders never', async () => {
     await assertSucceeds(updateDoc(doc(dave(), 'goals', 'O'), { title: 'Shared' }));
-    await assertFails(updateDoc(doc(eve(), 'goals', 'O'), { title: 'Mine now' }));
+    await assertFails(updateDoc(doc(anon(), 'goals', 'O'), { title: 'Mine now' }));
   });
 
   it('never lets clients write server fields', async () => {
@@ -500,7 +507,7 @@ describe('goal update and delete (STAT-6, GOAL-9)', () => {
       await updateDoc(doc(db, 'goals', 'K'), { childCount: 1 });
       await updateDoc(doc(db, 'goals', 'O2'), { lastUpdateAt: Timestamp.now() });
     });
-    await assertFails(deleteDoc(doc(eve(), 'goals', 'I'))); // not a member
+    await assertFails(deleteDoc(doc(anon(), 'goals', 'I'))); // not a member
     await assertFails(deleteDoc(doc(dave(), 'goals', 'K'))); // has a child
     await assertFails(deleteDoc(doc(dave(), 'goals', 'O2'))); // has had an update
     await assertSucceeds(deleteDoc(doc(dave(), 'goals', 'I')));
@@ -548,7 +555,7 @@ describe('updates (UPD-1, UPD-4)', () => {
 
   it('lets any member post, but not outsiders', async () => {
     await assertSucceeds(post(dave(), 'O', update({ authorId: 'dave' })));
-    await assertFails(post(eve(), 'O', update({ authorId: 'eve' })));
+    await assertFails(post(anon(), 'O', update({ authorId: 'eve' })));
   });
 
   it('accepts a metric value only on key results', async () => {
@@ -582,7 +589,7 @@ describe('updates (UPD-1, UPD-4)', () => {
   it('never deletes updates, and members can read them', async () => {
     await assertFails(deleteDoc(doc(bob(), 'goals', 'O', 'updates', 'U1')));
     await assertSucceeds(getDoc(doc(dave(), 'goals', 'O', 'updates', 'U1')));
-    await assertFails(getDoc(doc(eve(), 'goals', 'O', 'updates', 'U1')));
+    await assertFails(getDoc(doc(anon(), 'goals', 'O', 'updates', 'U1')));
   });
 });
 
@@ -596,13 +603,13 @@ describe('comments (UPD-7)', () => {
   });
 
   it('rejects outsiders, missing updates, bad bodies and spoofed authors', async () => {
-    await assertFails(add(eve(), comment({ authorId: 'eve' })));
+    await assertFails(add(anon(), comment({ authorId: 'eve' })));
     await assertFails(add(dave(), comment({ updateId: 'nope' })));
     await assertFails(add(dave(), comment({ body: '' })));
     await assertFails(add(dave(), comment({ body: 'x'.repeat(1001) })));
     await assertFails(add(dave(), comment({ authorId: 'bob' })));
     await assertFails(add(dave(), comment({ createdAt: Timestamp.fromMillis(0) })));
-    await assertFails(getDoc(doc(eve(), 'goals', 'O', 'comments', 'C1')));
+    await assertFails(getDoc(doc(anon(), 'goals', 'O', 'comments', 'C1')));
   });
 
   it('lets authors withdraw a comment within 24 hours; no edits', async () => {
@@ -632,7 +639,7 @@ describe('actions, tasks and roadmaps (STR-1, GOAL-5, ROAD-2)', () => {
       setDoc(doc(carol(), 'goals', 'A2'), action({ parentId: 'O', ancestorIds: ['P', 'O'] })),
     );
     await assertSucceeds(setDoc(doc(dave(), 'goals', 'A3'), action()));
-    await assertFails(setDoc(doc(eve(), 'goals', 'A4'), action()));
+    await assertFails(setDoc(doc(anon(), 'goals', 'A4'), action()));
   });
 
   it('keeps actions out of pillars and key results out of key results', async () => {
@@ -651,7 +658,7 @@ describe('actions, tasks and roadmaps (STR-1, GOAL-5, ROAD-2)', () => {
     const task = { title: 'Upgrade dependencies', due: '2027-01', done: true };
     await assertSucceeds(updateDoc(doc(carol(), 'goals', 'O'), { tasks: [task] }));
     await assertSucceeds(updateDoc(doc(dave(), 'goals', 'O'), { tasks: [task] }));
-    await assertFails(updateDoc(doc(eve(), 'goals', 'O'), { tasks: [task] }));
+    await assertFails(updateDoc(doc(anon(), 'goals', 'O'), { tasks: [task] }));
     await assertFails(
       updateDoc(doc(bob(), 'goals', 'O'), { tasks: Array.from({ length: 31 }, () => task) }),
     );
@@ -718,8 +725,8 @@ describe('disciplines and related items (STR-2, STR-5)', () => {
     await assertFails(setDoc(doc(dave(), 'disciplines', 'm'), { ...ux, short: 'TOOLONG' }));
     await assertFails(setDoc(doc(dave(), 'disciplines', 'n'), { ...ux, extra: true }));
     await assertFails(deleteDoc(doc(dave(), 'disciplines', 'dev')));
-    await assertFails(setDoc(doc(eve(), 'disciplines', 'x'), ux));
-    await assertFails(getDoc(doc(eve(), 'disciplines', 'dev')));
+    await assertFails(setDoc(doc(anon(), 'disciplines', 'x'), ux));
+    await assertFails(getDoc(doc(anon(), 'disciplines', 'dev')));
   });
 
   it('keeps up to 20 related items', async () => {
@@ -736,13 +743,16 @@ describe('disciplines and related items (STR-2, STR-5)', () => {
 describe('roadmaps (ROAD-1)', () => {
   it('lets members read and outsiders not', async () => {
     await assertSucceeds(getDoc(doc(dave(), 'roadmaps', 'RM')));
-    await assertFails(getDoc(doc(eve(), 'roadmaps', 'RM')));
+    await assertFails(getDoc(doc(anon(), 'roadmaps', 'RM')));
   });
 
   it('lets any member create, with valid fields and owners', async () => {
     await assertSucceeds(setDoc(doc(carol(), 'roadmaps', 'RM2'), roadmap({ slug: 'two' })));
-    await assertFails(setDoc(doc(eve(), 'roadmaps', 'RM3'), roadmap({ slug: 'three' })));
+    await assertFails(setDoc(doc(anon(), 'roadmaps', 'RM3'), roadmap({ slug: 'three' })));
     await assertFails(setDoc(doc(admin(), 'roadmaps', 'RM4'), roadmap({ ownerIds: [] })));
+    await assertFails(
+      setDoc(doc(admin(), 'roadmaps', 'RM4b'), roadmap({ ownerIds: ['bob', 'dave'] })),
+    );
     await assertFails(setDoc(doc(admin(), 'roadmaps', 'RM5'), roadmap({ title: '' })));
     await assertFails(setDoc(doc(admin(), 'roadmaps', 'RM6'), roadmap({ discipline: 'nope' })));
   });
@@ -751,7 +761,7 @@ describe('roadmaps (ROAD-1)', () => {
     await assertSucceeds(updateDoc(doc(carol(), 'roadmaps', 'RM'), { description: 'x' }));
     await assertSucceeds(updateDoc(doc(admin(), 'roadmaps', 'RM'), { title: 'Renamed' }));
     await assertSucceeds(updateDoc(doc(dave(), 'roadmaps', 'RM'), { description: 'y' }));
-    await assertFails(updateDoc(doc(eve(), 'roadmaps', 'RM'), { description: 'z' }));
+    await assertFails(updateDoc(doc(anon(), 'roadmaps', 'RM'), { description: 'z' }));
     await assertFails(updateDoc(doc(carol(), 'roadmaps', 'RM'), { stages: [] }));
     await assertFails(updateDoc(doc(carol(), 'roadmaps', 'RM'), { slug: 'other' }));
     await assertFails(deleteDoc(doc(admin(), 'roadmaps', 'RM')));

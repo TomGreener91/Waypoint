@@ -14,7 +14,7 @@ export function useSession() {
   const usersStore = useUsersStore();
   const roadmapsStore = useRoadmapsStore();
   const disciplinesStore = useDisciplinesStore();
-  const { status, profile } = storeToRefs(authStore);
+  const { status, profile, isAdmin } = storeToRefs(authStore);
   const route = useRoute();
   const router = useRouter();
 
@@ -39,5 +39,5 @@ export function useSession() {
     { immediate: true },
   );
 
-  return { status, profile, signOut: () => authStore.signOut() };
+  return { status, profile, isAdmin, signOut: () => authStore.signOut() };
 }

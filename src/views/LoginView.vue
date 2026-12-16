@@ -52,8 +52,7 @@
         <template v-else-if="status === 'denied'">
           <h1>Access denied</h1>
           <p class="text-ink-2 mt-3" role="alert">
-            {{ user?.email }} isn’t on an allowed company domain. Sign in with your work Google
-            account.
+            {{ user?.email }} isn’t on an allowed company domain.
           </p>
           <button type="button" class="btn-action mt-6" @click="signOut">
             <AppIcon name="log-out" /> Sign out
@@ -67,9 +66,73 @@
             leads.
           </p>
           <p v-if="error" class="alert-error mt-4" role="alert">{{ error }}</p>
-          <button type="button" class="btn-action mt-6 px-4 py-2" :disabled="busy" @click="signIn">
-            {{ busy ? 'Signing in…' : 'Sign in with Google' }}
-          </button>
+          <p
+            v-if="resetSent"
+            class="border-rule-strong bg-surface mt-4 rounded-md border px-3 py-2 text-sm"
+            role="status"
+          >
+            If an account exists for {{ email }}, a password reset email has been sent.
+          </p>
+
+          <form v-if="resetMode" class="mt-6 space-y-4" @submit.prevent="sendReset">
+            <div>
+              <label for="reset-email" class="field-label">Email</label>
+              <input
+                id="reset-email"
+                v-model="email"
+                type="email"
+                class="field-input"
+                autocomplete="email"
+                required
+              />
+            </div>
+            <div class="flex items-center gap-3">
+              <button type="submit" class="btn-action px-4 py-2" :disabled="busy">
+                {{ busy ? 'Sending…' : 'Send reset link' }}
+              </button>
+              <button type="button" class="btn-quiet" :disabled="busy" @click="toggleReset(false)">
+                Back to sign in
+              </button>
+            </div>
+          </form>
+
+          <form v-else class="mt-6 space-y-4" @submit.prevent="signIn">
+            <div>
+              <label for="login-email" class="field-label">Email</label>
+              <input
+                id="login-email"
+                v-model="email"
+                type="email"
+                class="field-input"
+                autocomplete="email"
+                required
+              />
+            </div>
+            <div>
+              <label for="login-password" class="field-label">Password</label>
+              <input
+                id="login-password"
+                v-model="password"
+                type="password"
+                class="field-input"
+                autocomplete="current-password"
+                required
+              />
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <button type="submit" class="btn-action px-4 py-2" :disabled="busy">
+                {{ busy ? 'Signing in…' : 'Sign in' }}
+              </button>
+              <button
+                type="button"
+                class="text-ink-2 hover:text-ink text-sm underline underline-offset-2"
+                :disabled="busy"
+                @click="toggleReset(true)"
+              >
+                Forgot password?
+              </button>
+            </div>
+          </form>
           <form
             v-if="GUEST_SIGNIN"
             class="border-rule-strong mt-8 border-t border-dashed pt-5"
@@ -128,7 +191,11 @@
   const route = useRoute();
   const router = useRouter();
   const busy = ref(false);
+  const email = ref('');
+  const password = ref('');
   const guestName = ref('');
+  const resetMode = ref(false);
+  const resetSent = ref(false);
 
   // Only same-app paths, so ?redirect= can't send people off-site.
   const redirectTarget = () => {
@@ -145,9 +212,25 @@
     { immediate: true },
   );
 
+  function toggleReset(next: boolean): void {
+    resetMode.value = next;
+    resetSent.value = false;
+    authStore.error = null;
+  }
+
   async function signIn(): Promise<void> {
     busy.value = true;
-    await authStore.signIn();
+    resetSent.value = false;
+    await authStore.signIn(email.value, password.value);
+    busy.value = false;
+  }
+
+  async function sendReset(): Promise<void> {
+    busy.value = true;
+    resetSent.value = false;
+    if (await authStore.resetPassword(email.value)) {
+      resetSent.value = true;
+    }
     busy.value = false;
   }
 

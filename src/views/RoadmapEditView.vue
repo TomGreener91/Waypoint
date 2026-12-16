@@ -42,23 +42,19 @@
               Items join a roadmap from their own edit form; their Due quarter places them on it.
             </p>
           </div>
-          <fieldset>
-            <legend class="field-label">Owners</legend>
-            <div class="checkbox-grid">
-              <label v-for="(u, i) in users" :key="u.uid" class="checkbox-row">
-                <input
-                  :id="i === 0 ? 'roadmap-owners' : undefined"
-                  v-model="ownerIds"
-                  type="checkbox"
-                  :value="u.uid"
-                />
-                {{ u.name }}
-              </label>
-            </div>
-            <p v-if="errors['roadmap-owners']" class="field-error">
+          <div>
+            <label for="roadmap-owners" class="field-label">Owner</label>
+            <UserPicker
+              v-model="ownerIds"
+              :users="users"
+              input-id="roadmap-owners"
+              :aria-invalid="!!errors['roadmap-owners']"
+              :aria-describedby="errors['roadmap-owners'] ? 'roadmap-owners-error' : undefined"
+            />
+            <p v-if="errors['roadmap-owners']" id="roadmap-owners-error" class="field-error">
               {{ errors['roadmap-owners'] }}
             </p>
-          </fieldset>
+          </div>
         </section>
 
         <div class="form-actions">
@@ -75,6 +71,7 @@
 <script setup lang="ts">
   import { storeToRefs } from 'pinia';
   import AppIcon from '@/components/AppIcon.vue';
+  import UserPicker from '@/components/UserPicker.vue';
   import { useRoadmapEditor } from '@/composables/useRoadmapEditor';
   import { useUsersStore } from '@/stores/users.store';
 

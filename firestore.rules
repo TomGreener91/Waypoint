@@ -3,13 +3,8 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{db}/documents {
     function member() {
-      return request.auth != null && (guest() || (
-        request.auth.token.email_verified
-        && request.auth.token.email.matches('.*@company[.]com$')));   // TODO(domain): real company domain
+      return request.auth != null;
     }
-    // ACC-4 (temporary): anonymous "Continue as guest" accounts count as members until real
-    // sign-in is set up. Remove this and turn off Anonymous sign-in in the console to close it.
-    function guest() { return request.auth.token.firebase.sign_in_provider == 'anonymous'; }
     function goalPath(id) { return /databases/$(db)/documents/goals/$(id); }
     function goal(id) { return get(goalPath(id)).data; }
     function userExists(uid) { return exists(/databases/$(db)/documents/users/$(uid)); }
@@ -18,14 +13,9 @@ service cloud.firestore {
       return ts is list && ts.size() <= 7 && ts.toSet().size() == ts.size()
         && ts.hasOnly(['dev','ux','ui','vis','pm','am','motion']);
     }
-    // One to five distinct owners, each with a profile (rules can't loop, hence the chain).
+    // One owner with a profile.
     function ownersOk(ids) {
-      return ids is list && ids.size() >= 1 && ids.size() <= 5 && ids.toSet().size() == ids.size()
-        && userExists(ids[0])
-        && (ids.size() < 2 || userExists(ids[1]))
-        && (ids.size() < 3 || userExists(ids[2]))
-        && (ids.size() < 4 || userExists(ids[3]))
-        && (ids.size() < 5 || userExists(ids[4]));
+      return ids is list && ids.size() == 1 && userExists(ids[0]);
     }
 
     function serverKeys() {

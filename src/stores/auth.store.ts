@@ -2,9 +2,11 @@ import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import type { User } from 'firebase/auth';
 import {
+  changeOwnPassword,
   readIsAdmin,
+  sendPasswordReset,
   signInAsGuest,
-  signInWithGoogle,
+  signInWithEmail,
   signOutUser,
   watchAuth,
 } from '@/services/auth.service';
@@ -58,11 +60,11 @@ export const useAuthStore = defineStore('auth', () => {
 
   const uid = computed(() => user.value?.uid ?? null);
 
-  /** Opens the Google popup; errors are shown on the login view. */
-  async function signIn(): Promise<void> {
+  /** Signs in with email and password; errors are shown on the login view. */
+  async function signIn(email: string, password: string): Promise<void> {
     error.value = null;
     try {
-      await signInWithGoogle();
+      await signInWithEmail(email, password);
     } catch (e) {
       error.value = errorMessage(e);
     }
@@ -83,6 +85,23 @@ export const useAuthStore = defineStore('auth', () => {
   async function signOut(): Promise<void> {
     error.value = null;
     await signOutUser();
+  }
+
+  /** Sends a password reset email; errors are shown on the login view. */
+  async function resetPassword(email: string): Promise<boolean> {
+    error.value = null;
+    try {
+      await sendPasswordReset(email);
+      return true;
+    } catch (e) {
+      error.value = errorMessage(e);
+      return false;
+    }
+  }
+
+  /** Changes the signed-in user's password after re-authenticating. */
+  async function changePassword(currentPassword: string, newPassword: string): Promise<void> {
+    await changeOwnPassword(currentPassword, newPassword);
   }
 
   /** Saves the user's teams. */
@@ -106,6 +125,8 @@ export const useAuthStore = defineStore('auth', () => {
     error,
     ready,
     signIn,
+    resetPassword,
+    changePassword,
     signInGuest,
     signOut,
     setTeams,

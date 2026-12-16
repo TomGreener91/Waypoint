@@ -12,58 +12,96 @@
       </div>
     </header>
 
-    <form v-if="profile" class="form-stack" @submit.prevent="save">
-      <section class="form-section" aria-labelledby="sec-teams">
-        <h2 id="sec-teams" class="form-section-title">Your teams</h2>
-        <fieldset>
-          <legend class="sr-only">Your teams</legend>
-          <p class="field-hint mt-0 mb-3">
-            Pick every team you work in. New pillars you add start with these teams.
-          </p>
-          <div class="flex flex-wrap gap-2">
-            <label v-for="t in TEAMS" :key="t" class="toggle-chip">
-              <input v-model="teams" type="checkbox" class="sr-only" :value="t" />
-              {{ TEAM_LABELS[t] }}
-            </label>
+    <form v-if="profile && profile.email" class="form-stack max-w-md" @submit.prevent="save">
+      <section class="form-section" aria-labelledby="sec-password">
+        <h2 id="sec-password" class="form-section-title">Change password</h2>
+        <div class="space-y-4">
+          <div>
+            <label for="current-password" class="field-label">Current password</label>
+            <input
+              id="current-password"
+              v-model="currentPassword"
+              type="password"
+              class="field-input"
+              autocomplete="current-password"
+              required
+            />
           </div>
-        </fieldset>
+          <div>
+            <label for="new-password" class="field-label">New password</label>
+            <input
+              id="new-password"
+              v-model="newPassword"
+              type="password"
+              class="field-input"
+              autocomplete="new-password"
+              minlength="6"
+              required
+            />
+            <p class="field-hint">At least 6 characters.</p>
+          </div>
+          <div>
+            <label for="confirm-password" class="field-label">Confirm new password</label>
+            <input
+              id="confirm-password"
+              v-model="confirmPassword"
+              type="password"
+              class="field-input"
+              autocomplete="new-password"
+              minlength="6"
+              required
+            />
+          </div>
+        </div>
       </section>
+
       <div class="form-actions items-center">
-        <button type="submit" class="btn-action" :disabled="saving || !changed">
-          {{ saving ? 'Saving…' : 'Save' }}
+        <button type="submit" class="btn-action" :disabled="saving">
+          {{ saving ? 'Updating…' : 'Update password' }}
         </button>
-        <p v-if="saved" class="muted" role="status">Saved.</p>
+        <p v-if="saved" class="muted" role="status">Password updated.</p>
       </div>
-      <p v-if="saveError" class="alert-error mt-4" role="alert">Couldn't save: {{ saveError }}</p>
+      <p v-if="saveError" class="alert-error mt-4" role="alert">{{ saveError }}</p>
     </form>
   </section>
 </template>
 
 <script setup lang="ts">
-  import { computed, ref } from 'vue';
+  import { ref } from 'vue';
   import { storeToRefs } from 'pinia';
   import UserAvatar from '@/components/UserAvatar.vue';
   import { useAuthStore } from '@/stores/auth.store';
-  import type { Team } from '@/types/goal';
   import { errorMessage } from '@/utils/errors';
-  import { TEAM_LABELS, TEAMS } from '@/utils/hierarchy';
 
   const authStore = useAuthStore();
   const { profile } = storeToRefs(authStore);
 
-  const teams = ref<Team[]>([...(profile.value?.teams ?? [])]);
-  const sorted = (list: Team[]) => TEAMS.filter((t) => list.includes(t)).join();
-  const changed = computed(() => sorted(teams.value) !== sorted(profile.value?.teams ?? []));
+  const currentPassword = ref('');
+  const newPassword = ref('');
+  const confirmPassword = ref('');
   const saving = ref(false);
   const saved = ref(false);
   const saveError = ref<string | null>(null);
 
   async function save(): Promise<void> {
-    saving.value = true;
     saved.value = false;
     saveError.value = null;
+
+    if (newPassword.value.length < 6) {
+      saveError.value = 'New password must be at least 6 characters.';
+      return;
+    }
+    if (newPassword.value !== confirmPassword.value) {
+      saveError.value = 'New passwords do not match.';
+      return;
+    }
+
+    saving.value = true;
     try {
-      await authStore.setTeams(TEAMS.filter((t) => teams.value.includes(t)));
+      await authStore.changePassword(currentPassword.value, newPassword.value);
+      currentPassword.value = '';
+      newPassword.value = '';
+      confirmPassword.value = '';
       saved.value = true;
     } catch (e) {
       saveError.value = errorMessage(e);
