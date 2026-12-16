@@ -1,3 +1,9 @@
+## [1.4.1](https://github.com/TomGreener91/Waypoint/compare/v1.4.0...v1.4.1) (2026-12-16)
+
+### Bug Fixes
+
+- **seed:** use valid TEAMS values in strategy-sample.yaml ([e4f9d3a](https://github.com/TomGreener91/Waypoint/commit/e4f9d3af79e614071c9a90af315e0b2f6f16ab8f))
+
 # [1.4.0](https://github.com/TomGreener91/Waypoint/compare/v1.3.0...v1.4.0) (2026-12-16)
 
 ### Features
