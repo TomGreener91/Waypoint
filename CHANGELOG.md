@@ -1,3 +1,9 @@
+# [1.5.0](https://github.com/TomGreener91/Waypoint/compare/v1.4.2...v1.5.0) (2026-12-17)
+
+### Features
+
+- **goals:** promote description above criteria and refine criteria labels (GOAL-1, GOAL-7, VIEW-4) ([2e16586](https://github.com/TomGreener91/Waypoint/commit/2e16586980357f5bdf9b0955b3c3497551ecb704))
+
 ## [1.4.2](https://github.com/TomGreener91/Waypoint/compare/v1.4.1...v1.4.2) (2026-12-16)
 
 ### Bug Fixes
