@@ -31,16 +31,21 @@
       <p v-else id="criteria-hint" class="field-hint">{{ form.level.criteriaHint }}</p>
     </div>
 
-    <div v-else-if="field === 'notes'">
-      <label for="description" class="field-label">Notes</label>
+    <div v-else-if="field === 'description'">
+      <label for="description" class="field-label">Description</label>
       <textarea
         id="description"
         v-model="form.description.value"
         class="field-input"
-        rows="10"
+        rows="6"
+        placeholder="Plain-English summary of what this is and why it matters"
         :aria-invalid="!!errors.description"
+        aria-describedby="description-hint"
       ></textarea>
       <p v-if="errors.description" class="field-error">{{ errors.description }}</p>
+      <p v-else id="description-hint" class="field-hint">
+        A short paragraph explaining what this is and why it matters, in plain English.
+      </p>
     </div>
 
     <fieldset

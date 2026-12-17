@@ -30,12 +30,12 @@ One `goals` collection holds every node of the tree. A cycle is a year (STR-3): 
 
 The levels are defined once, in `src/utils/hierarchy.ts` (`LEVELS`), and everything else (forms, labels, child kinds, the seed checks, sorting) derives from that config. `firestore.rules` mirrors the parents and types in `parentKindOk` and `typeOk`.
 
-| Level      | Sits under            | Type                                                                                  | Criteria label         | Extras                                      |
-| ---------- | --------------------- | ------------------------------------------------------------------------------------- | ---------------------- | ------------------------------------------- |
-| Pillar     | (top)                 |                                                                                       | Outcome by December    |                                             |
-| Objective  | pillar                |                                                                                       | Measure                |                                             |
-| Key result | objective             | `project`, `quick_wins`, `research`, `measure`, `practice`                            | How we know            | optional metric; effort (project, research) |
-| Action     | key result, objective | optional: `deliverable`, `quick_win`, `strategic`, `decision`, `prototype`, `session` | What the business sees | task checklist (up to 30)                   |
+| Level      | Sits under            | Type                                                                                  | Criteria label       | Extras                                      |
+| ---------- | --------------------- | ------------------------------------------------------------------------------------- | -------------------- | ------------------------------------------- |
+| Pillar     | (top)                 |                                                                                       | Outcome by December  |                                             |
+| Objective  | pillar                |                                                                                       | Success criteria     |                                             |
+| Key result | objective             | `project`, `quick_wins`, `research`, `measure`, `practice`                            | What done looks like | optional metric; effort (project, research) |
+| Action     | key result, objective | optional: `deliverable`, `quick_win`, `strategic`, `decision`, `prototype`, `session` | Expected output      | task checklist (up to 30)                   |
 
 Types change behaviour, not just the label: `project` and `research` carry effort and default to fortnightly updates and the "Projects and research" group on Attention; `measure` defaults to monthly updates and, like `quick_wins`, takes its progress from its measure when it has one; `practice` and `quick_wins` roll up from their actions. Action types are labels for planning.
 
@@ -81,7 +81,7 @@ export interface Goal {
   parentId: string | null;
   ancestorIds: string[]; // root → parent; for subtree queries
   title: string;
-  description: string; // notes
+  description: string; // plain-English summary
   criteria: string; // success criteria; label depends on the level
   ownerIds: string[]; // 1–5
   contributorIds: string[];

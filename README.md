@@ -101,7 +101,7 @@ Pick the year in the header. Every strategy page carries it in the address (`/20
 - **Comments**: anyone on the domain can comment on an update; authors can delete their own within 24 hours.
 - **Roll-up**: the Functions apply each update and roll status and progress up to the root, usually within a second on the emulators.
 - **Cancel** (an update with status Cancelled) hides a goal from the default views; **Move** re-parents a goal. Both open in a modal on the goal page.
-- **Editing**: there's no edit page. On the goal page, the pencil next to a part (title, criteria, notes, tasks, measure, links, or a row in Details) opens it in a modal; discipline, roadmap and update rhythm save as soon as you pick them. New items start in a modal from the tree, then open on their page.
+- **Editing**: there's no edit page. On the goal page, the pencil next to a part (title, description, criteria, tasks, measure, links, or a row in Details) opens it in a modal; discipline, roadmap and update rhythm save as soon as you pick them. New items start in a modal from the tree, then open on their page.
 - **Views**: filters on the tree (team, quarter, owner, status, tag, show cancelled) stay in the URL, so filtered views can be shared. **Attention** lists at-risk, off-track and overdue goals by owner; **My goals** lists yours by next due date.
 
 If you seeded before the Functions were running, run `npm run seed -- seed/strategy-sample.yaml` again to backfill progress and due dates.

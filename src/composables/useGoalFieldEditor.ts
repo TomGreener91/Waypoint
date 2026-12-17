@@ -9,7 +9,7 @@ import { LEVEL } from '@/utils/hierarchy';
 export type EditField =
   | 'title'
   | 'criteria'
-  | 'notes'
+  | 'description'
   | 'type'
   | 'people'
   | 'teams'
@@ -39,7 +39,12 @@ export const EDIT_FIELDS: Record<EditField, FieldConfig> = {
     keys: ['criteria'],
     errors: /^criteria$/,
   },
-  notes: { title: () => 'Notes', keys: ['description'], errors: /^description$/, wide: true },
+  description: {
+    title: () => 'Description',
+    keys: ['description'],
+    errors: /^description$/,
+    wide: true,
+  },
   // A new type brings its usual update rhythm, and drops effort if it no longer carries any.
   type: { title: () => 'Type', keys: ['type', 'cadence', 'effortDays'], errors: /^type$/ },
   people: {

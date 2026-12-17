@@ -120,6 +120,27 @@
 
       <div class="mt-8 grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <div class="min-w-0 space-y-10">
+          <section aria-labelledby="description-heading">
+            <h2 id="description-heading" class="section-title">
+              Description
+              <button
+                type="button"
+                class="edit-trigger ms-auto"
+                aria-label="Edit description"
+                @click="editing = 'description'"
+              >
+                <AppIcon name="pencil" :size="14" />
+              </button>
+            </h2>
+            <p v-if="goal.description" class="text-ink max-w-prose whitespace-pre-line">
+              {{ goal.description }}
+            </p>
+            <p v-else class="muted">
+              No description yet. Add a short plain-English summary of what this is and why it
+              matters.
+            </p>
+          </section>
+
           <section
             class="border-ink bg-sheet border-s-[3px] px-5 py-4"
             aria-labelledby="criteria-heading"
@@ -142,24 +163,6 @@
               {{ goal.criteria }}
             </p>
             <p v-else class="muted mt-1.5">Not written yet. {{ LEVEL[goal.kind].criteriaHint }}.</p>
-          </section>
-
-          <section aria-labelledby="notes-heading">
-            <h2 id="notes-heading" class="section-title">
-              Notes
-              <button
-                type="button"
-                class="edit-trigger ms-auto"
-                aria-label="Edit notes"
-                @click="editing = 'notes'"
-              >
-                <AppIcon name="pencil" :size="14" />
-              </button>
-            </h2>
-            <p v-if="goal.description" class="text-ink max-w-prose whitespace-pre-line">
-              {{ goal.description }}
-            </p>
-            <p v-else class="muted">No notes yet.</p>
           </section>
 
           <GoalRelated :goal="goal" />

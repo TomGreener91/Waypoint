@@ -26,6 +26,12 @@
             <code>2026 DEV 1.1</code>).
           </li>
           <li>
+            <strong class="text-ink">Description &amp; criteria</strong>: Every item has a
+            plain-English <strong>Description</strong> (what it is and why it matters) followed by
+            its success criteria (<em>Outcome by December</em>, <em>Success criteria</em>,
+            <em>What done looks like</em>, or <em>Expected output</em> depending on the level).
+          </li>
+          <li>
             <strong class="text-ink">Related items</strong>: Link any goal to up to 20 related items
             across disciplines or adjacent years. Search by title, year, discipline, or number (e.g.
             <code>2026 1.1</code>).

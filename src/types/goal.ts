@@ -74,8 +74,8 @@ export interface Goal {
   parentId: string | null;
   ancestorIds: string[]; // root → parent; for subtree queries
   title: string;
-  description: string;
-  criteria: string; // measure / how we know / what the business sees, by level
+  description: string; // plain-English summary
+  criteria: string; // success criteria, labelled by level
   ownerIds: string[]; // 1–5
   contributorIds: string[];
   teams: Team[]; // at least one
