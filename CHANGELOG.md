@@ -1,3 +1,10 @@
+## [1.8.1](https://github.com/TomGreener91/Waypoint/compare/v1.8.0...v1.8.1) (2026-12-18)
+
+### Bug Fixes
+
+- **ci:** default waypoint_ref to main instead of caller workflow_ref ([2298fc4](https://github.com/TomGreener91/Waypoint/commit/2298fc44decc44d13aa00096696a8c57b2c7cfe4))
+- **ci:** resolve workflow_ref via github.workflow_ref in deploy-instance ([6456b4e](https://github.com/TomGreener91/Waypoint/commit/6456b4e5793e65a839f8a06c9631e3fbaaf30f3c))
+
 # [1.8.0](https://github.com/TomGreener91/Waypoint/compare/v1.7.0...v1.8.0) (2026-12-18)
 
 ### Features
