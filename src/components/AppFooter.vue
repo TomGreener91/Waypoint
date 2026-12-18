@@ -1,0 +1,65 @@
+<template>
+  <footer class="border-rule bg-paper text-ink-2 border-t text-xs">
+    <div
+      class="mx-auto flex max-w-[88rem] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-10"
+    >
+      <span class="font-mono">Waypoint v{{ currentVersion }}</span>
+
+      <button
+        v-if="updateAvailable && latestRelease"
+        type="button"
+        class="text-accent hover:bg-accent/10 inline-flex items-center gap-1.5 rounded-[5px] px-2 py-1 font-medium transition-colors"
+        @click="modalOpen = true"
+      >
+        <AppIcon name="arrow-up-circle" :size="14" />
+        <span>Update available: v{{ latestRelease.version }}</span>
+      </button>
+    </div>
+
+    <AppModal
+      v-if="latestRelease"
+      :open="modalOpen"
+      title="New version available"
+      :subtitle="`v${latestRelease.version} is out (running v${currentVersion})`"
+      @close="modalOpen = false"
+    >
+      <div class="space-y-4 text-sm">
+        <p class="text-ink-2">
+          A newer release of Waypoint is available. Contact your repository owner or administrator
+          if you would like this instance updated.
+        </p>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+          <a
+            :href="latestRelease.url"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-secondary inline-flex items-center gap-1.5"
+          >
+            <AppIcon name="external-link" :size="14" />
+            <span>View release notes</span>
+          </a>
+
+          <button type="button" class="btn-primary" @click="onDismiss">
+            Dismiss for v{{ latestRelease.version }}
+          </button>
+        </div>
+      </div>
+    </AppModal>
+  </footer>
+</template>
+
+<script setup lang="ts">
+  import { ref } from 'vue';
+  import AppIcon from '@/components/AppIcon.vue';
+  import AppModal from '@/components/AppModal.vue';
+  import { useAppUpdate } from '@/composables/useAppUpdate';
+
+  const { currentVersion, latestRelease, updateAvailable, dismissUpdate } = useAppUpdate();
+  const modalOpen = ref(false);
+
+  const onDismiss = () => {
+    dismissUpdate();
+    modalOpen.value = false;
+  };
+</script>

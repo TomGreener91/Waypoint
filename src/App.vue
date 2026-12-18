@@ -101,6 +101,8 @@
         </Transition>
       </RouterView>
     </main>
+
+    <AppFooter />
   </div>
 </template>
 
@@ -108,6 +110,7 @@
   import { computed, onMounted, ref } from 'vue';
   import { storeToRefs } from 'pinia';
   import { useRoute } from 'vue-router';
+  import AppFooter from '@/components/AppFooter.vue';
   import AppIcon from '@/components/AppIcon.vue';
   import AppLogo from '@/components/AppLogo.vue';
   import DisciplineSwitcher from '@/components/DisciplineSwitcher.vue';

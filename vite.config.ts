@@ -1,4 +1,5 @@
 import { defineConfig, loadEnv } from 'vite';
+import { readFileSync } from 'node:fs';
 import vue from '@vitejs/plugin-vue';
 import tailwindcss from '@tailwindcss/vite';
 import checker from 'vite-plugin-checker';
@@ -10,6 +11,9 @@ import screenSize from '@greener-games/vite-screen-size';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_FIREBASE_');
+  const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
+    version: string;
+  };
 
   // Firebase emulator origins (ports match firebase.json); allowed only in development-mode builds.
   const emulatorOrigin = (port: number) => [`http://127.0.0.1:${port}`, `http://localhost:${port}`];
@@ -18,6 +22,9 @@ export default defineConfig(({ mode }) => {
   const emulatorFrame = isDev ? emulatorOrigin(9099) : [];
 
   return {
+    define: {
+      __APP_VERSION__: JSON.stringify(pkg.version),
+    },
     plugins: [
       vue(),
       tailwindcss(),
@@ -35,6 +42,7 @@ export default defineConfig(({ mode }) => {
               'https://securetoken.googleapis.com',
               'https://identitytoolkit.googleapis.com',
               'https://firestore.googleapis.com',
+              'https://api.github.com',
               ...(env.VITE_FIREBASE_PROJECT_ID
                 ? [`https://europe-west2-${env.VITE_FIREBASE_PROJECT_ID}.cloudfunctions.net`]
                 : ['https://*.cloudfunctions.net']),

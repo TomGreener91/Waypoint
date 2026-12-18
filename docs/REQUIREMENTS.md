@@ -128,6 +128,7 @@ Tracking starts once Waypoint is live (see [Open work](#open-work)).
 | VIEW-6 | Progress            | Per discipline and year: overall progress, status breakdown, a quarterly burndown against an ideal pace, key results, assignment by owner, and outstanding or behind-schedule work                                                                                                                                           | To verify |
 | VIEW-7 | My goals            | Items I own or contribute to, soonest update first; cancelled items drop out, items with no due date sort last                                                                                                                                                                                                               | Shipped   |
 | VIEW-8 | Guide               | `/guide` explains structure, years and disciplines; automatic status and updates; roadmaps and progress; and tree shortcuts. Updated with every user-facing change                                                                                                                                                           | Shipped   |
+| VIEW-9 | Footer & updates    | Footer shows the running app version and checks GitHub releases (cached); when a newer version exists, shows an update indicator with release link, owner contact prompt, and per-version dismissal                                                                                                                          | Shipped   |
 
 ### Data (DATA)
 
