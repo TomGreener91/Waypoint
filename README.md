@@ -140,3 +140,28 @@ Commits follow Conventional Commits (enforced by commitlint and husky) and refer
 7. For CI deploys, add the `FIREBASE_SERVICE_ACCOUNT` and `FIREBASE_PROJECT_ID` repo secrets (used by `.github/workflows/ci-cd.yml`). Hosting deploys on every release. To also deploy rules, indexes and Functions on releases from `main`, set the repository variable `FIREBASE_BACKEND_DEPLOY` to `true`. The service account needs the Firebase Admin role (or Firebase Rules Admin, Cloud Functions Admin, Service Account User and Cloud Datastore Index Admin).
 
 Local development keeps using the emulators: development mode always connects to them, and the `emulators`/`dev:all` scripts pin `--project demo-waypoint`.
+
+### Deploying without forking (config-only instance repo)
+
+Instead of forking the whole codebase, you can keep a minimal repo containing only your `.firebaserc`, `seed/` files, and a workflow that calls `.github/workflows/deploy-instance.yml` pinned to a release tag (e.g. `@v1.6.0`) or `@main`:
+
+```yaml
+name: Deploy Waypoint
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    uses: TomGreener91/Waypoint/.github/workflows/deploy-instance.yml@v1.6.0
+    with:
+      project_id: ${{ secrets.FIREBASE_PROJECT_ID }}
+      firebase_api_key: ${{ vars.VITE_FIREBASE_API_KEY }}
+      firebase_auth_domain: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+      firebase_app_id: ${{ vars.VITE_FIREBASE_APP_ID }}
+      guest_signin: ${{ vars.VITE_GUEST_SIGNIN }}
+      deploy_backend: ${{ vars.FIREBASE_BACKEND_DEPLOY == 'true' }}
+    secrets:
+      firebase_service_account: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+```

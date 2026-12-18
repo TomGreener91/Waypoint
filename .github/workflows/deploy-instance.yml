@@ -1,0 +1,117 @@
+name: Deploy Waypoint Instance
+
+on:
+  workflow_call:
+    inputs:
+      project_id:
+        description: 'Target Firebase project ID'
+        required: true
+        type: string
+      firebase_api_key:
+        description: 'Firebase Web API key (VITE_FIREBASE_API_KEY)'
+        required: true
+        type: string
+      firebase_auth_domain:
+        description: 'Firebase Auth domain (VITE_FIREBASE_AUTH_DOMAIN)'
+        required: true
+        type: string
+      firebase_app_id:
+        description: 'Firebase Web App ID (VITE_FIREBASE_APP_ID)'
+        required: true
+        type: string
+      guest_signin:
+        description: 'Enable guest sign-in button (VITE_GUEST_SIGNIN)'
+        required: false
+        type: string
+        default: 'false'
+      deploy_backend:
+        description: 'Deploy Firestore rules, indexes, and Cloud Functions'
+        required: false
+        type: boolean
+        default: false
+      waypoint_repo:
+        description: 'Upstream Waypoint repository (owner/repo)'
+        required: false
+        type: string
+        default: 'TomGreener91/Waypoint'
+      waypoint_ref:
+        description: 'Waypoint git ref to deploy (defaults to the ref this workflow was called with)'
+        required: false
+        type: string
+        default: ''
+      node_version:
+        description: 'Node.js version'
+        required: false
+        type: string
+        default: '22.x'
+    secrets:
+      firebase_service_account:
+        description: 'Firebase service account JSON'
+        required: true
+
+jobs:
+  deploy:
+    name: Build & Deploy Waypoint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve Waypoint ref
+        id: resolve
+        shell: bash
+        run: |
+          if [ -n "${{ inputs.waypoint_ref }}" ]; then
+            REF="${{ inputs.waypoint_ref }}"
+          else
+            REF="${GITHUB_WORKFLOW_REF#*@}"
+          fi
+          echo "ref=${REF}" >> "$GITHUB_OUTPUT"
+          echo "Deploying ${{ inputs.waypoint_repo }}@${REF} to ${{ inputs.project_id }}"
+
+      - name: Checkout Waypoint core
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.waypoint_repo }}
+          ref: ${{ steps.resolve.outputs.ref }}
+
+      - name: Checkout instance config
+        uses: actions/checkout@v4
+        with:
+          path: _instance
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node_version }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          if [ "${{ inputs.deploy_backend }}" = "true" ] && [ "${{ github.event_name }}" != "pull_request" ]; then
+            npm ci --prefix functions
+          fi
+
+      - name: Build web app
+        env:
+          VITE_FIREBASE_API_KEY: ${{ inputs.firebase_api_key }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ inputs.firebase_auth_domain }}
+          VITE_FIREBASE_PROJECT_ID: ${{ inputs.project_id }}
+          VITE_FIREBASE_APP_ID: ${{ inputs.firebase_app_id }}
+          VITE_GUEST_SIGNIN: ${{ inputs.guest_signin }}
+        run: npm run build
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - name: Deploy Firebase Hosting (PR preview)
+        if: github.event_name == 'pull_request'
+        run: npx firebase hosting:channel:deploy "pr-${{ github.event.number }}" --project "${{ inputs.project_id }}" --non-interactive
+
+      - name: Deploy Firebase Hosting (live)
+        if: github.event_name != 'pull_request'
+        run: npx firebase deploy --only hosting --project "${{ inputs.project_id }}" --non-interactive
+
+      - name: Deploy rules, indexes and Functions
+        if: inputs.deploy_backend && github.event_name != 'pull_request'
+        run: npx firebase deploy --only firestore,functions --project "${{ inputs.project_id }}" --non-interactive --force
