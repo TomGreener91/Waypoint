@@ -1,3 +1,9 @@
+# [1.7.0](https://github.com/TomGreener91/Waypoint/compare/v1.6.1...v1.7.0) (2026-12-18)
+
+### Features
+
+- **ci:** add reusable instance deploy workflow ([cd02286](https://github.com/TomGreener91/Waypoint/commit/cd022862b3006ace25691213b615346249592e29))
+
 ## [1.6.1](https://github.com/TomGreener91/Waypoint/compare/v1.6.0...v1.6.1) (2026-12-18)
 
 ### Bug Fixes
