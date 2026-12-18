@@ -12,10 +12,10 @@
       </div>
     </header>
 
-    <form v-if="profile && profile.email" class="form-stack max-w-md" @submit.prevent="save">
+    <form v-if="profile && profile.email" class="form-stack" @submit.prevent="save">
       <section class="form-section" aria-labelledby="sec-password">
         <h2 id="sec-password" class="form-section-title">Change password</h2>
-        <div class="space-y-4">
+        <div class="max-w-sm space-y-4">
           <div>
             <label for="current-password" class="field-label">Current password</label>
             <input

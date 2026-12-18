@@ -1,8 +1,10 @@
 <template>
   <section class="page max-w-4xl">
     <header class="page-head">
-      <h1 class="text-2xl md:text-3xl">User management</h1>
-      <p class="lead mt-1">Add or remove people, toggle admin access, and reset passwords.</p>
+      <div>
+        <h1 class="text-2xl md:text-3xl">User management</h1>
+        <p class="page-lede">Add or remove people, toggle admin access, and reset passwords.</p>
+      </div>
     </header>
 
     <p v-if="!isAdmin" class="alert-error" role="alert">Only admins can manage users.</p>

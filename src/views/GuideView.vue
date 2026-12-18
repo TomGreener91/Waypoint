@@ -26,10 +26,10 @@
             <code>2026 DEV 1.1</code>).
           </li>
           <li>
-            <strong class="text-ink">Description &amp; criteria</strong>: Every item has a
+            <strong class="text-ink">Description &amp; success criteria</strong>: Every item has a
             plain-English <strong>Description</strong> (what it is and why it matters) followed by
-            its success criteria (<em>Outcome by December</em>, <em>Success criteria</em>,
-            <em>What done looks like</em>, or <em>Expected output</em> depending on the level).
+            its <strong>Success criteria</strong>. Use <strong>Edit</strong> in the header to update
+            title, description, success criteria, and (on key results) measure together.
           </li>
           <li>
             <strong class="text-ink">Related items</strong>: Link any goal to up to 20 related items
@@ -75,7 +75,7 @@
             <strong class="text-ink">Roadmaps</strong>: Focused boards (e.g.
             <em>Strategy framework</em> in 2026; <em>Web</em>, <em>Unity</em>, <em>Unreal</em>,
             <em>Research</em>, <em>Process</em>, <em>Upskilling</em>, and UX boards in 2027). Assign
-            an item from its <strong>Details → Roadmap</strong> modal; its due date places it in the
+            an item from its <strong>Details</strong> edit modal; its due date places it in the
             quarter column and expands the roadmap's span across years when needed.
           </li>
           <li>

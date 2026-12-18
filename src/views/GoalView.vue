@@ -1,5 +1,5 @@
 <template>
-  <section class="page">
+  <section class="page max-w-6xl">
     <RouterLink :to="backTo" class="back-link">
       <AppIcon name="arrow-left" :size="14" /> Strategy
     </RouterLink>
@@ -26,7 +26,7 @@
       <header
         class="border-rule mt-5 flex flex-col gap-x-8 gap-y-5 border-b pb-6 lg:flex-row lg:items-start lg:justify-between"
       >
-        <div class="max-w-4xl min-w-0 flex-1">
+        <div class="min-w-0 flex-1">
           <p class="flex flex-wrap items-center gap-2">
             <span class="tag" :title="`In the ${goal.cycle} strategy`">{{ goal.cycle }}</span>
             <span v-if="discipline" class="tag" :title="discipline.name">{{
@@ -34,23 +34,13 @@
             }}</span>
             <span class="tag">{{ KIND_LABELS[goal.kind] }}</span>
           </p>
-          <div class="mt-3 flex items-start gap-2">
-            <h1>
-              <span
-                v-if="goal.code"
-                class="text-ink-2 me-3 align-[0.12em] font-mono text-[0.55em] font-normal tracking-normal"
-                >{{ goal.code }}</span
-              >{{ goal.title }}
-            </h1>
-            <button
-              type="button"
-              class="edit-trigger mt-2"
-              aria-label="Edit title"
-              @click="editing = 'title'"
-            >
-              <AppIcon name="pencil" :size="16" />
-            </button>
-          </div>
+          <h1 class="mt-3">
+            <span
+              v-if="goal.code"
+              class="text-ink-2 me-3 align-[0.12em] font-mono text-[0.55em] font-normal tracking-normal"
+              >{{ goal.code }}</span
+            >{{ goal.title }}
+          </h1>
           <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
             <StatusChip :status="goal.rolledUpStatus" />
             <span class="w-56">
@@ -68,6 +58,9 @@
             </span>
           </div>
         </div>
+        <button type="button" class="btn-quiet shrink-0 self-start" @click="editing = 'overview'">
+          <AppIcon name="pencil" :size="14" /> Edit
+        </button>
       </header>
 
       <p v-if="deleteError" class="alert-error mt-6" role="alert">
@@ -118,21 +111,11 @@
         <GoalFieldForm v-if="editing" :goal="goal" :field="editing" @done="editing = null" />
       </AppModal>
 
-      <div class="mt-8 grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
+      <div class="mt-8 grid gap-x-10 gap-y-10 lg:grid-cols-[minmax(0,1fr)_19rem]">
         <div class="min-w-0 space-y-10">
           <section aria-labelledby="description-heading">
-            <h2 id="description-heading" class="section-title">
-              Description
-              <button
-                type="button"
-                class="edit-trigger ms-auto"
-                aria-label="Edit description"
-                @click="editing = 'description'"
-              >
-                <AppIcon name="pencil" :size="14" />
-              </button>
-            </h2>
-            <p v-if="goal.description" class="text-ink max-w-prose whitespace-pre-line">
+            <h2 id="description-heading" class="section-title">Description</h2>
+            <p v-if="goal.description" class="text-ink whitespace-pre-line">
               {{ goal.description }}
             </p>
             <p v-else class="muted">
@@ -147,17 +130,9 @@
           >
             <h2
               id="criteria-heading"
-              class="text-ink-2 flex items-center justify-between gap-2 font-mono text-[0.6875rem] font-medium tracking-wide uppercase"
+              class="text-ink-2 font-mono text-[0.6875rem] font-medium tracking-wide uppercase"
             >
               {{ LEVEL[goal.kind].criteriaLabel }}
-              <button
-                type="button"
-                class="edit-trigger"
-                :aria-label="`Edit ${LEVEL[goal.kind].criteriaLabel.toLowerCase()}`"
-                @click="editing = 'criteria'"
-              >
-                <AppIcon name="pencil" :size="14" />
-              </button>
             </h2>
             <p v-if="goal.criteria" class="text-ink mt-1.5 text-lg leading-snug text-pretty">
               {{ goal.criteria }}
@@ -170,17 +145,7 @@
           <GoalTaskList v-if="LEVEL[goal.kind].tasks" :goal="goal" @edit="editing = 'tasks'" />
 
           <section v-if="goal.metric" aria-labelledby="metric-heading">
-            <h2 id="metric-heading" class="section-title">
-              Measure
-              <button
-                type="button"
-                class="edit-trigger ms-auto"
-                aria-label="Edit measure"
-                @click="editing = 'metric'"
-              >
-                <AppIcon name="pencil" :size="14" />
-              </button>
-            </h2>
+            <h2 id="metric-heading" class="section-title">Measure</h2>
             <div class="card space-y-3">
               <p class="text-ink flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <span class="font-display text-4xl font-semibold tabular-nums">{{

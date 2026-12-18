@@ -32,7 +32,7 @@
       </li>
     </ul>
 
-    <div class="max-w-xl">
+    <div>
       <label for="related-search" class="sr-only">Link a related item</label>
       <input
         id="related-search"

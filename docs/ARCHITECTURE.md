@@ -200,8 +200,7 @@ src/
     useGoalTree.ts           flat list → tree
     useGoalFilters.ts        filters synced to the route query (VIEW-3)
     useTreeNavigation.ts     WAI-ARIA tree keyboard model (NFR-3)
-    useGoalFieldEditor.ts    one part of a goal in a modal; saves only its fields (GOAL-7)
-    useGoalQuickEdit.ts      single choices saved as picked: discipline, roadmap, cadence
+    useGoalFieldEditor.ts    grouped edit modals (overview, details, tasks, links); saves only its fields (GOAL-7)
     useGoalCreate.ts         new item in a modal, then its page (GOAL-6)
     …                        one composable per view/form with more than ~50 lines of logic
   types/goal.ts

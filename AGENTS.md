@@ -26,7 +26,7 @@ Read before working:
 - **Roll-up logic** stays pure in `functions/src/rollup.ts`, with tests in `tests/rollup.test.ts`.
 - **One Firestore query for the loaded years** (the year being viewed and its neighbours, NFR-2); no per-node reads.
 - **Due dates** are absolute (`2028`, `2027-Q3`, `2027-05-14`) and parsed only in `src/utils/due.ts` and `functions/src/cadence.ts`.
-- **Editing** happens on the item's page, one part per modal (`AppModal`, `GoalFieldForm`); there is no edit page.
+- **Editing** happens on the item's page in grouped modals (`AppModal`, `GoalFieldForm`: overview, details, tasks, links); there is no edit page.
 - **No new dependencies** without a reason in the PR description. No chart, Markdown or UI-kit libraries in MVP.
 - **Accessibility**: status is never shown by colour alone (chip text and icon); the tree is keyboard-navigable.
 - **Time zone**: Europe/London for due dates and displayed dates. Firestore and Functions region: `europe-west2`.

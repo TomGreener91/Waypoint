@@ -5,62 +5,49 @@ import type { Goal, GoalEditable } from '@/types/goal';
 import { errorMessage } from '@/utils/errors';
 import { LEVEL } from '@/utils/hierarchy';
 
-/** The parts of a goal that open in a modal from its page. */
-export type EditField =
-  | 'title'
-  | 'criteria'
-  | 'description'
-  | 'type'
-  | 'people'
-  | 'teams'
-  | 'due'
-  | 'roadmap'
-  | 'effort'
-  | 'tags'
-  | 'links'
-  | 'tasks'
-  | 'metric';
+/** The grouped edit modals on a goal's page. */
+export type EditField = 'overview' | 'details' | 'tasks' | 'links';
 
 interface FieldConfig {
   /** Modal heading. */
   title: (goal: Goal) => string;
   /** Stored fields the modal saves; nothing else is written. */
-  keys: (keyof GoalEditable)[];
+  keys: (goal: Goal) => (keyof GoalEditable)[];
   /** Form error keys that belong to this modal (others are left to their own modal). */
   errors: RegExp;
-  /** Wider modal for list editors. */
+  /** Wider modal for multi-field and list editors. */
   wide?: boolean;
 }
 
 export const EDIT_FIELDS: Record<EditField, FieldConfig> = {
-  title: { title: () => 'Title', keys: ['title'], errors: /^title$/ },
-  criteria: {
-    title: (g) => LEVEL[g.kind].criteriaLabel,
-    keys: ['criteria'],
-    errors: /^criteria$/,
-  },
-  description: {
-    title: () => 'Description',
-    keys: ['description'],
-    errors: /^description$/,
+  overview: {
+    title: (g) => `Edit ${LEVEL[g.kind].label.toLowerCase()}`,
+    keys: (g) =>
+      LEVEL[g.kind].metric
+        ? ['title', 'description', 'criteria', 'metric']
+        : ['title', 'description', 'criteria'],
+    errors: /^(title|description|criteria|metric-)/,
     wide: true,
   },
-  // A new type brings its usual update rhythm, and drops effort if it no longer carries any.
-  type: { title: () => 'Type', keys: ['type', 'cadence', 'effortDays'], errors: /^type$/ },
-  people: {
-    title: () => 'Owner and contributors',
-    keys: ['ownerIds', 'contributorIds'],
-    errors: /^owners$/,
+  details: {
+    title: () => 'Edit details',
+    keys: (g) => [
+      ...(g.kind === 'pillar' ? (['discipline'] as const) : []),
+      ...(LEVEL[g.kind].types.length ? (['type'] as const) : []),
+      'ownerIds',
+      'contributorIds',
+      'teams',
+      'due',
+      'roadmapId',
+      'effortDays',
+      'cadence',
+      'tags',
+    ],
+    errors: /^(discipline|type|owners|teams|due|effort|roadmap|tags)$/,
     wide: true,
   },
-  teams: { title: () => 'Teams', keys: ['teams'], errors: /^teams$/ },
-  due: { title: () => 'Due date', keys: ['due'], errors: /^due$/ },
-  roadmap: { title: () => 'Roadmap', keys: ['roadmapId'], errors: /^roadmap$/, wide: true },
-  effort: { title: () => 'Effort', keys: ['effortDays'], errors: /^effort$/ },
-  tags: { title: () => 'Tags', keys: ['tags'], errors: /^tags$/ },
-  links: { title: () => 'Links', keys: ['links'], errors: /^link/, wide: true },
-  tasks: { title: () => 'Tasks', keys: ['tasks'], errors: /^task/, wide: true },
-  metric: { title: () => 'Measure', keys: ['metric'], errors: /^metric-/, wide: true },
+  links: { title: () => 'Links', keys: () => ['links'], errors: /^link/, wide: true },
+  tasks: { title: () => 'Tasks', keys: () => ['tasks'], errors: /^task/, wide: true },
 };
 
 /**
@@ -89,7 +76,7 @@ export function useGoalFieldEditor(goal: Goal, field: EditField) {
     }
     const value = form.toValue();
     const patch: Partial<GoalEditable> = {};
-    for (const key of config.keys) Object.assign(patch, { [key]: value[key] });
+    for (const key of config.keys(goal)) Object.assign(patch, { [key]: value[key] });
     saving.value = true;
     saveError.value = null;
     try {
