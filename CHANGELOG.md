@@ -1,3 +1,9 @@
+# [1.8.0](https://github.com/TomGreener91/Waypoint/compare/v1.7.0...v1.8.0) (2026-12-18)
+
+### Features
+
+- **ui:** add footer version and update notification (VIEW-9) ([fc3447d](https://github.com/TomGreener91/Waypoint/commit/fc3447debc3abab3152b9aa71fa7020c568ffb6d))
+
 # [1.7.0](https://github.com/TomGreener91/Waypoint/compare/v1.6.1...v1.7.0) (2026-12-18)
 
 ### Features
