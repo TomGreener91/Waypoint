@@ -1,3 +1,9 @@
+## [1.6.1](https://github.com/TomGreener91/Waypoint/compare/v1.6.0...v1.6.1) (2026-12-18)
+
+### Bug Fixes
+
+- **goals:** restore full page width on goal view to match navbar (VIEW-4) ([a2246d0](https://github.com/TomGreener91/Waypoint/commit/a2246d077a2dc520c2d6f634b9a71b3863a093c1))
+
 # [1.6.0](https://github.com/TomGreener91/Waypoint/compare/v1.5.0...v1.6.0) (2026-12-18)
 
 ### Features
