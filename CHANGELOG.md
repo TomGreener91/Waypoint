@@ -1,3 +1,9 @@
+# [1.6.0](https://github.com/TomGreener91/Waypoint/compare/v1.5.0...v1.6.0) (2026-12-18)
+
+### Features
+
+- **goals:** consolidate goal edit modals and refine inner page layout (GOAL-1, GOAL-7, VIEW-4) ([77d7b05](https://github.com/TomGreener91/Waypoint/commit/77d7b050407f9f3efb3091d190ab365306b3794b))
+
 # [1.5.0](https://github.com/TomGreener91/Waypoint/compare/v1.4.2...v1.5.0) (2026-12-17)
 
 ### Features
