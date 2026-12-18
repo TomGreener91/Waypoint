@@ -57,12 +57,15 @@ jobs:
       - name: Resolve Waypoint ref
         id: resolve
         shell: bash
+        env:
+          WORKFLOW_REF: ${{ github.workflow_ref }}
         run: |
           if [ -n "${{ inputs.waypoint_ref }}" ]; then
             REF="${{ inputs.waypoint_ref }}"
           else
-            REF="${GITHUB_WORKFLOW_REF#*@}"
+            REF="${WORKFLOW_REF#*@}"
           fi
+          REF="${REF:-main}"
           echo "ref=${REF}" >> "$GITHUB_OUTPUT"
           echo "Deploying ${{ inputs.waypoint_repo }}@${REF} to ${{ inputs.project_id }}"
 
