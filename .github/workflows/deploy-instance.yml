@@ -35,10 +35,10 @@ on:
         type: string
         default: 'TomGreener91/Waypoint'
       waypoint_ref:
-        description: 'Waypoint git ref to deploy (defaults to the ref this workflow was called with)'
+        description: 'Waypoint git ref to deploy (e.g. main or v1.8.0)'
         required: false
         type: string
-        default: ''
+        default: 'main'
       node_version:
         description: 'Node.js version'
         required: false
@@ -54,26 +54,11 @@ jobs:
     name: Build & Deploy Waypoint
     runs-on: ubuntu-latest
     steps:
-      - name: Resolve Waypoint ref
-        id: resolve
-        shell: bash
-        env:
-          WORKFLOW_REF: ${{ github.workflow_ref }}
-        run: |
-          if [ -n "${{ inputs.waypoint_ref }}" ]; then
-            REF="${{ inputs.waypoint_ref }}"
-          else
-            REF="${WORKFLOW_REF#*@}"
-          fi
-          REF="${REF:-main}"
-          echo "ref=${REF}" >> "$GITHUB_OUTPUT"
-          echo "Deploying ${{ inputs.waypoint_repo }}@${REF} to ${{ inputs.project_id }}"
-
       - name: Checkout Waypoint core
         uses: actions/checkout@v4
         with:
           repository: ${{ inputs.waypoint_repo }}
-          ref: ${{ steps.resolve.outputs.ref }}
+          ref: ${{ inputs.waypoint_ref }}
 
       - name: Checkout instance config
         uses: actions/checkout@v4
