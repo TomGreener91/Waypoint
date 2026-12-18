@@ -1,5 +1,5 @@
 <template>
-  <section class="page max-w-6xl">
+  <section class="page">
     <RouterLink :to="backTo" class="back-link">
       <AppIcon name="arrow-left" :size="14" /> Strategy
     </RouterLink>
@@ -111,7 +111,7 @@
         <GoalFieldForm v-if="editing" :goal="goal" :field="editing" @done="editing = null" />
       </AppModal>
 
-      <div class="mt-8 grid gap-x-10 gap-y-10 lg:grid-cols-[minmax(0,1fr)_19rem]">
+      <div class="mt-8 grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_21rem]">
         <div class="min-w-0 space-y-10">
           <section aria-labelledby="description-heading">
             <h2 id="description-heading" class="section-title">Description</h2>
