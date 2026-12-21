@@ -1,3 +1,9 @@
+# [1.9.0](https://github.com/TomGreener91/Waypoint/compare/v1.8.1...v1.9.0) (2026-12-21)
+
+### Features
+
+- **shell:** align header, profile, and admin panel with Lumina ([30bf157](https://github.com/TomGreener91/Waypoint/commit/30bf1573642dd41d60668d64dc40b1c831243765))
+
 ## [1.8.1](https://github.com/TomGreener91/Waypoint/compare/v1.8.0...v1.8.1) (2026-12-18)
 
 ### Bug Fixes
