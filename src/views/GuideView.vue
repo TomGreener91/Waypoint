@@ -1,5 +1,5 @@
 <template>
-  <section class="page max-w-4xl">
+  <section class="page">
     <header class="page-head">
       <div>
         <h1>User guide</h1>
@@ -10,7 +10,7 @@
       </div>
     </header>
 
-    <div class="space-y-10 text-sm leading-relaxed">
+    <div class="max-w-4xl space-y-10 text-sm leading-relaxed">
       <section aria-labelledby="guide-structure">
         <h2 id="guide-structure" class="section-title">1. Structure, years &amp; disciplines</h2>
         <ul class="text-ink-2 list-disc space-y-2 ps-5">

@@ -1,5 +1,5 @@
 <template>
-  <section class="page max-w-6xl">
+  <section class="page">
     <header class="page-head">
       <div>
         <h1>

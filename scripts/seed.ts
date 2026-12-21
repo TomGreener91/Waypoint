@@ -204,6 +204,7 @@ if (problems.length) fail(`invalid ${file}:\n  ${problems.join('\n  ')}`);
 
 // ── resolve people ──
 const { auth, db, projectId, emulator } = initAdmin();
+const DEV_ADMIN_EMAILS = new Set(['head.of.dev@company.com']);
 const uidByEmail = new Map<string, string>();
 const placeholders = new Set<string>();
 let createdUsers = 0;
@@ -216,7 +217,11 @@ const nameFromEmail = (email: string) =>
 
 for (const email of emails) {
   try {
-    uidByEmail.set(email, (await auth.getUserByEmail(email)).uid);
+    const existing = await auth.getUserByEmail(email);
+    uidByEmail.set(email, existing.uid);
+    if (emulator && DEV_ADMIN_EMAILS.has(email) && existing.customClaims?.admin !== true) {
+      await auth.setCustomUserClaims(existing.uid, { ...existing.customClaims, admin: true });
+    }
   } catch {
     if (!emulator) {
       if (process.env.SEED_PLACEHOLDERS !== 'true') continue;
@@ -235,6 +240,7 @@ for (const email of emails) {
         email,
         emailVerified: true,
         displayName,
+        ...(DEV_ADMIN_EMAILS.has(email) ? { customClaims: { admin: true } } : {}),
         providerData: [{ uid: email, email, displayName, providerId: 'google.com' }],
       },
     ]);

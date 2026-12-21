@@ -9,6 +9,7 @@ export interface AdminUserRecord {
   name: string;
   admin: boolean;
   disabled: boolean;
+  lastSignInAt: string | null;
 }
 
 async function requireAdmin(req: CallableRequest): Promise<string> {
@@ -34,6 +35,7 @@ export const adminListUsers = onCall(async (req): Promise<{ users: AdminUserReco
       name: u.displayName || u.email || 'Unnamed',
       admin: u.customClaims?.admin === true || adminUids.has(u.uid),
       disabled: u.disabled,
+      lastSignInAt: u.metadata.lastSignInTime ?? null,
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
   return { users };
@@ -97,6 +99,7 @@ export const adminCreateUser = onCall(
         name,
         admin: isAdmin,
         disabled: false,
+        lastSignInAt: null,
       },
     };
   },

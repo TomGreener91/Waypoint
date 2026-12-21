@@ -1,80 +1,118 @@
 <template>
-  <section class="page max-w-4xl">
+  <section class="page">
     <header class="page-head">
-      <div class="flex items-center gap-4">
-        <UserAvatar :user="profile" size="md" decorative />
-        <div>
-          <h1 class="text-2xl md:text-3xl">{{ profile?.name ?? 'Profile' }}</h1>
-          <p class="text-ink-2 mt-1 flex items-center gap-2 text-sm">
-            {{ profile?.email }}
-          </p>
+      <div>
+        <h1 class="text-2xl md:text-3xl">Your profile</h1>
+        <div class="mt-2.5 flex flex-wrap items-center gap-2.5 text-sm">
+          <span
+            class="border-rule-strong bg-sheet text-ink-2 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border font-mono text-[0.6875rem] font-medium"
+            aria-hidden="true"
+          >
+            {{ initials }}
+          </span>
+          <span class="text-ink font-medium">{{ profile?.name ?? 'User' }}</span>
+          <span v-if="profile?.email" class="text-ink-2">{{ profile.email }}</span>
+          <span
+            class="inline-flex items-center rounded-[3px] px-2 py-0.5 font-mono text-[0.6875rem] font-medium uppercase"
+            :class="
+              isAdmin ? 'bg-accent-wash text-accent-ink' : 'border-rule bg-paper text-ink-2 border'
+            "
+          >
+            {{ isAdmin ? 'Admin' : 'Member' }}
+          </span>
         </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <RouterLink
+          v-if="isAdmin"
+          to="/admin"
+          class="btn-quiet border-accent/40 text-accent-ink hover:border-accent"
+        >
+          <AppIcon name="shield" :size="15" />
+          <span>Admin panel</span>
+        </RouterLink>
+        <button type="button" class="btn-quiet text-status-bad" @click="signOut">
+          <AppIcon name="log-out" :size="15" />
+          <span>Sign out</span>
+        </button>
       </div>
     </header>
 
-    <form v-if="profile && profile.email" class="form-stack" @submit.prevent="save">
-      <section class="form-section" aria-labelledby="sec-password">
-        <h2 id="sec-password" class="form-section-title">Change password</h2>
-        <div class="max-w-sm space-y-4">
-          <div>
-            <label for="current-password" class="field-label">Current password</label>
-            <input
-              id="current-password"
-              v-model="currentPassword"
-              type="password"
-              class="field-input"
-              autocomplete="current-password"
-              required
-            />
-          </div>
-          <div>
-            <label for="new-password" class="field-label">New password</label>
-            <input
-              id="new-password"
-              v-model="newPassword"
-              type="password"
-              class="field-input"
-              autocomplete="new-password"
-              minlength="6"
-              required
-            />
-            <p class="field-hint">At least 6 characters.</p>
-          </div>
-          <div>
-            <label for="confirm-password" class="field-label">Confirm new password</label>
-            <input
-              id="confirm-password"
-              v-model="confirmPassword"
-              type="password"
-              class="field-input"
-              autocomplete="new-password"
-              minlength="6"
-              required
-            />
-          </div>
-        </div>
-      </section>
+    <p v-if="saveError" class="alert-error mb-6 max-w-xl" role="alert">{{ saveError }}</p>
+    <p v-if="saved" class="alert-success mb-6 max-w-xl" role="status">Password updated.</p>
 
-      <div class="form-actions items-center">
+    <section class="card max-w-xl" aria-labelledby="sec-password">
+      <div class="mb-5 flex items-center gap-2">
+        <AppIcon name="lock" :size="18" class="text-accent-ink" />
+        <h2 id="sec-password" class="font-display text-ink text-lg font-semibold">Security</h2>
+      </div>
+
+      <form v-if="profile && profile.email" class="space-y-4" @submit.prevent="save">
+        <div>
+          <label for="current-password" class="field-label">Current password</label>
+          <input
+            id="current-password"
+            v-model="currentPassword"
+            type="password"
+            class="field-input"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+        <div>
+          <label for="new-password" class="field-label">New password</label>
+          <input
+            id="new-password"
+            v-model="newPassword"
+            type="password"
+            class="field-input"
+            autocomplete="new-password"
+            minlength="6"
+            required
+          />
+          <p class="field-hint">At least 6 characters.</p>
+        </div>
+        <div>
+          <label for="confirm-password" class="field-label">Confirm new password</label>
+          <input
+            id="confirm-password"
+            v-model="confirmPassword"
+            type="password"
+            class="field-input"
+            autocomplete="new-password"
+            minlength="6"
+            required
+          />
+        </div>
+
         <button type="submit" class="btn-action" :disabled="saving">
           {{ saving ? 'Updating…' : 'Update password' }}
         </button>
-        <p v-if="saved" class="muted" role="status">Password updated.</p>
-      </div>
-      <p v-if="saveError" class="alert-error mt-4" role="alert">{{ saveError }}</p>
-    </form>
+      </form>
+      <p v-else class="muted">Password changes are only available for email accounts.</p>
+    </section>
   </section>
 </template>
 
 <script setup lang="ts">
-  import { ref } from 'vue';
+  import { computed, ref } from 'vue';
   import { storeToRefs } from 'pinia';
-  import UserAvatar from '@/components/UserAvatar.vue';
+  import AppIcon from '@/components/AppIcon.vue';
   import { useAuthStore } from '@/stores/auth.store';
   import { errorMessage } from '@/utils/errors';
 
   const authStore = useAuthStore();
-  const { profile } = storeToRefs(authStore);
+  const { profile, isAdmin } = storeToRefs(authStore);
+
+  const initials = computed(() =>
+    (profile.value?.name || profile.value?.email || '?')
+      .split(/[\s.@]+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() ?? '')
+      .join(''),
+  );
 
   const currentPassword = ref('');
   const newPassword = ref('');
@@ -82,6 +120,10 @@
   const saving = ref(false);
   const saved = ref(false);
   const saveError = ref<string | null>(null);
+
+  async function signOut(): Promise<void> {
+    await authStore.signOut();
+  }
 
   async function save(): Promise<void> {
     saved.value = false;
