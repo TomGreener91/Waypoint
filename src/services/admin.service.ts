@@ -7,6 +7,7 @@ export interface AdminUserRecord {
   name: string;
   admin: boolean;
   disabled: boolean;
+  lastSignInAt?: string | null;
 }
 
 /** Lists all Firebase Auth users and their admin claim status. */

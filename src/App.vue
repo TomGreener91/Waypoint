@@ -9,7 +9,7 @@
 
     <header class="border-rule bg-paper/95 sticky top-0 z-40 border-b backdrop-blur-sm">
       <nav
-        class="mx-auto flex h-14 max-w-[88rem] items-stretch justify-between gap-4 px-4 sm:px-6 lg:px-10"
+        class="mx-auto flex h-14 max-w-[1920px] items-stretch justify-between gap-4 px-4 sm:h-16 sm:px-6 lg:px-8"
         aria-label="Main"
       >
         <div class="flex min-w-0 items-stretch gap-4 sm:gap-8">
@@ -50,29 +50,6 @@
         </div>
 
         <div class="flex shrink-0 items-center gap-1 sm:gap-2">
-          <template v-if="status === 'signedIn'">
-            <RouterLink
-              v-if="isAdmin"
-              to="/admin"
-              class="btn-icon"
-              aria-label="User management"
-              title="User management"
-            >
-              <AppIcon name="shield" />
-            </RouterLink>
-            <RouterLink
-              to="/profile"
-              class="text-ink hover:bg-ink/5 flex items-center gap-2 rounded-[5px] px-1.5 py-1 text-sm"
-              active-class="bg-ink/5"
-            >
-              <UserAvatar :user="profile" decorative />
-              <span class="hidden max-w-40 truncate md:inline">{{ profile?.name }}</span>
-              <span class="sr-only md:hidden">Profile</span>
-            </RouterLink>
-            <button type="button" class="btn-icon" aria-label="Sign out" @click="signOut">
-              <AppIcon name="log-out" />
-            </button>
-          </template>
           <RouterLink
             v-if="status === 'signedIn'"
             to="/guide"
@@ -82,6 +59,12 @@
           >
             <AppIcon name="book-open" />
           </RouterLink>
+          <AccountMenu
+            v-if="status === 'signedIn'"
+            :profile="profile"
+            :is-admin="isAdmin"
+            @sign-out="signOut"
+          />
           <button
             type="button"
             class="btn-icon"
@@ -110,11 +93,11 @@
   import { computed, onMounted, ref } from 'vue';
   import { storeToRefs } from 'pinia';
   import { useRoute } from 'vue-router';
+  import AccountMenu from '@/components/AccountMenu.vue';
   import AppFooter from '@/components/AppFooter.vue';
   import AppIcon from '@/components/AppIcon.vue';
   import AppLogo from '@/components/AppLogo.vue';
   import DisciplineSwitcher from '@/components/DisciplineSwitcher.vue';
-  import UserAvatar from '@/components/UserAvatar.vue';
   import YearSwitcher from '@/components/YearSwitcher.vue';
   import { useSession } from '@/composables/useSession';
   import { useDisciplinesStore } from '@/stores/disciplines.store';

@@ -8,6 +8,8 @@ declare module 'vue-router' {
   interface RouteMeta {
     /** Reachable without signing in. */
     public?: boolean;
+    /** Requires the admin custom claim. */
+    admin?: boolean;
   }
 }
 
@@ -60,7 +62,7 @@ const routes: RouteRecordRaw[] = [
   // Items are edited on their own page now; old edit links open it.
   { path: '/goals/:id/edit', redirect: (to) => `/goals/${String(to.params.id)}` },
   { path: '/profile', name: 'profile', component: ProfileView },
-  { path: '/admin', name: 'admin', component: AdminView },
+  { path: '/admin', name: 'admin', component: AdminView, meta: { admin: true } },
   { path: '/guide', name: 'guide', component: GuideView },
   { path: '/disciplines', name: 'disciplines', component: DisciplinesView },
   { path: '/:pathMatch(.*)*', redirect: '/' },
@@ -81,6 +83,9 @@ router.beforeEach(async (to) => {
   const authStore = useAuthStore();
   await authStore.ready;
   if (to.meta.public || authStore.status === 'signedIn') {
+    if (authStore.status === 'signedIn' && to.meta.admin && !authStore.isAdmin) {
+      return { name: 'home' };
+    }
     // The route says which year and discipline we're in; the header and views follow it.
     if (typeof to.params.discipline === 'string') {
       useDisciplinesStore().selected = to.params.discipline;
