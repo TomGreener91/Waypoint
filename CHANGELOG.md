@@ -1,3 +1,9 @@
+# [1.10.0](https://github.com/TomGreener91/Waypoint/compare/v1.9.0...v1.10.0) (2026-12-22)
+
+### Features
+
+- per-instance branding with shared suite tokens (NFR-9) ([5e8c8d2](https://github.com/TomGreener91/Waypoint/commit/5e8c8d233f4a093b932810cfbf3ab851614a5569))
+
 # [1.9.0](https://github.com/TomGreener91/Waypoint/compare/v1.8.1...v1.9.0) (2026-12-21)
 
 ### Features
