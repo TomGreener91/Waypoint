@@ -4,20 +4,20 @@
       <li v-for="c in comments" :key="c.id" class="text-sm">
         <div class="flex flex-wrap items-center gap-2">
           <UserAvatar :user="usersById.get(c.authorId)" decorative />
-          <span class="text-ink font-medium">{{
+          <span class="text-content font-medium">{{
             usersById.get(c.authorId)?.name ?? 'Someone'
           }}</span>
           <span class="code text-xs">{{ formatDateTime(c.createdAt) }}</span>
           <button
             v-if="c.authorId === uid && within(c.createdAt, 24)"
             type="button"
-            class="text-status-bad text-xs underline underline-offset-2"
+            class="text-danger text-xs underline underline-offset-2"
             @click="remove(c.id)"
           >
             Delete<span class="sr-only"> your comment</span>
           </button>
         </div>
-        <p class="text-ink mt-1 ps-8 whitespace-pre-line">{{ c.body }}</p>
+        <p class="text-content mt-1 ps-8 whitespace-pre-line">{{ c.body }}</p>
       </li>
     </ul>
 

@@ -3,13 +3,15 @@
     <header class="page-head">
       <div class="flex items-start gap-3">
         <div
-          class="border-accent/40 bg-accent-wash/60 text-accent-ink shrink-0 rounded-md border p-2.5"
+          class="border-primary/40 bg-primary-wash/60 text-primary-ink shrink-0 rounded-md border p-2.5"
         >
           <AppIcon name="shield" :size="22" />
         </div>
         <div>
           <h1 class="text-2xl md:text-3xl">Admin panel</h1>
-          <p class="page-lede mt-1">Manage Waypoint users, admin access, and password resets.</p>
+          <p class="page-lede mt-1">
+            Manage {{ brand.name }} users, admin access, and password resets.
+          </p>
         </div>
       </div>
 
@@ -67,41 +69,43 @@
 
       <div class="mb-6 grid grid-cols-3 gap-3">
         <div class="card">
-          <div class="text-ink-2 mb-1 flex items-center justify-between">
+          <div class="text-content-muted mb-1 flex items-center justify-between">
             <span class="font-mono text-[0.6875rem] font-medium tracking-wider uppercase">
               Total
             </span>
             <AppIcon name="users" :size="16" />
           </div>
-          <p class="font-display text-ink text-2xl font-semibold tabular-nums">{{ stats.total }}</p>
+          <p class="font-display text-content text-2xl font-semibold tabular-nums">
+            {{ stats.total }}
+          </p>
         </div>
 
         <div class="card">
-          <div class="text-accent-ink mb-1 flex items-center justify-between">
+          <div class="text-primary-ink mb-1 flex items-center justify-between">
             <span class="font-mono text-[0.6875rem] font-medium tracking-wider uppercase">
               Admins
             </span>
             <AppIcon name="shield-check" :size="16" />
           </div>
-          <p class="font-display text-ink text-2xl font-semibold tabular-nums">
+          <p class="font-display text-content text-2xl font-semibold tabular-nums">
             {{ stats.admins }}
           </p>
         </div>
 
         <div class="card">
-          <div class="text-ink-2 mb-1 flex items-center justify-between">
+          <div class="text-content-muted mb-1 flex items-center justify-between">
             <span class="font-mono text-[0.6875rem] font-medium tracking-wider uppercase">
               Members
             </span>
             <AppIcon name="user" :size="16" />
           </div>
-          <p class="font-display text-ink text-2xl font-semibold tabular-nums">
+          <p class="font-display text-content text-2xl font-semibold tabular-nums">
             {{ stats.members }}
           </p>
         </div>
       </div>
 
-      <div class="border-rule bg-sheet overflow-hidden rounded-md border">
+      <div class="border-rule bg-surface overflow-hidden rounded-md border">
         <div
           class="border-rule flex flex-col gap-3 border-b p-4 md:flex-row md:items-center md:justify-between"
         >
@@ -109,7 +113,7 @@
             <AppIcon
               name="search"
               :size="15"
-              class="text-ink-2 pointer-events-none absolute start-3 top-1/2 -translate-y-1/2"
+              class="text-content-muted pointer-events-none absolute start-3 top-1/2 -translate-y-1/2"
             />
             <input
               v-model="searchQuery"
@@ -125,11 +129,11 @@
               v-for="tab in filterTabs"
               :key="tab.value"
               type="button"
-              class="rounded-[5px] px-3 py-1.5 text-xs font-medium motion-safe:transition-colors"
+              class="rounded-control px-3 py-1.5 text-xs font-medium motion-safe:transition-colors"
               :class="
                 filterTab === tab.value
-                  ? 'bg-ink text-paper'
-                  : 'border-rule bg-paper text-ink-2 hover:text-ink border'
+                  ? 'bg-content text-background'
+                  : 'border-rule bg-background text-content-muted hover:text-content border'
               "
               @click="filterTab = tab.value"
             >
@@ -138,15 +142,20 @@
           </div>
         </div>
 
-        <div v-if="loading" class="text-ink-2 py-14 text-center text-sm">Loading users…</div>
-        <div v-else-if="filteredUsers.length === 0" class="text-ink-2 py-14 text-center text-sm">
+        <div v-if="loading" class="text-content-muted py-14 text-center text-sm">
+          Loading users…
+        </div>
+        <div
+          v-else-if="filteredUsers.length === 0"
+          class="text-content-muted py-14 text-center text-sm"
+        >
           No users match your current filter.
         </div>
         <div v-else class="overflow-x-auto">
           <table class="w-full border-collapse text-start">
             <thead>
               <tr
-                class="border-rule bg-paper/70 text-ink-2 border-b font-mono text-[0.6875rem] tracking-wider uppercase"
+                class="border-rule bg-background/70 text-content-muted border-b font-mono text-[0.6875rem] tracking-wider uppercase"
               >
                 <th class="px-4 py-3 font-medium">User</th>
                 <th class="px-4 py-3 font-medium">Role</th>
@@ -159,22 +168,24 @@
               <tr
                 v-for="u in filteredUsers"
                 :key="u.uid"
-                class="hover:bg-paper/50 motion-safe:transition-colors"
+                class="hover:bg-background/50 motion-safe:transition-colors"
               >
                 <td class="px-4 py-3.5">
                   <div class="flex min-w-[14rem] items-center gap-3">
                     <span
-                      class="border-rule-strong bg-paper text-ink-2 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border font-mono text-xs font-medium"
+                      class="border-rule-strong bg-background text-content-muted inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border font-mono text-xs font-medium"
                       aria-hidden="true"
                     >
                       {{ initialsFor(u) }}
                     </span>
                     <div class="min-w-0">
                       <div class="flex items-center gap-2">
-                        <span class="text-ink truncate font-medium">{{ u.name || u.email }}</span>
+                        <span class="text-content truncate font-medium">{{
+                          u.name || u.email
+                        }}</span>
                         <span v-if="u.uid === myUid" class="tag-route">You</span>
                       </div>
-                      <p class="text-ink-2 truncate text-xs">{{ u.email || 'No email' }}</p>
+                      <p class="text-content-muted truncate text-xs">{{ u.email || 'No email' }}</p>
                     </div>
                   </div>
                 </td>
@@ -199,18 +210,18 @@
 
                 <td class="px-4 py-3.5">
                   <span
-                    class="inline-flex items-center rounded-[3px] border px-2 py-0.5 font-mono text-[0.6875rem] font-medium uppercase"
+                    class="rounded-tag inline-flex items-center border px-2 py-0.5 font-mono text-[0.6875rem] font-medium uppercase"
                     :class="
                       u.disabled
-                        ? 'border-status-bad/40 bg-status-bad/10 text-status-bad'
-                        : 'border-status-good/40 bg-status-good/10 text-status-good'
+                        ? 'border-danger/40 bg-danger/10 text-danger'
+                        : 'border-success/40 bg-success/10 text-success'
                     "
                   >
                     {{ u.disabled ? 'Disabled' : 'Active' }}
                   </span>
                 </td>
 
-                <td class="text-ink-2 px-4 py-3.5 text-xs whitespace-nowrap">
+                <td class="text-content-muted px-4 py-3.5 text-xs whitespace-nowrap">
                   {{ formatLastSignIn(u.lastSignInAt) }}
                 </td>
 
@@ -228,7 +239,7 @@
                     </button>
                     <button
                       type="button"
-                      class="btn-icon hover:text-status-bad"
+                      class="btn-icon hover:text-danger"
                       :disabled="u.uid === myUid || busyUid === u.uid"
                       aria-label="Delete user"
                       :title="
@@ -246,14 +257,14 @@
         </div>
       </div>
 
-      <div class="text-ink-2 mt-6 grid gap-3 text-xs md:grid-cols-2">
-        <div class="border-rule bg-sheet rounded-md border p-3.5">
-          <span class="text-accent-ink font-semibold">Admin:</span>
-          Full access to Waypoint goals, roadmaps, disciplines, and user management in the admin
-          panel.
+      <div class="text-content-muted mt-6 grid gap-3 text-xs md:grid-cols-2">
+        <div class="border-rule bg-surface rounded-md border p-3.5">
+          <span class="text-primary-ink font-semibold">Admin:</span>
+          Full access to {{ brand.name }} goals, roadmaps, disciplines, and user management in the
+          admin panel.
         </div>
-        <div class="border-rule bg-sheet rounded-md border p-3.5">
-          <span class="text-ink font-semibold">Member:</span>
+        <div class="border-rule bg-surface rounded-md border p-3.5">
+          <span class="text-content font-semibold">Member:</span>
           Create, edit, and update goals, tasks, and roadmaps across disciplines; no access to user
           management.
         </div>
@@ -262,7 +273,7 @@
       <AppModal
         :open="addModalOpen"
         title="Add user"
-        subtitle="Create a new Waypoint account with an initial password."
+        :subtitle="`Create a new ${brand.name} account with an initial password.`"
         @close="closeAddModal"
       >
         <form class="space-y-4" @submit.prevent="submitAddUser">
@@ -355,9 +366,9 @@
 
       <AppModal :open="!!deleteTarget" title="Delete user" @close="closeDeleteModal">
         <div class="space-y-4">
-          <p class="text-ink-2 text-sm">
+          <p class="text-content-muted text-sm">
             This permanently removes
-            <strong class="text-ink">{{ deleteTarget?.name }}</strong>
+            <strong class="text-content">{{ deleteTarget?.name }}</strong>
             ({{ deleteTarget?.email }}) from Firebase Auth. They will no longer be able to sign in.
           </p>
           <div class="modal-actions">
@@ -380,6 +391,7 @@
 </template>
 
 <script setup lang="ts">
+  import { brand } from '@/branding';
   import { onMounted, ref } from 'vue';
   import { storeToRefs } from 'pinia';
   import AppIcon from '@/components/AppIcon.vue';

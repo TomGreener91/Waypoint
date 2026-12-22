@@ -24,14 +24,16 @@
       </label>
 
       <template v-for="group in groups" :key="group.label">
-        <p class="text-ink-2 mt-2 font-mono text-[0.6875rem] tracking-wide uppercase">
+        <p class="text-content-muted mt-2 font-mono text-[0.6875rem] tracking-wide uppercase">
           {{ group.label }}
         </p>
         <label v-for="r in group.roadmaps" :key="r.id" class="choice-card">
           <input v-model="model" type="radio" name="roadmap" :value="r.id" class="sr-only" />
           <span class="choice-card-title">
             {{ r.title }}
-            <span class="text-ink-2 ms-1.5 font-mono text-xs font-normal">{{ r.cycle }}</span>
+            <span class="text-content-muted ms-1.5 font-mono text-xs font-normal">{{
+              r.cycle
+            }}</span>
           </span>
           <span v-if="r.description" class="choice-card-hint line-clamp-1">
             {{ r.description }}
@@ -39,12 +41,12 @@
         </label>
       </template>
 
-      <p v-if="!groups.length" class="text-ink-2 py-4 text-center text-sm">
+      <p v-if="!groups.length" class="text-content-muted py-4 text-center text-sm">
         No matching roadmaps.
         <button
           v-if="!showAll"
           type="button"
-          class="text-accent-ink underline"
+          class="text-primary-ink underline"
           @click="showAll = true"
         >
           Show all years &amp; disciplines

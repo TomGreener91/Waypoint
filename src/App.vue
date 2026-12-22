@@ -2,27 +2,27 @@
   <div class="flex min-h-screen flex-col">
     <a
       href="#main"
-      class="bg-ink text-paper sr-only z-50 rounded-[5px] px-3 py-2 text-sm focus:not-sr-only focus:fixed focus:start-3 focus:top-3"
+      class="bg-content text-background rounded-control sr-only z-50 px-3 py-2 text-sm focus:not-sr-only focus:fixed focus:start-3 focus:top-3"
     >
       Skip to content
     </a>
 
-    <header class="border-rule bg-paper/95 sticky top-0 z-40 border-b backdrop-blur-sm">
+    <header class="border-rule bg-background/95 sticky top-0 z-40 border-b backdrop-blur-sm">
       <nav
-        class="mx-auto flex h-14 max-w-[1920px] items-stretch justify-between gap-4 px-4 sm:h-16 sm:px-6 lg:px-8"
+        class="mx-auto flex h-14 max-w-[1600px] items-stretch justify-between gap-4 px-[14px] sm:h-[58px] sm:px-6"
         aria-label="Main"
       >
-        <div class="flex min-w-0 items-stretch gap-4 sm:gap-8">
+        <div class="flex min-w-0 items-stretch gap-[14px] sm:gap-7">
           <RouterLink
             to="/"
-            class="text-ink flex shrink-0 items-center gap-2"
-            aria-label="Waypoint, all disciplines"
+            class="text-content flex shrink-0 items-center gap-2"
+            :aria-label="`${brand.name}, all disciplines`"
           >
             <AppLogo :size="22" />
             <span
               class="font-display hidden text-[1.0625rem] font-semibold tracking-tight sm:inline"
             >
-              Waypoint
+              {{ brand.name }}
             </span>
           </RouterLink>
           <div v-if="status === 'signedIn'" class="flex items-center">
@@ -34,7 +34,7 @@
               <DisciplineSwitcher />
             </div>
             <ul
-              class="-mb-px flex [scrollbar-width:none] items-stretch gap-4 overflow-x-auto text-sm whitespace-nowrap sm:gap-6"
+              class="-mb-px flex [scrollbar-width:none] items-stretch gap-[14px] overflow-x-auto text-sm whitespace-nowrap sm:gap-5"
             >
               <li v-for="item in nav" :key="item.name" class="flex">
                 <RouterLink
@@ -89,7 +89,8 @@
   </div>
 </template>
 
-<script lang="ts" setup>
+<script setup lang="ts">
+  import { brand } from '@/branding';
   import { computed, onMounted, ref } from 'vue';
   import { storeToRefs } from 'pinia';
   import { useRoute } from 'vue-router';
@@ -155,11 +156,11 @@
   @reference './assets/main.css';
 
   .nav-link {
-    @apply text-ink-2 hover:text-ink relative flex items-center border-b-2 border-transparent;
+    @apply text-content-muted hover:text-content relative flex items-center border-b-2 border-transparent;
   }
 
   .nav-link.is-active {
-    @apply text-ink border-accent font-medium;
+    @apply text-content border-primary font-medium;
   }
 
   .fade-enter-active,

@@ -7,7 +7,7 @@
       <li v-for="p in pillars" :key="p.id" class="flex">
         <button
           type="button"
-          class="group border-ink hover:bg-ink/[0.03] flex w-full flex-col gap-2 border-t-2 pt-3 pb-1 text-start"
+          class="group border-content hover:bg-content/[0.03] flex w-full flex-col gap-2 border-t-2 pt-3 pb-1 text-start"
           :aria-label="`${p.code} ${p.title}: ${STATUS_LABELS[p.rolledUpStatus]}, ${p.progress === null ? 'no progress yet' : `${Math.round(p.progress)}% progress`}. Show in the tree.`"
           @click="emit('focus', p.id)"
         >
@@ -16,17 +16,17 @@
             aria-hidden="true"
           >
             <span
-              class="font-display text-ink text-2xl leading-none font-semibold tabular-nums sm:text-3xl"
+              class="font-display text-content text-2xl leading-none font-semibold tabular-nums sm:text-3xl"
             >
               {{ p.code || '·' }}
             </span>
-            <span class="text-ink text-sm leading-snug font-semibold group-hover:underline">
+            <span class="text-content text-sm leading-snug font-semibold group-hover:underline">
               {{ p.title }}
             </span>
           </span>
           <span
             v-if="p.criteria"
-            class="text-ink-2 line-clamp-3 hidden text-xs leading-relaxed sm:block"
+            class="text-content-muted line-clamp-3 hidden text-xs leading-relaxed sm:block"
           >
             {{ p.criteria }}
           </span>

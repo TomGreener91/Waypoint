@@ -3,7 +3,7 @@
     <header class="page-head">
       <div>
         <h1>
-          Strategy <span class="text-ink-2 font-normal">{{ cycle }}</span>
+          Strategy <span class="text-content-muted font-normal">{{ cycle }}</span>
         </h1>
         <p class="page-lede">
           Each discipline runs its own strategy, from pillars down to actions. Pick one to work in;
@@ -16,12 +16,14 @@
     </header>
 
     <p v-if="error" class="alert-error mb-4" role="alert">Couldn't load: {{ error }}</p>
-    <div v-if="!loaded || !disciplinesLoaded" class="text-ink-2" aria-busy="true">Loading…</div>
+    <div v-if="!loaded || !disciplinesLoaded" class="text-content-muted" aria-busy="true">
+      Loading…
+    </div>
 
     <ol v-else class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
       <li v-for="s in summaries" :key="s.discipline.id" class="flex">
         <article
-          class="border-ink group hover:bg-ink/[0.03] relative flex w-full flex-col gap-4 border-t-2 pt-4 pb-2"
+          class="border-content group hover:bg-content/[0.03] relative flex w-full flex-col gap-4 border-t-2 pt-4 pb-2"
         >
           <header class="flex items-baseline gap-3">
             <span class="tag">{{ s.discipline.short }}</span>
@@ -37,15 +39,15 @@
           </header>
 
           <template v-if="s.pillars">
-            <p class="text-ink-2 font-mono text-xs tracking-wide">{{ s.counts }}</p>
+            <p class="text-content-muted font-mono text-xs tracking-wide">{{ s.counts }}</p>
             <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
               <StatusChip :status="s.status" />
               <span class="w-48"
                 ><ProgressBar :value="s.progress" :label="`${s.discipline.name} progress`" wide
               /></span>
             </div>
-            <ul class="text-ink-2 space-y-1 text-sm">
-              <li v-if="s.attention" class="text-status-warn flex items-center gap-1.5">
+            <ul class="text-content-muted space-y-1 text-sm">
+              <li v-if="s.attention" class="text-warning flex items-center gap-1.5">
                 <AppIcon name="triangle-alert" :size="13" />
                 {{ s.attention }} need{{ s.attention === 1 ? 's' : '' }} attention
               </li>
@@ -56,14 +58,16 @@
               </li>
             </ul>
           </template>
-          <p v-else class="text-ink-2 text-sm">No strategy yet. Open it to add the first pillar.</p>
+          <p v-else class="text-content-muted text-sm">
+            No strategy yet. Open it to add the first pillar.
+          </p>
         </article>
       </li>
 
       <li class="flex">
         <RouterLink
           :to="{ name: 'disciplines' }"
-          class="empty-state hover:border-ink-2 hover:text-ink flex w-full flex-col items-center justify-center gap-2"
+          class="empty-state hover:border-content-muted hover:text-content flex w-full flex-col items-center justify-center gap-2"
         >
           <AppIcon name="plus" />
           Add a discipline

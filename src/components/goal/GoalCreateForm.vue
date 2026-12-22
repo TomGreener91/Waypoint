@@ -10,7 +10,7 @@
           :key="k"
           type="button"
           class="toggle-chip inline-flex items-center gap-1.5"
-          :class="{ 'border-ink bg-ink text-paper': k === target.kind }"
+          :class="{ 'border-content bg-content text-background': k === target.kind }"
           :aria-pressed="k === target.kind"
           @click="emit('change-kind', k)"
         >
@@ -56,7 +56,9 @@
     <div v-if="form.level.types.length" class="max-w-sm">
       <label for="type" class="field-label">
         Type
-        <span v-if="!form.level.typeRequired" class="text-ink-2 font-normal">(optional)</span>
+        <span v-if="!form.level.typeRequired" class="text-content-muted font-normal"
+          >(optional)</span
+        >
       </label>
       <select
         id="type"

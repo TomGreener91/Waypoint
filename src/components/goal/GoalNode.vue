@@ -22,7 +22,7 @@
         class="before:border-rule relative w-3 before:absolute before:inset-y-0 before:start-1.5 before:border-s sm:w-5 sm:before:start-2.5"
       ></span>
       <span
-        class="text-ink-2 hover:text-ink flex w-5 items-center justify-center"
+        class="text-content-muted hover:text-content flex w-5 items-center justify-center"
         @click.stop="hasChildren && emit('toggle')"
         @dblclick.stop
       >
@@ -45,7 +45,7 @@
       >
       <span
         v-if="goal.kind === 'pillar'"
-        class="bg-ink text-paper inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-[4px] px-1 font-mono text-xs font-medium"
+        class="bg-content text-background inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded px-1 font-mono text-xs font-medium"
         aria-hidden="true"
         >{{ goal.code || '·' }}</span
       >
@@ -53,7 +53,7 @@
         <!-- The level, as text (with a different frame per level), so a key result and an
              action under the same objective never look alike. -->
         <span
-          class="inline-flex h-5 w-10 shrink-0 items-center justify-center rounded-[3px] border font-mono text-[0.625rem] font-medium tracking-wide uppercase"
+          class="rounded-tag inline-flex h-5 w-10 shrink-0 items-center justify-center border font-mono text-[0.625rem] font-medium tracking-wide uppercase"
           :class="LEVEL_TAG[goal.kind]"
           :title="KIND_LABELS[goal.kind]"
           aria-hidden="true"
@@ -61,7 +61,10 @@
         >
         <span v-if="goal.code" class="code shrink-0" aria-hidden="true">{{ goal.code }}</span>
       </template>
-      <span class="truncate" :class="[TITLE[goal.kind], dimmed ? 'text-ink-2' : 'text-ink']">
+      <span
+        class="truncate"
+        :class="[TITLE[goal.kind], dimmed ? 'text-content-muted' : 'text-content']"
+      >
         {{ goal.title }}
       </span>
       <span
@@ -76,7 +79,7 @@
       </span>
       <span
         v-if="goal.tasks.length"
-        class="code hover:text-ink hover:border-rule-strong hidden items-center gap-1 rounded-[3px] border border-transparent px-1 text-xs lg:inline-flex"
+        class="code hover:text-content hover:border-rule-strong rounded-tag hidden items-center gap-1 border border-transparent px-1 text-xs lg:inline-flex"
         aria-hidden="true"
         :title="`${doneTasks} of ${goal.tasks.length} tasks done — click to show tasks`"
         @click.stop="emit('tasks')"
@@ -86,7 +89,7 @@
       <!-- Mouse shortcut to the toolbar's Related list (keyboard users reach it from there). -->
       <span
         v-if="relatedCount"
-        class="code hover:text-ink hover:border-rule-strong hidden items-center gap-1 rounded-[3px] border border-transparent px-1 text-xs sm:inline-flex"
+        class="code hover:text-content hover:border-rule-strong rounded-tag hidden items-center gap-1 border border-transparent px-1 text-xs sm:inline-flex"
         aria-hidden="true"
         :title="`Show the ${relatedCount} related item${relatedCount === 1 ? '' : 's'}`"
         @click.stop="emit('related')"
@@ -98,7 +101,7 @@
       </span>
       <span
         v-if="overdueDays > 0"
-        class="tag border-status-warn/40 text-status-warn hidden items-center gap-1 sm:inline-flex"
+        class="tag border-warning/40 text-warning hidden items-center gap-1 sm:inline-flex"
         aria-hidden="true"
         :title="`Update overdue by ${overdueDays} day${overdueDays === 1 ? '' : 's'}`"
       >
@@ -113,11 +116,11 @@
         :key="i"
         :user="owner"
         decorative
-        class="ring-paper ring-2"
+        class="ring-background ring-2"
       />
       <span
         v-if="extraOwners"
-        class="bg-sheet border-rule-strong text-ink-2 ring-paper inline-flex h-6 w-6 items-center justify-center rounded-full border font-mono text-[0.625rem] ring-2"
+        class="bg-surface border-rule-strong text-content-muted ring-background inline-flex h-6 w-6 items-center justify-center rounded-full border font-mono text-[0.625rem] ring-2"
         aria-hidden="true"
         >+{{ extraOwners }}</span
       >
@@ -171,16 +174,16 @@
 
   // Row rhythm by level: pillars open a new band, actions sit tight under their key result.
   const ROW: Record<GoalKind, string> = {
-    pillar: 'min-h-14 border-t-2 border-t-ink first:border-t-0',
+    pillar: 'min-h-14 border-t-2 border-t-content first:border-t-0',
     objective: 'min-h-11',
     key_result: 'min-h-10',
     action: 'min-h-9',
   };
   const LEVEL_TAG: Record<GoalKind, string> = {
     pillar: '',
-    objective: 'border-ink text-ink',
-    key_result: 'border-transparent bg-ink text-paper',
-    action: 'border-control border-dashed text-ink-2',
+    objective: 'border-content text-content',
+    key_result: 'border-transparent bg-content text-background',
+    action: 'border-control border-dashed text-content-muted',
   };
   const TITLE: Record<GoalKind, string> = {
     pillar: 'font-display text-[1.0625rem] font-semibold tracking-tight',
@@ -191,9 +194,9 @@
 
   const onRoute = computed(() => props.routeFocus && props.goal.roadmapId !== null);
   const rowState = computed(() => {
-    if (props.active) return 'bg-sheet shadow-[inset_3px_0_0_var(--color-ink)]';
-    if (onRoute.value) return 'bg-accent-wash/50 shadow-[inset_3px_0_0_var(--color-accent)]';
-    return 'hover:bg-ink/[0.03]';
+    if (props.active) return 'bg-surface shadow-[inset_3px_0_0_var(--color-content)]';
+    if (onRoute.value) return 'bg-primary-wash/50 shadow-[inset_3px_0_0_var(--color-primary)]';
+    return 'hover:bg-content/[0.03]';
   });
 
   const doneTasks = computed(() => props.goal.tasks.filter((t) => t.done).length);

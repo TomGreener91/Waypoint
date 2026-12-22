@@ -2,7 +2,7 @@
   <section aria-labelledby="details-heading">
     <h2
       id="details-heading"
-      class="text-ink-2 mb-2 flex items-center justify-between font-mono text-[0.6875rem] tracking-wide uppercase"
+      class="text-content-muted mb-2 flex items-center justify-between font-mono text-[0.6875rem] tracking-wide uppercase"
     >
       Details
       <button
@@ -38,7 +38,7 @@
 
       <div class="detail-row">
         <dt>Contributors</dt>
-        <dd :class="{ 'text-ink-2': !contributors.length }">
+        <dd :class="{ 'text-content-muted': !contributors.length }">
           {{ contributors.join(', ') || 'None' }}
         </dd>
       </div>
@@ -50,24 +50,25 @@
 
       <div class="detail-row">
         <dt>Due</dt>
-        <dd :class="{ 'text-ink-2': !goal.due }">{{ dueLabel(goal.due) }}</dd>
+        <dd :class="{ 'text-content-muted': !goal.due }">{{ dueLabel(goal.due) }}</dd>
       </div>
 
       <div class="detail-row">
         <dt>Roadmap</dt>
         <dd v-if="currentRoadmap">
           {{ currentRoadmap.title }}
-          <span class="text-ink-2">· {{ currentRoadmap.cycle }}</span>
+          <span class="text-content-muted">· {{ currentRoadmap.cycle }}</span>
         </dd>
-        <dd v-else class="text-ink-2">Not on a roadmap</dd>
+        <dd v-else class="text-content-muted">Not on a roadmap</dd>
       </div>
 
       <div v-if="carriesEffort" class="detail-row">
         <dt>Effort</dt>
         <dd v-if="goal.effortDays !== null">
-          {{ goal.effortDays }} days <span class="text-ink-2">· {{ sizeOf(goal.effortDays) }}</span>
+          {{ goal.effortDays }} days
+          <span class="text-content-muted">· {{ sizeOf(goal.effortDays) }}</span>
         </dd>
-        <dd v-else class="text-ink-2">Not estimated</dd>
+        <dd v-else class="text-content-muted">Not estimated</dd>
       </div>
 
       <div class="detail-row">
@@ -80,7 +81,7 @@
       </div>
       <div v-if="goal.cadence !== 'none'" class="detail-row">
         <dt>Next update</dt>
-        <dd :class="daysOverdue(goal) ? 'text-status-bad font-medium' : ''">
+        <dd :class="daysOverdue(goal) ? 'text-danger font-medium' : ''">
           {{ dueText(goal) }}
         </dd>
       </div>
@@ -90,7 +91,7 @@
         <dd v-if="goal.tags.length" class="flex flex-wrap gap-1">
           <span v-for="tag in goal.tags" :key="tag" class="tag normal-case">{{ tag }}</span>
         </dd>
-        <dd v-else class="text-ink-2">None</dd>
+        <dd v-else class="text-content-muted">None</dd>
       </div>
     </dl>
   </section>
@@ -135,10 +136,10 @@
   }
 
   .detail-row dt {
-    @apply text-ink-2;
+    @apply text-content-muted;
   }
 
   .detail-row dd {
-    @apply text-ink;
+    @apply text-content;
   }
 </style>

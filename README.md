@@ -165,3 +165,7 @@ jobs:
     secrets:
       firebase_service_account: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
 ```
+
+### Branding an instance
+
+Add a `branding/` folder to the instance repo to change the name, icon, colours, fonts or corner radius. It can hold `branding.json`, `icon.svg` and `favicon.svg`, all optional. The settings are listed in [`@greener-games/vite-branding`](https://github.com/TomGreener91/vite-branding#the-branding-folder). To preview locally, put the folder at the repo root or point `BRANDING_DIR` at it.

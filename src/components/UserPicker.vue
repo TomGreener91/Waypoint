@@ -10,7 +10,7 @@
         <span class="font-medium">{{ u.name }}</span>
         <button
           type="button"
-          class="text-ink-3 hover:text-ink rounded-full p-0.5"
+          class="text-ink-3 hover:text-content rounded-full p-0.5"
           :aria-label="`Remove ${u.name}`"
           @click="remove(u.uid)"
         >
@@ -50,7 +50,7 @@
       role="listbox"
       :aria-multiselectable="multiple || undefined"
       :style="dropdownStyle"
-      class="border-rule-strong bg-paper fixed z-50 overflow-y-auto rounded-md border py-1 shadow-lg"
+      class="border-rule-strong bg-background fixed z-50 overflow-y-auto rounded-md border py-1 shadow-lg"
     >
       <li v-if="filtered.length === 0" class="text-ink-3 px-3 py-2 text-sm">No matching people.</li>
       <li
@@ -68,7 +68,7 @@
           <span class="truncate font-medium">{{ u.name }}</span>
           <span v-if="u.email" class="text-ink-3 truncate text-xs">{{ u.email }}</span>
         </span>
-        <AppIcon v-if="isSelected(u.uid)" name="check" :size="14" class="text-accent shrink-0" />
+        <AppIcon v-if="isSelected(u.uid)" name="check" :size="14" class="text-primary shrink-0" />
       </li>
     </ul>
   </div>

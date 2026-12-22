@@ -35,3 +35,5 @@ functions/lib/
 # Health Check Report
 health-report.md
 health-report.json
+docs/superpowers/
+.superpowers/

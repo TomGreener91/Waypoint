@@ -21,7 +21,7 @@
       <polyline
         :points="points.map((p, i) => `${x(i)},${y(p)}`).join(' ')"
         fill="none"
-        class="stroke-ink"
+        class="stroke-content"
         stroke-width="2"
         vector-effect="non-scaling-stroke"
       />

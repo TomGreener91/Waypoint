@@ -48,6 +48,6 @@
   @reference '../assets/main.css';
 
   .year-select {
-    @apply border-control text-ink rounded-[5px] border bg-transparent py-1 ps-2 pe-7 font-mono text-xs tracking-wide;
+    @apply border-control text-content rounded-control border bg-transparent py-1 ps-2 pe-7 font-mono text-xs tracking-wide;
   }
 </style>

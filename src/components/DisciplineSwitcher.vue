@@ -1,7 +1,7 @@
 <template>
   <div
     v-if="disciplines.length"
-    class="border-control flex items-stretch overflow-hidden rounded-[5px] border text-sm"
+    class="border-control rounded-control flex items-stretch overflow-hidden border text-sm"
     role="group"
     aria-label="Switch discipline"
   >
@@ -44,10 +44,10 @@
   @reference '../assets/main.css';
 
   .discipline-option {
-    @apply text-ink-2 hover:text-ink hover:bg-ink/5 border-control px-2.5 py-1 font-mono text-xs tracking-wide not-first:border-s;
+    @apply text-content-muted hover:text-content hover:bg-content/5 border-control px-2.5 py-1 font-mono text-xs tracking-wide not-first:border-s;
   }
 
   .discipline-option[aria-pressed='true'] {
-    @apply bg-ink text-paper hover:bg-ink hover:text-paper;
+    @apply bg-content text-background hover:bg-content hover:text-background;
   }
 </style>

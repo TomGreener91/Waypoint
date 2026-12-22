@@ -10,7 +10,7 @@
     <header class="modal-head">
       <div class="min-w-0">
         <h2 :id="titleId" class="modal-title">{{ title }}</h2>
-        <p v-if="subtitle" class="text-ink-2 mt-0.5 text-sm">{{ subtitle }}</p>
+        <p v-if="subtitle" class="text-content-muted mt-0.5 text-sm">{{ subtitle }}</p>
       </div>
       <button type="button" class="btn-icon -me-2 -mt-1" aria-label="Close" @click="emit('close')">
         <AppIcon name="x" />

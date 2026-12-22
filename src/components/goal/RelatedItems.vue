@@ -7,13 +7,13 @@
         :title="compact ? r.goal.title : undefined"
       >
         <span class="code shrink-0 text-xs">{{ r.code }}</span>
-        <span :class="compact ? 'sr-only' : 'text-ink min-w-0 flex-1 truncate'">{{
+        <span :class="compact ? 'sr-only' : 'text-content min-w-0 flex-1 truncate'">{{
           r.goal.title
         }}</span>
         <StatusChip :status="r.goal.rolledUpStatus" :icon="compact" />
         <span
           v-if="r.later"
-          class="text-status-warn inline-flex shrink-0 items-center gap-0.5 font-mono text-[0.6875rem]"
+          class="text-warning inline-flex shrink-0 items-center gap-0.5 font-mono text-[0.6875rem]"
         >
           <AppIcon name="triangle-alert" :size="11" />
           <span>Due {{ dueLabel(r.goal.due, compact ? cycle : undefined) }}</span>
@@ -65,10 +65,10 @@
   @reference '../../assets/main.css';
 
   .related-chip {
-    @apply border-rule-strong hover:bg-ink/[0.03] inline-flex max-w-full flex-wrap items-center gap-x-1.5 rounded-[3px] border px-1.5 py-0.5;
+    @apply border-rule-strong hover:bg-content/[0.03] rounded-tag inline-flex max-w-full flex-wrap items-center gap-x-1.5 border px-1.5 py-0.5;
   }
 
   .related-row {
-    @apply hover:bg-ink/[0.03] flex items-center gap-2 rounded-[3px] px-1.5 py-1 text-sm;
+    @apply hover:bg-content/[0.03] rounded-tag flex items-center gap-2 px-1.5 py-1 text-sm;
   }
 </style>

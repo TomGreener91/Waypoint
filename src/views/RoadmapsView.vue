@@ -3,7 +3,7 @@
     <header class="page-head">
       <div>
         <h1>
-          Roadmaps <span class="text-ink-2 font-normal">{{ cycle }}</span>
+          Roadmaps <span class="text-content-muted font-normal">{{ cycle }}</span>
         </h1>
         <p class="page-lede">
           Where the work is heading, quarter by quarter. Put an item on a roadmap from its page; its
@@ -16,7 +16,7 @@
     </header>
 
     <p v-if="error" class="alert-error mb-4" role="alert">Couldn't load roadmaps: {{ error }}</p>
-    <div v-if="!loaded" class="text-ink-2" aria-busy="true">Loading…</div>
+    <div v-if="!loaded" class="text-content-muted" aria-busy="true">Loading…</div>
     <p v-else-if="!roadmaps.length" class="empty-state">
       No roadmaps in {{ current?.name ?? 'this discipline' }} yet. Add one; items from any
       discipline can join it.
@@ -45,10 +45,10 @@
           <div class="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
             <div class="max-w-3xl min-w-0">
               <h2 :id="`roadmap-${r.id}`" class="text-2xl md:text-[1.75rem]">{{ r.title }}</h2>
-              <p v-if="r.description" class="text-ink-2 mt-2 whitespace-pre-line">
+              <p v-if="r.description" class="text-content-muted mt-2 whitespace-pre-line">
                 {{ r.description }}
               </p>
-              <p class="text-ink-2 mt-2 font-mono text-xs">
+              <p class="text-content-muted mt-2 font-mono text-xs">
                 {{ spanLabel(r) }} · Owned by
                 {{ r.ownerIds.map((id) => usersById.get(id)?.name ?? 'Unknown').join(', ') }} ·
                 {{ yearItemsOf(r.id).length }} item{{
@@ -96,7 +96,9 @@
                     class="group flex items-baseline gap-2"
                   >
                     <span v-if="g.code" class="code shrink-0 text-xs">{{ codeOf(g) }}</span>
-                    <span class="text-ink min-w-0 flex-1 group-hover:underline">{{ g.title }}</span>
+                    <span class="text-content min-w-0 flex-1 group-hover:underline">{{
+                      g.title
+                    }}</span>
                   </RouterLink>
                   <span class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
                     <StatusChip :status="g.rolledUpStatus" />
@@ -115,18 +117,18 @@
                       <AppIcon :name="TYPE[g.type].icon" :size="12" />
                       <span class="sr-only">{{ TYPE_LABELS[g.type] }}</span>
                     </span>
-                    <span v-if="col.showDue" class="text-ink-2 font-mono text-xs">
+                    <span v-if="col.showDue" class="text-content-muted font-mono text-xs">
                       {{ dueLabel(g.due, cycle) }}
                     </span>
                   </span>
                   <div v-if="related.get(g.id)?.length" class="mt-1.5 flex items-start gap-1.5">
-                    <AppIcon name="link" :size="12" class="text-ink-2 mt-1 shrink-0" />
+                    <AppIcon name="link" :size="12" class="text-content-muted mt-1 shrink-0" />
                     <span class="sr-only">Related:</span>
                     <RelatedItems :goal-id="g.id" :due="g.due" compact />
                   </div>
                 </li>
               </ul>
-              <p v-else class="text-ink-2 mt-3 text-sm">Nothing due.</p>
+              <p v-else class="text-content-muted mt-3 text-sm">Nothing due.</p>
             </li>
           </ol>
         </section>
@@ -288,6 +290,6 @@
   }
 
   .route-node {
-    @apply bg-paper border-accent absolute -start-[8px] top-0 h-3.5 w-3.5 rotate-45 border-2 md:start-0 md:-top-[8px];
+    @apply bg-background border-primary absolute -start-[8px] top-0 h-3.5 w-3.5 rotate-45 border-2 md:start-0 md:-top-[8px];
   }
 </style>

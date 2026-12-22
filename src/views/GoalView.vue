@@ -4,7 +4,7 @@
       <AppIcon name="arrow-left" :size="14" /> Strategy
     </RouterLink>
 
-    <div v-if="!loaded || finding" class="text-ink-2 mt-6" aria-busy="true">Loading…</div>
+    <div v-if="!loaded || finding" class="text-content-muted mt-6" aria-busy="true">Loading…</div>
     <p v-else-if="!goal" class="alert-error mt-4" role="alert">That goal doesn’t exist.</p>
 
     <template v-else>
@@ -15,9 +15,12 @@
             :key="a.id"
             class="after:text-ink-3 flex items-center gap-2 after:content-['/'] last:after:content-none"
           >
-            <RouterLink :to="{ name: 'goal', params: { id: a.id } }" class="group text-ink-2">
+            <RouterLink
+              :to="{ name: 'goal', params: { id: a.id } }"
+              class="group text-content-muted"
+            >
               <span v-if="a.code" class="code me-1.5">{{ a.code }}</span>
-              <span class="group-hover:text-ink group-hover:underline">{{ a.title }}</span>
+              <span class="group-hover:text-content group-hover:underline">{{ a.title }}</span>
             </RouterLink>
           </li>
         </ol>
@@ -37,7 +40,7 @@
           <h1 class="mt-3">
             <span
               v-if="goal.code"
-              class="text-ink-2 me-3 align-[0.12em] font-mono text-[0.55em] font-normal tracking-normal"
+              class="text-content-muted me-3 align-[0.12em] font-mono text-[0.55em] font-normal tracking-normal"
               >{{ goal.code }}</span
             >{{ goal.title }}
           </h1>
@@ -51,7 +54,7 @@
             </span>
             <span
               v-if="health"
-              class="tag border-status-warn/40 text-status-warn inline-flex items-center gap-1 normal-case"
+              class="tag border-warning/40 text-warning inline-flex items-center gap-1 normal-case"
             >
               <AppIcon name="triangle-alert" :size="12" />
               {{ STATUS_LABELS[health.status] }} suggested · {{ health.reason }}
@@ -115,7 +118,7 @@
         <div class="min-w-0 space-y-10">
           <section aria-labelledby="description-heading">
             <h2 id="description-heading" class="section-title">Description</h2>
-            <p v-if="goal.description" class="text-ink whitespace-pre-line">
+            <p v-if="goal.description" class="text-content whitespace-pre-line">
               {{ goal.description }}
             </p>
             <p v-else class="muted">
@@ -125,16 +128,16 @@
           </section>
 
           <section
-            class="border-ink bg-sheet border-s-[3px] px-5 py-4"
+            class="border-content bg-surface border-s-[3px] px-5 py-4"
             aria-labelledby="criteria-heading"
           >
             <h2
               id="criteria-heading"
-              class="text-ink-2 font-mono text-[0.6875rem] font-medium tracking-wide uppercase"
+              class="text-content-muted font-mono text-[0.6875rem] font-medium tracking-wide uppercase"
             >
               {{ LEVEL[goal.kind].criteriaLabel }}
             </h2>
-            <p v-if="goal.criteria" class="text-ink mt-1.5 text-lg leading-snug text-pretty">
+            <p v-if="goal.criteria" class="text-content mt-1.5 text-lg leading-snug text-pretty">
               {{ goal.criteria }}
             </p>
             <p v-else class="muted mt-1.5">Not written yet. {{ LEVEL[goal.kind].criteriaHint }}.</p>
@@ -147,11 +150,11 @@
           <section v-if="goal.metric" aria-labelledby="metric-heading">
             <h2 id="metric-heading" class="section-title">Measure</h2>
             <div class="card space-y-3">
-              <p class="text-ink flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <p class="text-content flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <span class="font-display text-4xl font-semibold tabular-nums">{{
                   goal.metric.current
                 }}</span>
-                <span class="text-ink-2">{{ goal.metric.unit }}</span>
+                <span class="text-content-muted">{{ goal.metric.unit }}</span>
                 <span class="muted">
                   from {{ goal.metric.baseline }} toward {{ goal.metric.target }} ({{
                     goal.metric.direction === 'increase' ? 'higher is better' : 'lower is better'
@@ -170,10 +173,12 @@
               <li v-for="c in children" :key="c.id" class="border-rule border-b">
                 <RouterLink
                   :to="{ name: 'goal', params: { id: c.id } }"
-                  class="group hover:bg-ink/[0.03] flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 pe-1"
+                  class="group hover:bg-content/[0.03] flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 pe-1"
                 >
                   <span v-if="c.code" class="code w-16 shrink-0">{{ c.code }}</span>
-                  <span class="text-ink min-w-0 flex-1 group-hover:underline">{{ c.title }}</span>
+                  <span class="text-content min-w-0 flex-1 group-hover:underline">{{
+                    c.title
+                  }}</span>
                   <span
                     v-if="c.type"
                     class="tag hidden sm:inline-flex"
@@ -182,7 +187,7 @@
                   >
                   <span
                     v-if="c.roadmapId"
-                    class="text-accent-ink"
+                    class="text-primary-ink"
                     title="On a roadmap"
                     aria-label="On a roadmap"
                     ><AppIcon name="route" :size="13"
@@ -227,7 +232,7 @@
           <section aria-labelledby="links-heading">
             <h2
               id="links-heading"
-              class="text-ink-2 mb-2 flex items-center justify-between font-mono text-[0.6875rem] tracking-wide uppercase"
+              class="text-content-muted mb-2 flex items-center justify-between font-mono text-[0.6875rem] tracking-wide uppercase"
             >
               Links
               <button

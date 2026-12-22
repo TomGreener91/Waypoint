@@ -4,9 +4,11 @@
       <div>
         <h1>
           {{ current ? `${current.name} strategy` : 'Strategy' }}
-          <span class="text-ink-2 font-normal">{{ cycle }}</span>
+          <span class="text-content-muted font-normal">{{ cycle }}</span>
         </h1>
-        <p v-if="counts" class="text-ink-2 mt-2 font-mono text-xs tracking-wide">{{ counts }}</p>
+        <p v-if="counts" class="text-content-muted mt-2 font-mono text-xs tracking-wide">
+          {{ counts }}
+        </p>
       </div>
       <button
         v-if="creatableKinds(null).length"
@@ -28,13 +30,13 @@
       <div
         v-for="n in 8"
         :key="n"
-        class="bg-ink/5 h-10 motion-safe:animate-pulse"
+        class="bg-content/5 h-10 motion-safe:animate-pulse"
         :style="{ marginInlineStart: `${(n % 3) * 1.25}rem` }"
       ></div>
     </div>
 
     <div v-else-if="loaded && goals.length === 0" class="empty-state">
-      <h2 class="text-ink">No strategy for {{ cycle }} yet</h2>
+      <h2 class="text-content">No strategy for {{ cycle }} yet</h2>
       <p class="mt-2">Add the first pillar, or load the strategy with npm run seed.</p>
     </div>
 
@@ -72,7 +74,7 @@
 
       <template v-else>
         <div
-          class="border-rule bg-sheet sticky top-14 z-20 flex min-h-12 flex-wrap items-center gap-2 border border-b-0 px-3 py-2"
+          class="border-rule bg-surface sticky top-14 z-20 flex min-h-12 flex-wrap items-center gap-2 border border-b-0 px-3 py-2"
           role="group"
           :aria-label="activeGoal ? 'Selected goal actions' : undefined"
           @keydown.esc="closeRelated"
@@ -81,7 +83,7 @@
             <span class="me-auto flex min-w-0 items-center gap-2 text-sm">
               <span class="tag">{{ KIND_LABELS[activeGoal.kind] }}</span>
               <span v-if="activeGoal.code" class="code">{{ activeGoal.code }}</span>
-              <span class="text-ink truncate font-medium">{{ activeGoal.title }}</span>
+              <span class="text-content truncate font-medium">{{ activeGoal.title }}</span>
             </span>
             <RouterLink class="btn-action" :to="{ name: 'goal', params: { id: activeGoal.id } }">
               Open
@@ -129,7 +131,7 @@
         </div>
 
         <div
-          class="border-rule text-ink-2 bg-paper flex border-x border-t px-2 py-1.5 font-mono text-[0.6875rem] tracking-wide uppercase"
+          class="border-rule text-content-muted bg-background flex border-x border-t px-2 py-1.5 font-mono text-[0.6875rem] tracking-wide uppercase"
           aria-hidden="true"
         >
           <span class="flex-1 ps-6">Outline</span>
@@ -174,7 +176,7 @@
             >
               <div class="border-rule-strong flex items-start gap-3 border-s-2 border-dashed ps-3">
                 <span
-                  class="text-ink-2 mt-1 inline-flex shrink-0 items-center gap-1 font-mono text-[0.6875rem] tracking-wide uppercase"
+                  class="text-content-muted mt-1 inline-flex shrink-0 items-center gap-1 font-mono text-[0.6875rem] tracking-wide uppercase"
                 >
                   <AppIcon :name="TASK_ICON" :size="11" /> Tasks
                 </span>
@@ -186,8 +188,12 @@
                         :checked="t.done"
                         @change="toggleTask(item.node.goal, i)"
                       />
-                      <span :class="{ 'text-ink-2 line-through': t.done }">{{ t.title }}</span>
-                      <span v-if="t.due" class="text-ink-2 font-mono text-xs">{{ t.due }}</span>
+                      <span :class="{ 'text-content-muted line-through': t.done }">{{
+                        t.title
+                      }}</span>
+                      <span v-if="t.due" class="text-content-muted font-mono text-xs">{{
+                        t.due
+                      }}</span>
                     </label>
                   </li>
                 </ul>
@@ -209,9 +215,9 @@
               class="related-strip"
               :style="{ paddingInlineStart: `${(item.level - 1) * 1.25 + 2.25}rem` }"
             >
-              <div class="border-accent/60 flex items-start gap-3 border-s-2 border-dashed ps-3">
+              <div class="border-primary/60 flex items-start gap-3 border-s-2 border-dashed ps-3">
                 <span
-                  class="text-ink-2 mt-1.5 inline-flex shrink-0 items-center gap-1 font-mono text-[0.6875rem] tracking-wide uppercase"
+                  class="text-content-muted mt-1.5 inline-flex shrink-0 items-center gap-1 font-mono text-[0.6875rem] tracking-wide uppercase"
                 >
                   <AppIcon name="link" :size="11" /> Related
                 </span>
@@ -232,7 +238,7 @@
             </div>
           </template>
         </div>
-        <p class="text-ink-2 mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+        <p class="text-content-muted mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
           <span><kbd class="kbd">↑</kbd> <kbd class="kbd">↓</kbd> move</span>
           <span><kbd class="kbd">→</kbd> <kbd class="kbd">←</kbd> open or fold</span>
           <span><kbd class="kbd">Enter</kbd> or double-click to open the page</span>
@@ -384,6 +390,6 @@
   @reference '../assets/main.css';
 
   .related-strip {
-    @apply border-rule bg-ink/[0.02] border-b py-2 pe-2;
+    @apply border-rule bg-content/[0.02] border-b py-2 pe-2;
   }
 </style>

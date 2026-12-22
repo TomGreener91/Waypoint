@@ -3,7 +3,7 @@
     <h2 id="related-heading" class="section-title">
       Related <span v-if="items.length" class="code">{{ items.length }}</span>
     </h2>
-    <p v-if="!items.length" class="text-ink-2 mb-3 text-sm">
+    <p v-if="!items.length" class="text-content-muted mb-3 text-sm">
       Nothing linked yet. Link work in any discipline or year that this depends on, affects or
       continues, e.g. the Vis items behind an Unreal framework release, or last year's pillar.
     </p>
@@ -12,7 +12,7 @@
         <span class="code w-28 shrink-0 text-xs">{{ label(r) }}</span>
         <RouterLink
           :to="{ name: 'goal', params: { id: r.id } }"
-          class="text-ink min-w-0 flex-1 truncate hover:underline"
+          class="text-content min-w-0 flex-1 truncate hover:underline"
         >
           {{ r.title }}
         </RouterLink>
@@ -46,17 +46,17 @@
       />
       <ul
         v-if="matches.length"
-        class="border-rule bg-sheet mt-1 max-h-72 overflow-y-auto rounded-[5px] border"
+        class="border-rule bg-surface rounded-control mt-1 max-h-72 overflow-y-auto border"
       >
         <li v-for="m in matches" :key="m.id">
           <button
             type="button"
-            class="hover:bg-ink/5 flex w-full items-center gap-3 px-3 py-2 text-start text-sm"
+            class="hover:bg-content/5 flex w-full items-center gap-3 px-3 py-2 text-start text-sm"
             :disabled="busy"
             @click="link(m)"
           >
             <span class="code w-28 shrink-0 text-xs">{{ m.cycle }} {{ prefixed(m) }}</span>
-            <span class="text-ink min-w-0 flex-1 truncate">{{ m.title }}</span>
+            <span class="text-content min-w-0 flex-1 truncate">{{ m.title }}</span>
             <span class="tag">{{ KIND_LABELS[m.kind] }}</span>
           </button>
         </li>
