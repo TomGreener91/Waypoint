@@ -178,7 +178,7 @@ Verify:
 | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | Low adoption, so it becomes another static doc | Cadence with visible due dates; overdue and slipping items surface in Attention and My goals; leads review them in team rituals |
 | Scope creep into a Jira clone                  | Non-goals above; link to work, never duplicate it                                                                               |
-| Single maintainer                              | Conventional structure, docs in the repo, `AGENTS.md` for agent-assisted work                                                   |
+| Single maintainer                              | Conventional structure, docs in the repo                                                                                        |
 
 ## Open questions
 
