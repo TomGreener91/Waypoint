@@ -180,7 +180,7 @@ export const metricProgress = (m: Metric): number =>
 
 ## Frontend structure
 
-Follows the template conventions (setup stores, `*.service.ts`, logger, no `console.log`).
+Follows the template conventions in `AGENTS.md` (setup stores, `*.service.ts`, logger, no `console.log`).
 
 ```text
 src/
