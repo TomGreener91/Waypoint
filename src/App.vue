@@ -9,10 +9,10 @@
 
     <header class="border-rule bg-background/95 sticky top-0 z-40 border-b backdrop-blur-sm">
       <nav
-        class="mx-auto flex h-14 max-w-[1920px] items-stretch justify-between gap-4 px-4 sm:h-16 sm:px-6 lg:px-8"
+        class="mx-auto flex h-14 max-w-[1600px] items-stretch justify-between gap-4 px-[14px] sm:h-[58px] sm:px-6"
         aria-label="Main"
       >
-        <div class="flex min-w-0 items-stretch gap-4 sm:gap-8">
+        <div class="flex min-w-0 items-stretch gap-[14px] sm:gap-7">
           <RouterLink
             to="/"
             class="text-content flex shrink-0 items-center gap-2"
@@ -34,7 +34,7 @@
               <DisciplineSwitcher />
             </div>
             <ul
-              class="-mb-px flex [scrollbar-width:none] items-stretch gap-4 overflow-x-auto text-sm whitespace-nowrap sm:gap-6"
+              class="-mb-px flex [scrollbar-width:none] items-stretch gap-[14px] overflow-x-auto text-sm whitespace-nowrap sm:gap-5"
             >
               <li v-for="item in nav" :key="item.name" class="flex">
                 <RouterLink

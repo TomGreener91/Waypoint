@@ -1,7 +1,9 @@
 <template>
-  <footer class="border-rule bg-background text-content-muted border-t text-xs">
+  <footer
+    class="border-rule bg-background/95 text-content-muted sticky bottom-0 z-30 border-t text-xs backdrop-blur-sm"
+  >
     <div
-      class="mx-auto flex max-w-[1920px] flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8"
+      class="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-[14px] py-2.5 sm:px-6"
     >
       <span class="font-mono">Waypoint v{{ currentVersion }}</span>
 
