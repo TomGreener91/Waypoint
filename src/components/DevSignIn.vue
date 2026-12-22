@@ -1,6 +1,6 @@
 <template>
   <div class="border-rule-strong mt-8 border-t border-dashed pt-5">
-    <p class="text-ink-2 font-mono text-[0.6875rem] tracking-wide uppercase">
+    <p class="text-content-muted font-mono text-[0.6875rem] tracking-wide uppercase">
       Development only: sign in as
     </p>
     <p class="field-hint">
@@ -11,14 +11,14 @@
       <li v-for="account in DEV_ACCOUNTS" :key="account.email" class="border-rule border-b">
         <button
           type="button"
-          class="hover:bg-ink/[0.03] flex w-full items-baseline justify-between gap-3 px-1 py-2 text-start text-sm disabled:opacity-50"
+          class="hover:bg-content/[0.03] flex w-full items-baseline justify-between gap-3 px-1 py-2 text-start text-sm disabled:opacity-50"
           :disabled="busy !== null"
           @click="signInAs(account)"
         >
-          <span class="text-ink font-medium">{{
+          <span class="text-content font-medium">{{
             busy === account.email ? 'Signing in…' : account.name
           }}</span>
-          <span class="text-ink-2 text-xs">{{ account.note }}</span>
+          <span class="text-content-muted text-xs">{{ account.note }}</span>
         </button>
       </li>
     </ul>

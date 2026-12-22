@@ -1,6 +1,8 @@
 <template>
+  <img v-if="brand.icon" :src="brand.icon" :width="size" :height="size" alt="" aria-hidden="true" />
   <!-- A short route through three waypoints to a marker: the product in one glyph. -->
   <svg
+    v-else
     xmlns="http://www.w3.org/2000/svg"
     :width="size"
     :height="size"
@@ -27,11 +29,12 @@
       height="6.4"
       rx="0.8"
       transform="rotate(45 19.5 7)"
-      class="fill-accent"
+      class="fill-primary"
     />
   </svg>
 </template>
 
 <script setup lang="ts">
+  import { brand } from '@/branding';
   withDefaults(defineProps<{ size?: number }>(), { size: 24 });
 </script>

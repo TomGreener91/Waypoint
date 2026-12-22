@@ -24,14 +24,14 @@
           class="sr-only"
           :disabled="!deletable"
         />
-        <span class="choice-card-title text-status-bad flex items-center gap-2">
+        <span class="choice-card-title text-danger flex items-center gap-2">
           <AppIcon name="x" :size="15" />
           Delete permanently
         </span>
         <span class="choice-card-hint">
           <template v-if="deletable">
-            Removes this {{ label }} from Waypoint completely — use for mistakes only. This cannot
-            be undone.
+            Removes this {{ label }} from {{ brand.name }} completely — use for mistakes only. This
+            cannot be undone.
           </template>
           <template v-else>
             Unavailable because this {{ label }} already has child items or updates. Cancel /
@@ -51,6 +51,7 @@
 </template>
 
 <script setup lang="ts">
+  import { brand } from '@/branding';
   import { computed, ref } from 'vue';
   import AppIcon from '@/components/AppIcon.vue';
   import type { Goal } from '@/types/goal';

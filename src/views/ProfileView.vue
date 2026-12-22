@@ -5,17 +5,19 @@
         <h1 class="text-2xl md:text-3xl">Your profile</h1>
         <div class="mt-2.5 flex flex-wrap items-center gap-2.5 text-sm">
           <span
-            class="border-rule-strong bg-sheet text-ink-2 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border font-mono text-[0.6875rem] font-medium"
+            class="border-rule-strong bg-surface text-content-muted inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border font-mono text-[0.6875rem] font-medium"
             aria-hidden="true"
           >
             {{ initials }}
           </span>
-          <span class="text-ink font-medium">{{ profile?.name ?? 'User' }}</span>
-          <span v-if="profile?.email" class="text-ink-2">{{ profile.email }}</span>
+          <span class="text-content font-medium">{{ profile?.name ?? 'User' }}</span>
+          <span v-if="profile?.email" class="text-content-muted">{{ profile.email }}</span>
           <span
-            class="inline-flex items-center rounded-[3px] px-2 py-0.5 font-mono text-[0.6875rem] font-medium uppercase"
+            class="rounded-tag inline-flex items-center px-2 py-0.5 font-mono text-[0.6875rem] font-medium uppercase"
             :class="
-              isAdmin ? 'bg-accent-wash text-accent-ink' : 'border-rule bg-paper text-ink-2 border'
+              isAdmin
+                ? 'bg-primary-wash text-primary-ink'
+                : 'border-rule bg-background text-content-muted border'
             "
           >
             {{ isAdmin ? 'Admin' : 'Member' }}
@@ -27,12 +29,12 @@
         <RouterLink
           v-if="isAdmin"
           to="/admin"
-          class="btn-quiet border-accent/40 text-accent-ink hover:border-accent"
+          class="btn-quiet border-primary/40 text-primary-ink hover:border-primary"
         >
           <AppIcon name="shield" :size="15" />
           <span>Admin panel</span>
         </RouterLink>
-        <button type="button" class="btn-quiet text-status-bad" @click="signOut">
+        <button type="button" class="btn-quiet text-danger" @click="signOut">
           <AppIcon name="log-out" :size="15" />
           <span>Sign out</span>
         </button>
@@ -44,8 +46,8 @@
 
     <section class="card max-w-xl" aria-labelledby="sec-password">
       <div class="mb-5 flex items-center gap-2">
-        <AppIcon name="lock" :size="18" class="text-accent-ink" />
-        <h2 id="sec-password" class="font-display text-ink text-lg font-semibold">Security</h2>
+        <AppIcon name="lock" :size="18" class="text-primary-ink" />
+        <h2 id="sec-password" class="font-display text-content text-lg font-semibold">Security</h2>
       </div>
 
       <form v-if="profile && profile.email" class="space-y-4" @submit.prevent="save">

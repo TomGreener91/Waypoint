@@ -8,13 +8,13 @@
           protected days and the roadmap depends on them.
         </p>
       </div>
-      <p v-if="loaded && flagged.length" class="text-ink-2 font-mono text-xs tracking-wide">
+      <p v-if="loaded && flagged.length" class="text-content-muted font-mono text-xs tracking-wide">
         {{ summary }}
       </p>
     </header>
 
     <p v-if="error" class="alert-error mb-4" role="alert">Couldn't load goals: {{ error }}</p>
-    <div v-if="!loaded" class="text-ink-2" aria-busy="true">Loading…</div>
+    <div v-if="!loaded" class="text-content-muted" aria-busy="true">Loading…</div>
     <p v-else-if="flagged.length === 0" class="empty-state">
       Nothing needs attention. Everything active is on track and up to date.
     </p>
@@ -24,7 +24,7 @@
         <h2 :id="`group-${group.key}`" class="section-title">
           {{ group.label }} <span class="code">{{ group.goals.length }}</span>
         </h2>
-        <p class="text-ink-2 -mt-2 mb-3 text-sm">{{ group.hint }}</p>
+        <p class="text-content-muted -mt-2 mb-3 text-sm">{{ group.hint }}</p>
         <ul class="border-rule border-t">
           <GoalListItem
             v-for="g in group.goals"

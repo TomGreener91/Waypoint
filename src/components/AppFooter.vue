@@ -1,5 +1,5 @@
 <template>
-  <footer class="border-rule bg-paper text-ink-2 border-t text-xs">
+  <footer class="border-rule bg-background text-content-muted border-t text-xs">
     <div
       class="mx-auto flex max-w-[1920px] flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8"
     >
@@ -8,7 +8,7 @@
       <button
         v-if="updateAvailable && latestRelease"
         type="button"
-        class="text-accent hover:bg-accent/10 inline-flex items-center gap-1.5 rounded-[5px] px-2 py-1 font-medium transition-colors"
+        class="text-primary hover:bg-primary/10 rounded-control inline-flex items-center gap-1.5 px-2 py-1 font-medium transition-colors"
         @click="modalOpen = true"
       >
         <AppIcon name="arrow-up-circle" :size="14" />
@@ -24,7 +24,7 @@
       @close="modalOpen = false"
     >
       <div class="space-y-4 text-sm">
-        <p class="text-ink-2">
+        <p class="text-content-muted">
           A newer release of Waypoint is available. Contact your repository owner or administrator
           if you would like this instance updated.
         </p>

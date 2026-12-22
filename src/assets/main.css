@@ -14,12 +14,12 @@
  */
 @theme {
   /* Surfaces and ink (light) */
-  --color-paper: #f3f0e8;
-  --color-sheet: #fbf9f4;
-  --color-ink: #1d1c1a;
+  --color-background: #f3f0e8;
+  --color-surface: #fbf9f4;
+  --color-content: #1d1c1a;
 
   /* 6.2:1 on paper; safe for small text */
-  --color-ink-2: #5c5850;
+  --color-content-muted: #5c5850;
 
   /* Decoration only (guides, ticks); never text */
   --color-ink-3: #a39d90;
@@ -32,16 +32,16 @@
   /* Ticked checkboxes; the plugin's white tick sits on this */
   --color-check: #1d1c1a;
 
-  /* The route: fills and marks use accent; text uses accent-ink (5.4:1 on paper) */
-  --color-accent: #d6431c;
-  --color-accent-ink: #b0360f;
-  --color-accent-wash: #f7e1d5;
+  /* The route: fills and marks use primary; text uses primary-ink (5.4:1 on paper) */
+  --color-primary: #d6431c;
+  --color-primary-ink: #b0360f;
+  --color-primary-wash: #f7e1d5;
 
   /* Status (always with text and an icon, never colour alone); all 5:1 or better on paper */
-  --color-status-good: #2f6b3a;
-  --color-status-warn: #8a5a00;
-  --color-status-bad: #b3261e;
-  --color-status-done: #1f5f6b;
+  --color-success: #2f6b3a;
+  --color-warning: #8a5a00;
+  --color-danger: #b3261e;
+  --color-info: #1f5f6b;
   --color-status-idle: #5c5850;
 
   /* Type */
@@ -52,26 +52,32 @@
     'Bricolage Grotesque Variable', 'Instrument Sans Variable', ui-sans-serif, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', monospace;
   --breakpoint-2xl: 1440px;
+
+  /* Corners; the last two follow --radius so a brand's radius reaches them */
+  --radius: 0.25rem;
+  --radius-sm: 0.125rem;
+  --radius-control: calc(var(--radius) * 1.25);
+  --radius-tag: calc(var(--radius) * 0.75);
 }
 
 /* Night chart */
 .dark {
-  --color-paper: #151412;
-  --color-sheet: #1d1c19;
-  --color-ink: #ece6da;
-  --color-ink-2: #a8a194;
+  --color-background: #151412;
+  --color-surface: #1d1c19;
+  --color-content: #ece6da;
+  --color-content-muted: #a8a194;
   --color-ink-3: #5f5a51;
   --color-rule: #2f2d29;
   --color-rule-strong: #47443e;
   --color-control: #7a7468;
   --color-check: #3f8a96;
-  --color-accent: #ff6b3d;
-  --color-accent-ink: #ff8a63;
-  --color-accent-wash: #3a2119;
-  --color-status-good: #7fbf86;
-  --color-status-warn: #e0a83a;
-  --color-status-bad: #f07a6e;
-  --color-status-done: #6fb7c4;
+  --color-primary: #ff6b3d;
+  --color-primary-ink: #ff8a63;
+  --color-primary-wash: #3a2119;
+  --color-success: #7fbf86;
+  --color-warning: #e0a83a;
+  --color-danger: #f07a6e;
+  --color-info: #6fb7c4;
   --color-status-idle: #a8a194;
 }
 
@@ -85,7 +91,7 @@
   }
 
   body {
-    @apply bg-paper text-ink font-sans text-[0.9375rem] leading-normal antialiased;
+    @apply bg-background text-content font-sans text-[0.9375rem] leading-normal antialiased;
 
     font-feature-settings: 'ss01', 'cv11';
   }
@@ -93,7 +99,7 @@
   h1,
   h2,
   h3 {
-    @apply text-ink font-display font-semibold text-balance;
+    @apply text-content font-display font-semibold text-balance;
   }
 
   h1 {
@@ -111,16 +117,16 @@
   /* Native dropdown lists follow the theme instead of the browser's white popup. */
   option,
   optgroup {
-    @apply bg-sheet text-ink;
+    @apply bg-surface text-content;
   }
 
   ::selection {
-    @apply bg-accent-wash text-ink;
+    @apply bg-primary-wash text-content;
   }
 
   /* One focus style everywhere: the route colour, offset from the element. */
   :focus-visible {
-    @apply outline-accent outline-2 outline-offset-2;
+    @apply outline-primary outline-2 outline-offset-2;
   }
 }
 
@@ -135,81 +141,81 @@
   }
 
   .page-lede {
-    @apply text-ink-2 mt-2 max-w-2xl;
+    @apply text-content-muted mt-2 max-w-2xl;
   }
 
   .back-link {
-    @apply text-ink-2 hover:text-ink inline-flex items-center gap-1 text-sm;
+    @apply text-content-muted hover:text-content inline-flex items-center gap-1 text-sm;
   }
 
   .section-title {
-    @apply font-display text-ink mb-3 flex items-center gap-2 text-lg font-semibold;
+    @apply font-display text-content mb-3 flex items-center gap-2 text-lg font-semibold;
   }
 
   .muted {
-    @apply text-ink-2 text-sm;
+    @apply text-content-muted text-sm;
   }
 
   /* Outline codes (2.3.1.4) and other figures. */
   .code {
-    @apply text-ink-2 font-mono text-[0.8125rem] tabular-nums;
+    @apply text-content-muted font-mono text-[0.8125rem] tabular-nums;
   }
 
   /* Small mono label for kinds, types and horizons. */
   .tag {
-    @apply border-rule-strong text-ink-2 inline-flex shrink-0 items-center gap-1 rounded-[3px] border px-1.5 py-px font-mono text-[0.6875rem] leading-4 tracking-wide whitespace-nowrap uppercase;
+    @apply border-rule-strong text-content-muted rounded-tag inline-flex shrink-0 items-center gap-1 border px-1.5 py-px font-mono text-[0.6875rem] leading-4 tracking-wide whitespace-nowrap uppercase;
   }
 
   /* On the route: roadmap links. Icon plus text, never colour alone. */
   .tag-route {
-    @apply border-accent/50 text-accent-ink bg-accent-wash/60 inline-flex shrink-0 items-center gap-1 rounded-[3px] border px-1.5 py-px font-mono text-[0.6875rem] leading-4 tracking-wide whitespace-nowrap uppercase;
+    @apply border-primary/50 text-primary-ink bg-primary-wash/60 rounded-tag inline-flex shrink-0 items-center gap-1 border px-1.5 py-px font-mono text-[0.6875rem] leading-4 tracking-wide whitespace-nowrap uppercase;
   }
 
   .link {
-    @apply text-ink decoration-rule-strong hover:decoration-accent underline decoration-1 underline-offset-[3px] hover:decoration-2;
+    @apply text-content decoration-rule-strong hover:decoration-primary underline decoration-1 underline-offset-[3px] hover:decoration-2;
   }
 
   .kbd {
-    @apply border-rule-strong bg-sheet text-ink rounded-[3px] border border-b-2 px-1 font-mono text-[0.6875rem];
+    @apply border-rule-strong bg-surface text-content rounded-tag border border-b-2 px-1 font-mono text-[0.6875rem];
   }
 
   /* ── Surfaces ── */
   .card {
-    @apply border-rule bg-sheet rounded-md border p-4 sm:p-5;
+    @apply border-rule bg-surface rounded-md border p-4 sm:p-5;
   }
 
   /* ── Buttons: square-shouldered, ink first; the accent is kept for the route. ── */
   .btn-action {
-    @apply bg-ink text-paper hover:bg-ink/85 inline-flex items-center justify-center gap-1.5 rounded-[5px] px-3 py-1.5 text-sm font-medium whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-colors;
+    @apply bg-content text-background hover:bg-content/85 rounded-control inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-sm font-medium whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-colors;
   }
 
   .btn-quiet {
-    @apply border-control bg-sheet text-ink hover:border-ink inline-flex items-center justify-center gap-1.5 rounded-[5px] border px-3 py-1.5 text-sm font-medium whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-colors;
+    @apply border-control bg-surface text-content hover:border-content rounded-control inline-flex items-center justify-center gap-1.5 border px-3 py-1.5 text-sm font-medium whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-colors;
   }
 
   .btn-icon {
-    @apply text-ink-2 hover:text-ink hover:bg-ink/5 inline-flex h-8 w-8 items-center justify-center rounded-[5px] motion-safe:transition-colors;
+    @apply text-content-muted hover:text-content hover:bg-content/5 rounded-control inline-flex h-8 w-8 items-center justify-center motion-safe:transition-colors;
   }
 
   .btn-danger {
-    @apply bg-status-bad text-paper hover:bg-status-bad/85 inline-flex items-center justify-center gap-1.5 rounded-[5px] px-3 py-1.5 text-sm font-medium whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-colors;
+    @apply bg-danger text-background hover:bg-danger/85 rounded-control inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-sm font-medium whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-colors;
   }
 
   /* ── Forms ── */
   .field-label {
-    @apply text-ink mb-1 block text-sm font-medium;
+    @apply text-content mb-1 block text-sm font-medium;
   }
 
   .field-input {
-    @apply border-control bg-sheet text-ink placeholder:text-ink-2/70 focus:border-ink focus:ring-ink w-full rounded-[5px] text-sm focus:ring-1;
+    @apply border-control bg-surface text-content placeholder:text-content-muted/70 focus:border-content focus:ring-content rounded-control w-full text-sm focus:ring-1;
   }
 
   .field-hint {
-    @apply text-ink-2 mt-1 text-xs;
+    @apply text-content-muted mt-1 text-xs;
   }
 
   .field-error {
-    @apply text-status-bad mt-1 text-sm;
+    @apply text-danger mt-1 text-sm;
   }
 
   .form-stack {
@@ -237,11 +243,11 @@
   }
 
   .form-section-title {
-    @apply font-display text-ink text-base font-semibold;
+    @apply font-display text-content text-base font-semibold;
   }
 
   .choice-card {
-    @apply border-control bg-sheet hover:border-ink has-[:checked]:border-ink has-[:checked]:ring-ink has-[:focus-visible]:outline-accent relative flex cursor-pointer flex-col gap-1 rounded-md border p-3 ps-9 has-[:checked]:ring-1 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2;
+    @apply border-control bg-surface hover:border-content has-[:checked]:border-content has-[:checked]:ring-content has-[:focus-visible]:outline-primary relative flex cursor-pointer flex-col gap-1 rounded-md border p-3 ps-9 has-[:checked]:ring-1 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2;
   }
 
   /* The radio mark, drawn so the checked state reads without colour. */
@@ -250,32 +256,32 @@
   }
 
   .choice-card:has(:checked)::before {
-    @apply border-ink border-[5px];
+    @apply border-content border-[5px];
   }
 
   .choice-card-title {
-    @apply text-ink text-sm font-semibold;
+    @apply text-content text-sm font-semibold;
   }
 
   .choice-card-hint {
-    @apply text-ink-2 text-xs leading-relaxed;
+    @apply text-content-muted text-xs leading-relaxed;
   }
 
   .checkbox-grid {
-    @apply border-rule bg-sheet grid max-h-52 gap-x-4 overflow-y-auto rounded-md border p-2 sm:grid-cols-2 lg:grid-cols-3;
+    @apply border-rule bg-surface grid max-h-52 gap-x-4 overflow-y-auto rounded-md border p-2 sm:grid-cols-2 lg:grid-cols-3;
   }
 
   .checkbox-row {
-    @apply text-ink hover:bg-ink/5 flex cursor-pointer items-center gap-2 rounded-[4px] px-1.5 py-1 text-sm;
+    @apply text-content hover:bg-content/5 flex cursor-pointer items-center gap-2 rounded px-1.5 py-1 text-sm;
   }
 
   .checkbox-row input,
   .checkbox-input {
-    @apply border-control bg-sheet text-check focus:ring-ink checked:bg-check checked:hover:bg-check checked:focus:bg-check rounded-[3px] checked:border-transparent disabled:opacity-50;
+    @apply border-control bg-surface text-check focus:ring-content checked:bg-check checked:hover:bg-check checked:focus:bg-check rounded-tag checked:border-transparent disabled:opacity-50;
   }
 
   .toggle-chip {
-    @apply border-control bg-sheet text-ink hover:border-ink has-[:checked]:border-ink has-[:checked]:bg-ink has-[:checked]:text-paper has-[:focus-visible]:outline-accent inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] border px-2.5 py-1 text-sm select-none has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2;
+    @apply border-control bg-surface text-content hover:border-content has-[:checked]:border-content has-[:checked]:bg-content has-[:checked]:text-background has-[:focus-visible]:outline-primary inline-flex cursor-pointer items-center gap-1.5 rounded border px-2.5 py-1 text-sm select-none has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2;
   }
 
   .form-actions {
@@ -284,24 +290,24 @@
 
   /* ── Messages ── */
   .alert-error {
-    @apply border-status-bad/40 bg-status-bad/5 text-ink rounded-md border border-s-[3px] px-4 py-3 text-sm;
+    @apply border-danger/40 bg-danger/5 text-content rounded-md border border-s-[3px] px-4 py-3 text-sm;
   }
 
   .alert-success {
-    @apply border-status-good/40 bg-status-good/5 text-ink rounded-md border border-s-[3px] px-4 py-3 text-sm;
+    @apply border-success/40 bg-success/5 text-content rounded-md border border-s-[3px] px-4 py-3 text-sm;
   }
 
   .alert-info {
-    @apply border-rule-strong bg-sheet text-ink rounded-md border border-s-[3px] px-4 py-3 text-sm;
+    @apply border-rule-strong bg-surface text-content rounded-md border border-s-[3px] px-4 py-3 text-sm;
   }
 
   .empty-state {
-    @apply border-rule-strong text-ink-2 rounded-md border border-dashed px-6 py-10 text-center;
+    @apply border-rule-strong text-content-muted rounded-md border border-dashed px-6 py-10 text-center;
   }
 
   /* ── Modals (AppModal): a sheet over the page, so editing never pushes content down. ── */
   .modal {
-    @apply bg-sheet text-ink border-rule m-auto max-h-[min(90vh,52rem)] w-[calc(100%-2rem)] max-w-lg rounded-md border p-0 shadow-xl;
+    @apply bg-surface text-content border-rule m-auto max-h-[min(90vh,52rem)] w-[calc(100%-2rem)] max-w-lg rounded-md border p-0 shadow-xl;
   }
 
   .modal.is-wide {
@@ -309,7 +315,7 @@
   }
 
   .modal::backdrop {
-    @apply bg-ink/40;
+    @apply bg-content/40;
   }
 
   .modal[open] {
@@ -317,11 +323,11 @@
   }
 
   .modal-head {
-    @apply border-rule bg-sheet sticky top-0 z-10 flex items-start justify-between gap-4 border-b px-5 py-4;
+    @apply border-rule bg-surface sticky top-0 z-10 flex items-start justify-between gap-4 border-b px-5 py-4;
   }
 
   .modal-title {
-    @apply font-display text-ink text-lg leading-snug font-semibold;
+    @apply font-display text-content text-lg leading-snug font-semibold;
   }
 
   .modal-body {
@@ -334,7 +340,7 @@
 
   /* An editable detail: the value, then a quiet pencil that opens its editor. */
   .edit-trigger {
-    @apply text-ink-2 hover:text-ink hover:bg-ink/5 -my-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[5px] motion-safe:transition-colors;
+    @apply text-content-muted hover:text-content hover:bg-content/5 rounded-control -my-1 inline-flex h-7 w-7 shrink-0 items-center justify-center motion-safe:transition-colors;
   }
 }
 

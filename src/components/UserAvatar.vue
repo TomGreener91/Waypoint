@@ -4,14 +4,14 @@
     :src="user.photoURL"
     :alt="decorative ? '' : user.name"
     :class="sizeClass"
-    class="ring-paper shrink-0 rounded-full object-cover"
+    class="ring-background shrink-0 rounded-full object-cover"
     referrerpolicy="no-referrer"
     @error="broken = true"
   />
   <span
     v-else
-    :class="[sizeClass, placeholder ? 'border-dashed' : 'bg-sheet']"
-    class="border-rule-strong text-ink-2 inline-flex shrink-0 items-center justify-center rounded-full border font-mono text-[0.625rem] font-medium"
+    :class="[sizeClass, placeholder ? 'border-dashed' : 'bg-surface']"
+    class="border-rule-strong text-content-muted inline-flex shrink-0 items-center justify-center rounded-full border font-mono text-[0.625rem] font-medium"
     :role="decorative ? undefined : 'img'"
     :aria-label="decorative ? undefined : (user?.name ?? 'Unknown user')"
     :aria-hidden="decorative ? 'true' : undefined"

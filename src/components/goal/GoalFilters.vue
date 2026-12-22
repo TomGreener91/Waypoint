@@ -7,12 +7,12 @@
       :class="{ 'is-set': !!filters[f.key] }"
       :for="`filter-${f.key}`"
     >
-      <span class="text-ink-2 font-mono text-[0.6875rem] tracking-wide uppercase">{{
+      <span class="text-content-muted font-mono text-[0.6875rem] tracking-wide uppercase">{{
         f.label
       }}</span>
       <select
         :id="`filter-${f.key}`"
-        class="text-ink cursor-pointer border-0 bg-transparent py-1 ps-0 pe-7 text-sm focus:ring-0"
+        class="text-content cursor-pointer border-0 bg-transparent py-1 ps-0 pe-7 text-sm focus:ring-0"
         :value="filters[f.key] ?? ''"
         @change="setFilter(f.key, ($event.target as HTMLSelectElement).value)"
       >
@@ -38,7 +38,7 @@
       <AppIcon name="clock" :size="14" /> Update due
     </button>
 
-    <label class="checkbox-row text-ink-2 px-2">
+    <label class="checkbox-row text-content-muted px-2">
       <input
         type="checkbox"
         :checked="showCancelled"
@@ -50,7 +50,7 @@
     <button
       v-if="active || showCancelled"
       type="button"
-      class="text-ink-2 hover:text-ink inline-flex items-center gap-1 px-1 text-sm underline underline-offset-[3px]"
+      class="text-content-muted hover:text-content inline-flex items-center gap-1 px-1 text-sm underline underline-offset-[3px]"
       @click="clear"
     >
       Clear filters
@@ -120,11 +120,11 @@
   @reference '../../assets/main.css';
 
   .filter-select {
-    @apply border-control bg-sheet hover:border-ink has-[:focus-visible]:outline-accent inline-flex items-center gap-2 rounded-[5px] border ps-2.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2;
+    @apply border-control bg-surface hover:border-content has-[:focus-visible]:outline-primary rounded-control inline-flex items-center gap-2 border ps-2.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2;
   }
 
   .filter-select.is-set {
-    @apply border-ink;
+    @apply border-content;
   }
 
   .filter-select select:focus-visible {
@@ -132,10 +132,10 @@
   }
 
   .route-toggle {
-    @apply border-control bg-sheet text-ink hover:border-ink inline-flex items-center gap-1.5 rounded-[5px] border px-2.5 py-1.5 text-sm;
+    @apply border-control bg-surface text-content hover:border-content rounded-control inline-flex items-center gap-1.5 border px-2.5 py-1.5 text-sm;
   }
 
   .route-toggle[aria-pressed='true'] {
-    @apply border-accent bg-accent-wash text-accent-ink font-medium;
+    @apply border-primary bg-primary-wash text-primary-ink font-medium;
   }
 </style>

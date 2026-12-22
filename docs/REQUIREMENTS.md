@@ -150,6 +150,7 @@ Tracking starts once Waypoint is live (see [Open work](#open-work)).
 | NFR-6 | **Observability**: Functions log via `firebase-functions/logger`                                                                                                                                          |
 | NFR-7 | **Environments**: local emulator suite; `dev` branch → staging channel; `main` → live, with rules, indexes and Functions deployed on releases                                                             |
 | NFR-8 | **Time zone**: due dates and displayed dates use Europe/London                                                                                                                                            |
+| NFR-9 | **Branding**: an instance can set its name, icon, colours, fonts and corner radius from an optional `branding/` folder; without one the app is unchanged                                                  |
 
 ## Open work
 

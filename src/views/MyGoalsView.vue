@@ -7,7 +7,7 @@
       </div>
       <p
         v-if="overdueCount"
-        class="text-status-bad flex items-center gap-1.5 text-sm font-medium"
+        class="text-danger flex items-center gap-1.5 text-sm font-medium"
         role="status"
       >
         <AppIcon name="triangle-alert" :size="14" />
@@ -16,7 +16,7 @@
     </header>
 
     <p v-if="error" class="alert-error mb-4" role="alert">Couldn't load goals: {{ error }}</p>
-    <div v-if="!loaded" class="text-ink-2" aria-busy="true">Loading…</div>
+    <div v-if="!loaded" class="text-content-muted" aria-busy="true">Loading…</div>
     <p v-else-if="mine.length === 0" class="empty-state">
       You don't own or contribute to anything in {{ cycle }} yet. Add yourself as an owner or
       contributor from any item's edit form.

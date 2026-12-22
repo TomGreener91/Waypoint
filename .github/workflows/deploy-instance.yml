@@ -65,6 +65,11 @@ jobs:
         with:
           path: _instance
 
+      - name: Apply instance branding
+        run: |
+          rm -rf branding
+          if [ -d _instance/branding ]; then cp -r _instance/branding branding; fi
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:

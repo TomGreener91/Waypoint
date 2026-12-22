@@ -18,7 +18,7 @@
     <ul v-else class="border-rule border-t">
       <li v-for="(task, i) in tasks" :key="i" class="border-rule border-b">
         <label
-          class="hover:bg-ink/[0.03] flex cursor-pointer items-start gap-3 px-1 py-2.5 text-sm"
+          class="hover:bg-content/[0.03] flex cursor-pointer items-start gap-3 px-1 py-2.5 text-sm"
         >
           <input
             type="checkbox"
@@ -27,7 +27,10 @@
             :disabled="saving"
             @change="toggle(i)"
           />
-          <span class="flex-1" :class="task.done ? 'text-ink-2 line-through' : 'text-ink'">
+          <span
+            class="flex-1"
+            :class="task.done ? 'text-content-muted line-through' : 'text-content'"
+          >
             {{ task.title }}
           </span>
           <span v-if="task.due" class="code shrink-0 text-xs">{{ formatMonth(task.due) }}</span>

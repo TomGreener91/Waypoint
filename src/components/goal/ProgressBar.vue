@@ -12,11 +12,11 @@
       <span
         v-if="value !== null"
         class="absolute inset-y-0 start-0 rounded-full"
-        :class="rounded >= 100 ? 'bg-status-done' : 'bg-ink'"
+        :class="rounded >= 100 ? 'bg-info' : 'bg-content'"
         :style="{ inlineSize: `${rounded}%` }"
       ></span>
     </span>
-    <span class="text-ink w-9 text-end font-mono text-xs tabular-nums" aria-hidden="true">
+    <span class="text-content w-9 text-end font-mono text-xs tabular-nums" aria-hidden="true">
       {{ value === null ? '–' : `${rounded}%` }}
     </span>
   </span>

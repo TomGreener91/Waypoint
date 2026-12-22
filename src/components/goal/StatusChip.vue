@@ -23,11 +23,11 @@
 
   // Text and icon carry the meaning; colour only reinforces it.
   const STYLE: Record<Status, { icon: IconName; text: string }> = {
-    on_track: { icon: 'circle-check', text: 'text-status-good' },
-    at_risk: { icon: 'triangle-alert', text: 'text-status-warn' },
-    off_track: { icon: 'circle-x', text: 'text-status-bad' },
-    blocked: { icon: 'octagon-alert', text: 'text-status-bad' },
-    done: { icon: 'flag', text: 'text-status-done' },
+    on_track: { icon: 'circle-check', text: 'text-success' },
+    at_risk: { icon: 'triangle-alert', text: 'text-warning' },
+    off_track: { icon: 'circle-x', text: 'text-danger' },
+    blocked: { icon: 'octagon-alert', text: 'text-danger' },
+    done: { icon: 'flag', text: 'text-info' },
     paused: { icon: 'circle-pause', text: 'text-status-idle' },
     cancelled: { icon: 'ban', text: 'text-status-idle' },
   };

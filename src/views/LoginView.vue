@@ -3,7 +3,7 @@
     <div class="grid w-full gap-12 md:grid-cols-[minmax(0,1fr)_24rem] md:items-center">
       <div class="hidden md:block" aria-hidden="true">
         <!-- The year as a route: pillars as waypoints, the strategy as the destination. -->
-        <svg viewBox="0 0 420 260" class="text-ink w-full max-w-md" fill="none">
+        <svg viewBox="0 0 420 260" class="text-content w-full max-w-md" fill="none">
           <path
             :d="`M${[...WAYPOINTS, [395, 40]].map((p) => p.join(' ')).join(' L')}`"
             stroke="currentColor"
@@ -18,14 +18,14 @@
               :cx="p[0]"
               :cy="p[1]"
               r="5"
-              class="fill-paper"
+              class="fill-background"
               stroke="currentColor"
               stroke-width="2"
             />
             <text
               :x="p[0] + 10"
               :y="p[1] + 18"
-              class="fill-ink-2 font-mono"
+              class="fill-content-muted font-mono"
               font-size="11"
               letter-spacing="0.5"
             >
@@ -39,19 +39,19 @@
             height="18"
             rx="2"
             transform="rotate(45 395 40)"
-            class="fill-accent"
+            class="fill-primary"
           />
         </svg>
       </div>
 
       <div>
         <template v-if="status === 'loading'">
-          <p class="text-ink-2" role="status">Checking your sign-in…</p>
+          <p class="text-content-muted" role="status">Checking your sign-in…</p>
         </template>
 
         <template v-else-if="status === 'denied'">
           <h1>Access denied</h1>
-          <p class="text-ink-2 mt-3" role="alert">
+          <p class="text-content-muted mt-3" role="alert">
             {{ user?.email }} isn’t on an allowed company domain.
           </p>
           <button type="button" class="btn-action mt-6" @click="signOut">
@@ -61,7 +61,7 @@
 
         <template v-else>
           <h1>The Dev and UX strategy, kept up to date.</h1>
-          <p class="text-ink-2 mt-3">
+          <p class="text-content-muted mt-3">
             Pillars down to actions, with status that rolls up and roadmaps that show where it all
             leads.
           </p>
@@ -125,7 +125,7 @@
               </button>
               <button
                 type="button"
-                class="text-ink-2 hover:text-ink text-sm underline underline-offset-2"
+                class="text-content-muted hover:text-content text-sm underline underline-offset-2"
                 :disabled="busy"
                 @click="toggleReset(true)"
               >
@@ -140,7 +140,7 @@
           >
             <label for="guest-name" class="field-label">Or continue as a guest</label>
             <p class="field-hint">
-              A temporary account for trying Waypoint before team sign-in is set up.
+              A temporary account for trying {{ brand.name }} before team sign-in is set up.
             </p>
             <div class="mt-2 flex gap-2">
               <input
@@ -162,6 +162,7 @@
 </template>
 
 <script setup lang="ts">
+  import { brand } from '@/branding';
   import { defineAsyncComponent, ref, watch } from 'vue';
   import { storeToRefs } from 'pinia';
   import { useRoute, useRouter } from 'vue-router';

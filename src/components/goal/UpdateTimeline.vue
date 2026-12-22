@@ -9,19 +9,19 @@
   >
     <li v-for="u in updates" :key="u.id" class="relative ps-8">
       <span
-        class="bg-paper absolute start-0 top-1 h-[11px] w-[11px] rotate-45 border-2"
+        class="bg-background absolute start-0 top-1 h-[11px] w-[11px] rotate-45 border-2"
         :class="NODE[u.status]"
         aria-hidden="true"
       ></span>
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
         <StatusChip :status="u.status" />
-        <span v-if="u.value !== null" class="text-ink font-mono text-sm tabular-nums">
+        <span v-if="u.value !== null" class="text-content font-mono text-sm tabular-nums">
           {{ u.value }} {{ unit }}
-          <span v-if="deltas.has(u.id)" class="text-ink-2">
+          <span v-if="deltas.has(u.id)" class="text-content-muted">
             ({{ formatDelta(deltas.get(u.id)!) }})
           </span>
         </span>
-        <span class="text-ink-2 ms-auto flex items-center gap-2 text-sm">
+        <span class="text-content-muted ms-auto flex items-center gap-2 text-sm">
           <UserAvatar :user="usersById.get(u.authorId)" decorative />
           {{ usersById.get(u.authorId)?.name ?? 'Someone' }}
           <span class="code text-xs">{{ formatDateTime(u.createdAt) }}</span>
@@ -37,24 +37,26 @@
         @cancel="editingId = null"
       />
       <template v-else>
-        <p class="text-ink mt-2 max-w-prose whitespace-pre-line">{{ u.summary }}</p>
+        <p class="text-content mt-2 max-w-prose whitespace-pre-line">{{ u.summary }}</p>
         <dl
           v-if="u.risks || u.decisions || u.learnings"
           class="mt-3 grid max-w-prose gap-3 text-sm sm:grid-cols-[6rem_minmax(0,1fr)]"
         >
           <template v-for="section in SECTIONS" :key="section.key">
             <template v-if="u[section.key]">
-              <dt class="text-ink-2 font-mono text-[0.6875rem] tracking-wide uppercase sm:pt-0.5">
+              <dt
+                class="text-content-muted font-mono text-[0.6875rem] tracking-wide uppercase sm:pt-0.5"
+              >
                 {{ section.label }}
               </dt>
-              <dd class="text-ink whitespace-pre-line">{{ u[section.key] }}</dd>
+              <dd class="text-content whitespace-pre-line">{{ u[section.key] }}</dd>
             </template>
           </template>
         </dl>
         <button
           v-if="u.authorId === uid && within(u.createdAt, 24)"
           type="button"
-          class="text-ink-2 hover:text-ink mt-2 inline-flex items-center gap-1 text-sm underline underline-offset-[3px]"
+          class="text-content-muted hover:text-content mt-2 inline-flex items-center gap-1 text-sm underline underline-offset-[3px]"
           @click="editingId = u.id"
         >
           <AppIcon name="pencil" :size="13" /> Edit wording
@@ -102,11 +104,11 @@
   ] as const;
 
   const NODE: Record<GoalUpdate['status'], string> = {
-    on_track: 'border-status-good',
-    at_risk: 'border-status-warn bg-status-warn',
-    off_track: 'border-status-bad bg-status-bad',
-    blocked: 'border-status-bad bg-status-bad',
-    done: 'border-status-done bg-status-done',
+    on_track: 'border-success',
+    at_risk: 'border-warning bg-warning',
+    off_track: 'border-danger bg-danger',
+    blocked: 'border-danger bg-danger',
+    done: 'border-info bg-info',
     paused: 'border-status-idle',
     cancelled: 'border-status-idle',
   };

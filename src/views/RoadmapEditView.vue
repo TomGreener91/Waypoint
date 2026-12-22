@@ -4,7 +4,7 @@
       <AppIcon name="arrow-left" :size="14" /> Roadmaps
     </RouterLink>
 
-    <div v-if="!loaded" class="text-ink-2 mt-6" aria-busy="true">Loading…</div>
+    <div v-if="!loaded" class="text-content-muted mt-6" aria-busy="true">Loading…</div>
     <p v-else-if="problem" class="alert-error mt-4" role="alert">{{ problem }}</p>
 
     <template v-else>

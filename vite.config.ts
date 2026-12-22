@@ -8,6 +8,8 @@ import vueDevTools from 'vite-plugin-vue-devtools';
 import csp from '@greener-games/vite-csp';
 import deterministicPort from '@greener-games/vite-deterministic-port';
 import screenSize from '@greener-games/vite-screen-size';
+import branding from '@greener-games/vite-branding';
+import { brandingOptions } from './branding.config';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_FIREBASE_');
@@ -26,6 +28,7 @@ export default defineConfig(({ mode }) => {
       __APP_VERSION__: JSON.stringify(pkg.version),
     },
     plugins: [
+      branding(brandingOptions),
       vue(),
       tailwindcss(),
       {
@@ -33,9 +36,9 @@ export default defineConfig(({ mode }) => {
           policy: {
             'default-src': ["'self'"],
             'script-src': ["'self'", 'https://apis.google.com'],
-            'style-src': ["'self'", "'unsafe-inline'"],
+            'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
             'img-src': ["'self'", 'data:', 'blob:', 'https://lh3.googleusercontent.com'],
-            'font-src': ["'self'", 'data:'],
+            'font-src': ["'self'", 'data:', 'https://fonts.gstatic.com'],
             'connect-src': [
               "'self'",
               'https://*.googleapis.com',

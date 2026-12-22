@@ -3,7 +3,7 @@
     <header class="page-head">
       <div>
         <h1>
-          Progress <span class="text-ink-2 font-normal">{{ cycle }}</span>
+          Progress <span class="text-content-muted font-normal">{{ cycle }}</span>
         </h1>
         <p class="page-lede">
           Quarterly burndown, ownership across {{ current?.name ?? 'this discipline' }}, and open
@@ -13,7 +13,7 @@
     </header>
 
     <p v-if="error" class="alert-error mb-4" role="alert">Couldn't load goals: {{ error }}</p>
-    <div v-if="!loaded" class="text-ink-2" aria-busy="true">Loading…</div>
+    <div v-if="!loaded" class="text-content-muted" aria-busy="true">Loading…</div>
     <p v-else-if="!live.length" class="empty-state">
       No active goals in {{ current?.name ?? 'this discipline' }} for {{ cycle }} yet.
     </p>
@@ -22,31 +22,35 @@
       <!-- Summary strip -->
       <dl class="border-rule grid grid-cols-2 gap-4 border-y py-5 sm:grid-cols-4">
         <div>
-          <dt class="text-ink-2 font-mono text-[0.6875rem] tracking-wide uppercase">
+          <dt class="text-content-muted font-mono text-[0.6875rem] tracking-wide uppercase">
             Overall progress
           </dt>
           <dd class="font-display mt-1 text-2xl">{{ overallPct }}%</dd>
         </div>
         <div>
-          <dt class="text-ink-2 font-mono text-[0.6875rem] tracking-wide uppercase">
+          <dt class="text-content-muted font-mono text-[0.6875rem] tracking-wide uppercase">
             Actions &amp; KRs
           </dt>
           <dd class="font-display mt-1 text-2xl">
-            {{ doneWork }}<span class="text-ink-2 text-base font-normal"> / {{ work.length }}</span>
+            {{ doneWork
+            }}<span class="text-content-muted text-base font-normal"> / {{ work.length }}</span>
           </dd>
         </div>
         <div>
-          <dt class="text-ink-2 font-mono text-[0.6875rem] tracking-wide uppercase">Tasks done</dt>
+          <dt class="text-content-muted font-mono text-[0.6875rem] tracking-wide uppercase">
+            Tasks done
+          </dt>
           <dd class="font-display mt-1 text-2xl">
-            {{ doneTasks }}<span class="text-ink-2 text-base font-normal"> / {{ totalTasks }}</span>
+            {{ doneTasks
+            }}<span class="text-content-muted text-base font-normal"> / {{ totalTasks }}</span>
           </dd>
         </div>
         <div>
-          <dt class="text-ink-2 font-mono text-[0.6875rem] tracking-wide uppercase">
+          <dt class="text-content-muted font-mono text-[0.6875rem] tracking-wide uppercase">
             Effort remaining
           </dt>
           <dd class="font-display mt-1 text-2xl">
-            {{ remainingEffort }}<span class="text-ink-2 text-base font-normal">d</span>
+            {{ remainingEffort }}<span class="text-content-muted text-base font-normal">d</span>
           </dd>
         </div>
       </dl>
@@ -55,24 +59,24 @@
       <section aria-labelledby="status-breakdown-heading">
         <h2 id="status-breakdown-heading" class="section-title">Status breakdown</h2>
         <dl class="grid grid-cols-2 gap-3 sm:grid-cols-5">
-          <div class="border-rule bg-sheet rounded-[5px] border px-3 py-2.5">
-            <dt class="text-status-bad font-mono text-[0.6875rem] uppercase">Blocked</dt>
+          <div class="border-rule bg-surface rounded-control border px-3 py-2.5">
+            <dt class="text-danger font-mono text-[0.6875rem] uppercase">Blocked</dt>
             <dd class="font-display mt-1 text-xl">{{ statusCounts.blocked }}</dd>
           </div>
-          <div class="border-rule bg-sheet rounded-[5px] border px-3 py-2.5">
-            <dt class="text-status-bad font-mono text-[0.6875rem] uppercase">Off track / Behind</dt>
+          <div class="border-rule bg-surface rounded-control border px-3 py-2.5">
+            <dt class="text-danger font-mono text-[0.6875rem] uppercase">Off track / Behind</dt>
             <dd class="font-display mt-1 text-xl">{{ statusCounts.off_track }}</dd>
           </div>
-          <div class="border-rule bg-sheet rounded-[5px] border px-3 py-2.5">
-            <dt class="text-status-warn font-mono text-[0.6875rem] uppercase">At risk</dt>
+          <div class="border-rule bg-surface rounded-control border px-3 py-2.5">
+            <dt class="text-warning font-mono text-[0.6875rem] uppercase">At risk</dt>
             <dd class="font-display mt-1 text-xl">{{ statusCounts.at_risk }}</dd>
           </div>
-          <div class="border-rule bg-sheet rounded-[5px] border px-3 py-2.5">
-            <dt class="text-status-good font-mono text-[0.6875rem] uppercase">On track</dt>
+          <div class="border-rule bg-surface rounded-control border px-3 py-2.5">
+            <dt class="text-success font-mono text-[0.6875rem] uppercase">On track</dt>
             <dd class="font-display mt-1 text-xl">{{ statusCounts.on_track }}</dd>
           </div>
-          <div class="border-rule bg-sheet rounded-[5px] border px-3 py-2.5">
-            <dt class="text-status-done font-mono text-[0.6875rem] uppercase">Done</dt>
+          <div class="border-rule bg-surface rounded-control border px-3 py-2.5">
+            <dt class="text-info font-mono text-[0.6875rem] uppercase">Done</dt>
             <dd class="font-display mt-1 text-xl">{{ statusCounts.done }}</dd>
           </div>
         </dl>
@@ -82,11 +86,11 @@
       <section aria-labelledby="burndown-heading">
         <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="burndown-heading" class="section-title mb-0">Quarterly burndown</h2>
-          <p class="text-ink-2 font-mono text-xs">
+          <p class="text-content-muted font-mono text-xs">
             Dashed: ideal pace · Solid: remaining open items
           </p>
         </div>
-        <div class="border-rule bg-sheet rounded-[5px] border p-4">
+        <div class="border-rule bg-surface rounded-control border p-4">
           <svg
             :viewBox="`0 0 ${CHART_W} ${CHART_H}`"
             class="h-44 w-full"
@@ -106,25 +110,25 @@
             <polyline
               :points="idealPoints"
               fill="none"
-              class="stroke-ink-2"
+              class="stroke-content-muted"
               stroke-width="1.5"
               stroke-dasharray="4 4"
             />
             <polyline
               :points="actualPoints"
               fill="none"
-              class="stroke-accent"
+              class="stroke-primary"
               stroke-width="2.5"
               stroke-linejoin="round"
               stroke-linecap="round"
             />
             <g v-for="(pt, i) in chartPoints" :key="pt.label">
-              <circle :cx="pt.x" :cy="pt.y" r="4" class="fill-accent" />
+              <circle :cx="pt.x" :cy="pt.y" r="4" class="fill-primary" />
               <text
                 :x="pt.x"
                 :y="CHART_H - 6"
                 text-anchor="middle"
-                class="fill-ink-2 font-mono text-[10px]"
+                class="fill-content-muted font-mono text-[10px]"
               >
                 {{ pt.label }}
               </text>
@@ -133,7 +137,7 @@
                 :x="pt.x"
                 :y="pt.y - 9"
                 text-anchor="middle"
-                class="fill-ink font-mono text-[10px]"
+                class="fill-content font-mono text-[10px]"
               >
                 {{ pt.remaining }}
               </text>
@@ -143,7 +147,7 @@
           <div class="border-rule mt-4 grid grid-cols-2 gap-3 border-t pt-4 sm:grid-cols-4">
             <div v-for="q in quarters" :key="q.key" class="text-sm">
               <div class="font-mono text-xs font-medium">{{ q.label }}</div>
-              <div class="text-ink-2 mt-1 text-xs">
+              <div class="text-content-muted mt-1 text-xs">
                 {{ q.done }} / {{ q.total }} done · {{ q.effort }}d
               </div>
             </div>
@@ -159,7 +163,9 @@
         <div class="border-rule overflow-x-auto border-y">
           <table class="w-full text-start text-sm">
             <thead>
-              <tr class="border-rule text-ink-2 border-b font-mono text-[0.6875rem] uppercase">
+              <tr
+                class="border-rule text-content-muted border-b font-mono text-[0.6875rem] uppercase"
+              >
                 <th class="py-2.5 pe-3 text-start font-medium">Key result</th>
                 <th class="px-3 py-2.5 text-start font-medium">Measure</th>
                 <th class="px-3 py-2.5 text-start font-medium">Unit</th>
@@ -176,13 +182,13 @@
                     class="group flex items-baseline gap-2"
                   >
                     <span v-if="kr.code" class="code shrink-0 text-xs">{{ kr.code }}</span>
-                    <span class="text-ink group-hover:underline">{{ kr.title }}</span>
+                    <span class="text-content group-hover:underline">{{ kr.title }}</span>
                   </RouterLink>
                 </td>
-                <td class="text-ink-2 px-3 py-2.5 text-xs">
+                <td class="text-content-muted px-3 py-2.5 text-xs">
                   {{ kr.criteria || '—' }}
                 </td>
-                <td class="code text-ink-2 px-3 py-2.5 text-xs">
+                <td class="code text-content-muted px-3 py-2.5 text-xs">
                   {{ kr.metric ? kr.metric.unit : '—' }}
                 </td>
                 <td class="code px-3 py-2.5 text-end">
@@ -208,7 +214,9 @@
         <div class="border-rule overflow-x-auto border-y">
           <table class="w-full text-start text-sm">
             <thead>
-              <tr class="border-rule text-ink-2 border-b font-mono text-[0.6875rem] uppercase">
+              <tr
+                class="border-rule text-content-muted border-b font-mono text-[0.6875rem] uppercase"
+              >
                 <th class="py-2.5 pe-4 text-start font-medium">Owner</th>
                 <th class="px-3 py-2.5 text-end font-medium">Assigned</th>
                 <th class="px-3 py-2.5 text-end font-medium">Done</th>
@@ -217,13 +225,9 @@
               </tr>
             </thead>
             <tbody class="divide-rule divide-y">
-              <tr
-                v-for="row in byOwner"
-                :key="row.key"
-                :class="{ 'bg-status-warn/5': row.unassigned }"
-              >
+              <tr v-for="row in byOwner" :key="row.key" :class="{ 'bg-warning/5': row.unassigned }">
                 <td class="py-2.5 pe-4 font-medium">
-                  <span v-if="row.unassigned" class="text-status-warn">Unassigned</span>
+                  <span v-if="row.unassigned" class="text-warning">Unassigned</span>
                   <span v-else>{{ row.name }}</span>
                 </td>
                 <td class="code px-3 py-2.5 text-end">{{ row.total }}</td>
@@ -232,7 +236,7 @@
                   {{ row.tasksDone }} / {{ row.tasksTotal }}
                 </td>
                 <td class="code py-2.5 ps-3 text-end">
-                  <span :class="{ 'text-status-warn': row.overdue > 0 }">{{ row.overdue }}</span>
+                  <span :class="{ 'text-warning': row.overdue > 0 }">{{ row.overdue }}</span>
                 </td>
               </tr>
             </tbody>

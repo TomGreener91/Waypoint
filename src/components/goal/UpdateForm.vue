@@ -106,7 +106,7 @@
         :aria-describedby="`update-${field.key}-meta`"
       ></textarea>
       <p :id="`update-${field.key}-meta`" class="mt-1 flex justify-between gap-2 text-sm">
-        <span class="text-status-bad">{{ errors[`update-${field.key}`] }}</span>
+        <span class="text-danger">{{ errors[`update-${field.key}`] }}</span>
         <span v-if="field.required" class="code text-xs">
           {{ form.summary.value.length }} / {{ SUMMARY_MAX }}
         </span>
