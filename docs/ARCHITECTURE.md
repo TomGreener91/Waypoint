@@ -262,7 +262,7 @@ The template's CSP blocks Firebase. Add:
 
 ## Visual language
 
-A survey chart on a drafting table: warm paper (`background`, `surface`), ink (`content`, `content-muted`), hairline `rule`s, and outline codes in IBM Plex Mono. One vermilion `primary` marks the route: roadmap links, the roadmap view and focus rings; buttons and progress stay ink so status colours stand out. Headings use Bricolage Grotesque, UI text Instrument Sans. Tokens live in `src/assets/main.css` (`@theme`, with a `.dark` "night chart" variant); shared classes are `page`, `page-head`, `card`, `tag`, `tag-route`, `code`, `btn-action`, `btn-quiet`, `btn-icon`, `field-*`, `form-section`, `choice-card`, `toggle-chip`. Status always pairs colour with an icon and text (NFR-3).
+A survey chart on a drafting table: warm paper (`background`, `surface`), ink (`content`, `content-muted`), hairline `rule`s, and outline codes in IBM Plex Mono. One vermilion `primary` marks the route: roadmap links, the roadmap view and focus rings; buttons and progress stay ink so status colours stand out. Headings use Bricolage Grotesque, UI text Instrument Sans. Tokens live in `src/assets/main.css` (`@theme`, with a `.dark` "night chart" variant that mixes `primary-ink` and `primary-wash` from `primary`, so a branded colour stays readable); shared classes are `page`, `page-head`, `card`, `tag`, `tag-route`, `code`, `btn-action`, `btn-quiet`, `btn-icon`, `field-*`, `form-section`, `choice-card`, `toggle-chip`. Status always pairs colour with an icon and text (NFR-3).
 
 Instances override these from `branding/` (NFR-9) through `@greener-games/vite-branding`; `branding.config.ts` maps each brand colour to the theme. Token names are shared with the other apps in the suite.
 

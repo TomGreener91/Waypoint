@@ -35,8 +35,9 @@ describe('NFR-9: instance branding', () => {
     expect(tokens.filter((token) => everyMode.includes(`${token}:`))).toEqual([]);
   });
 
-  it('only overrides variables the theme defines', () => {
+  it('only overrides variables the theme defines or reads', () => {
     const targets = Object.values(brandingOptions.targets ?? {}).flat();
-    expect(targets.filter(([name]) => !theme.includes(`--${name}:`))).toEqual([]);
+    const used = (name: string) => theme.includes(`--${name}:`) || theme.includes(`var(--${name},`);
+    expect(targets.filter(([name]) => !used(name))).toEqual([]);
   });
 });
