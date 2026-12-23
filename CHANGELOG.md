@@ -1,3 +1,9 @@
+## [1.10.1](https://github.com/TomGreener91/Waypoint/compare/v1.10.0...v1.10.1) (2026-12-23)
+
+### Bug Fixes
+
+- show the instance name in the footer ([666f4f4](https://github.com/TomGreener91/Waypoint/commit/666f4f4fd9fd7e875bb5bdf238f9d18db8398dfb))
+
 # [1.10.0](https://github.com/TomGreener91/Waypoint/compare/v1.9.0...v1.10.0) (2026-12-22)
 
 ### Features
