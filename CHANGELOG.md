@@ -1,3 +1,9 @@
+## [1.10.2](https://github.com/TomGreener91/Waypoint/compare/v1.10.1...v1.10.2) (2026-12-23)
+
+### Bug Fixes
+
+- keep branded roadmap tags readable in dark mode ([527c94d](https://github.com/TomGreener91/Waypoint/commit/527c94d63791e3e3d487eb383384c2fa395fb182))
+
 ## [1.10.1](https://github.com/TomGreener91/Waypoint/compare/v1.10.0...v1.10.1) (2026-12-23)
 
 ### Bug Fixes
