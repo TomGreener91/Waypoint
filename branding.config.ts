@@ -10,8 +10,8 @@ export const brandingOptions: Options = {
   },
   targets: {
     primary: [
-      ['color-primary-ink', 700],
-      ['color-primary-wash', 100],
+      ['brand-ink', 700],
+      ['brand-wash', 100],
     ],
     neutral: [
       ['color-rule', 200],

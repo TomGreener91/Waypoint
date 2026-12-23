@@ -34,8 +34,8 @@
 
   /* The route: fills and marks use primary; text uses primary-ink (5.4:1 on paper) */
   --color-primary: #d6431c;
-  --color-primary-ink: #b0360f;
-  --color-primary-wash: #f7e1d5;
+  --color-primary-ink: var(--brand-ink, #b0360f);
+  --color-primary-wash: var(--brand-wash, #f7e1d5);
 
   /* Status (always with text and an icon, never colour alone); all 5:1 or better on paper */
   --color-success: #2f6b3a;
@@ -72,8 +72,8 @@
   --color-control: #7a7468;
   --color-check: #3f8a96;
   --color-primary: #ff6b3d;
-  --color-primary-ink: #ff8a63;
-  --color-primary-wash: #3a2119;
+  --color-primary-ink: color-mix(in oklab, var(--color-primary) 80%, white);
+  --color-primary-wash: color-mix(in oklab, var(--color-primary) 18%, var(--color-background));
   --color-success: #7fbf86;
   --color-warning: #e0a83a;
   --color-danger: #f07a6e;
