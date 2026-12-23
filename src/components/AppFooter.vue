@@ -5,7 +5,7 @@
     <div
       class="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-[14px] py-2.5 sm:px-6"
     >
-      <span class="font-mono">Waypoint v{{ currentVersion }}</span>
+      <span class="font-mono">{{ brand.name }} v{{ currentVersion }}</span>
 
       <button
         v-if="updateAvailable && latestRelease"
@@ -53,6 +53,7 @@
 
 <script setup lang="ts">
   import { ref } from 'vue';
+  import { brand } from '@/branding';
   import AppIcon from '@/components/AppIcon.vue';
   import AppModal from '@/components/AppModal.vue';
   import { useAppUpdate } from '@/composables/useAppUpdate';
